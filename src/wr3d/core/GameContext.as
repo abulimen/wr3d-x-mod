@@ -1,11 +1,14 @@
 package wr3d.core
 {
    import Game_fla.MainTimeline;
+   import wr3d.anim.AnimationService;
+   import wr3d.arena.ArenaService;
    import wr3d.assets.CharacterGenerator;
    import wr3d.assets.CostumeService;
    import wr3d.audio.AudioEngine;
    import wr3d.input.InputService;
    import wr3d.persistence.SaveManager;
+   import wr3d.physics.PhysicsService;
    import wr3d.platform.PlatformServices;
    import wr3d.render.RenderService;
    import wr3d.ui.TextFormatter;
@@ -33,6 +36,11 @@ package wr3d.core
       public var input:InputService;
       public var render:RenderService;
 
+      // Batch 3
+      public var arena:ArenaService;
+      public var physics:PhysicsService;
+      public var anim:AnimationService;
+
       public function GameContext(root:MainTimeline)
       {
          this._root = root;
@@ -57,6 +65,14 @@ package wr3d.core
          register("charGen", this.charGen);
          register("input", this.input);
          register("render", this.render);
+
+         // Batch 3
+         this.arena = new ArenaService(root);
+         this.physics = new PhysicsService(root);
+         this.anim = new AnimationService(root);
+         register("arena", this.arena);
+         register("physics", this.physics);
+         register("anim", this.anim);
       }
 
       public function get root():MainTimeline
