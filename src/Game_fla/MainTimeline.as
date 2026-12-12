@@ -32,6 +32,9 @@ package Game_fla
    import flash.ui.*;
    import flash.utils.*;
    import wr3d.core.GameContext;
+   import wr3d.math.MathUtils;
+   import wr3d.math.AngleMath;
+   import wr3d.math.StatMath;
    import wr3d.core.ScreenRouter;
 
    public dynamic class MainTimeline extends MovieClip
@@ -3332,278 +3335,137 @@ package Game_fla
 
       public function Rnd(min:int, max:int):int
       {
-         var returner:int = Math.round(Math.random() * (max - min));
-         return returner + min;
+         return MathUtils.Rnd(min, max);
       }
 
       public function RndOr(optionA:Number, optionB:Number):Number
       {
-         if (Math.round(Math.random()) == 0)
-         {
-            return optionA;
-         }
-         return optionB;
+         return MathUtils.RndOr(optionA, optionB);
       }
 
       public function RandomDecimal(min:Number, max:Number):Number
       {
-         var returner:Number = Math.random() * (max - min);
-         return returner + min;
+         return MathUtils.RandomDecimal(min, max);
       }
 
       public function RndDec(min:Number, max:Number):Number
       {
-         var returner:Number = Math.random() * (max - min);
-         return returner + min;
+         return MathUtils.RndDec(min, max);
       }
 
       public function FindHighest(numA:Number, numB:Number):Number
       {
-         if (numB > numA)
-         {
-            return numB;
-         }
-         return numA;
+         return MathUtils.FindHighest(numA, numB);
       }
 
       public function FindLowest(numA:Number, numB:Number):Number
       {
-         if (numB < numA)
-         {
-            return numB;
-         }
-         return numA;
+         return MathUtils.FindLowest(numA, numB);
       }
 
       public function GetDifference(numA:Number, numB:Number):Number
       {
-         if (numB >= numA)
-         {
-            return numB - numA;
-         }
-         return numA - numB;
+         return MathUtils.GetDifference(numA, numB);
       }
 
       public function GetDistance(sourceX:Number, sourceY:Number, destX:Number, destY:Number):Number
       {
-         var diffX:Number = Math.abs(destX - sourceX);
-         var diffY:Number = Math.abs(destY - sourceY);
-         if (diffX > diffY)
-         {
-            return diffX;
-         }
-         return diffY;
+         return MathUtils.GetDistance(sourceX, sourceY, destX, destY);
       }
 
       public function GetCentre(numA:Number, numB:Number):Number
       {
-         return (numA + numB) / 2;
+         return MathUtils.GetCentre(numA, numB);
       }
 
       public function Reached(current:Number, target:Number, range:Number):Boolean
       {
-         var satisfied:Boolean = false;
-         if (current >= target - range && current <= target + range)
-         {
-            satisfied = true;
-         }
-         return satisfied;
+         return MathUtils.Reached(current, target, range);
       }
 
       public function ReachedCord(sX:Number, sY:Number, tX:Number, tY:Number, range:Number):Boolean
       {
-         var satisfied:Boolean = false;
-         if (sX >= tX - range && sX <= tX + range && sY >= tY - range && sY <= tY + range)
-         {
-            satisfied = true;
-         }
-         return satisfied;
+         return MathUtils.ReachedCord(sX, sY, tX, tY, range);
       }
 
       public function LookAngle(sourceX:Number, sourceZ:Number, targetX:Number, targetZ:Number):int
       {
-         var distanceX:* = targetX - sourceX;
-         var distanceZ:* = sourceZ - targetZ;
-         var angle:Number = 180 / this.pi * Math.atan2(distanceZ, distanceX);
-         return this.CleanAngle(Math.round(angle + 90));
+         return AngleMath.LookAngle(sourceX, sourceZ, targetX, targetZ);
       }
 
       public function CleanAngle(angle:Number):Number
       {
-         while (angle < 0 || angle >= 360)
-         {
-            if (angle >= 360)
-            {
-               angle -= 360;
-            }
-            if (angle < 0)
-            {
-               angle += 360;
-            }
-         }
-         return angle;
+         return AngleMath.CleanAngle(angle);
       }
 
       public function PursueAngle(currentAngle:Number, targetAngle:Number, transition:int):Number
       {
-         this.CleanAngle(currentAngle);
-         this.CleanAngle(targetAngle);
-         if (targetAngle > currentAngle + 180)
-         {
-            targetAngle -= 360;
-         }
-         if (targetAngle < currentAngle - 180)
-         {
-            targetAngle += 360;
-         }
-         if (transition < 1)
-         {
-            transition = 1;
-         }
-         var angleChange:Number = (targetAngle - currentAngle) / transition;
-         currentAngle += angleChange;
-         if (currentAngle >= targetAngle - 0.5 && currentAngle <= targetAngle + 0.5)
-         {
-            currentAngle = targetAngle;
-         }
-         return this.CleanAngle(currentAngle);
+         return AngleMath.PursueAngle(currentAngle, targetAngle, transition);
       }
 
       public function AngleTurn(currentAngle:Number, targetAngle:Number):Number
       {
-         this.CleanAngle(currentAngle);
-         this.CleanAngle(targetAngle);
-         if (targetAngle > currentAngle + 180)
-         {
-            targetAngle -= 360;
-         }
-         if (targetAngle < currentAngle - 180)
-         {
-            targetAngle += 360;
-         }
-         if (this.transition < 1)
-         {
-            this.transition = 1;
-         }
-         var angleChange:Number = targetAngle - currentAngle;
-         if (angleChange < 0)
-         {
-            angleChange = -1;
-         }
-         if (angleChange > 0)
-         {
-            angleChange = 1;
-         }
-         if (currentAngle >= targetAngle - 0.5 && currentAngle <= targetAngle + 0.5)
-         {
-            angleChange = 0;
-         }
-         return angleChange;
+         return AngleMath.AngleTurn(currentAngle, targetAngle);
       }
 
       public function AngleDistance(currentAngle:Number, targetAngle:Number):Number
       {
-         this.CleanAngle(currentAngle);
-         this.CleanAngle(targetAngle);
-         if (targetAngle > currentAngle + 180)
-         {
-            targetAngle -= 360;
-         }
-         if (targetAngle < currentAngle - 180)
-         {
-            targetAngle += 360;
-         }
-         return Math.abs(targetAngle - currentAngle);
+         return AngleMath.AngleDistance(currentAngle, targetAngle);
       }
 
       public function SnapAngle(baseAngle:Number, angle:Number):Number
       {
-         var snap:Number = angle;
-         if (this.AngleDistance(angle, baseAngle + 0) <= 45)
-         {
-            snap = baseAngle + 0;
-         }
-         if (this.AngleDistance(angle, baseAngle + 90) <= 45)
-         {
-            snap = baseAngle + 90;
-         }
-         if (this.AngleDistance(angle, baseAngle + 180) <= 45)
-         {
-            snap = baseAngle + 180;
-         }
-         if (this.AngleDistance(angle, baseAngle + 270) <= 45)
-         {
-            snap = baseAngle + 270;
-         }
-         return snap;
+         return AngleMath.SnapAngle(baseAngle, angle);
       }
 
       public function SmoothTransition(currentValue:Number, targetValue:Number, transition:int):Number
       {
-         if (transition < 1)
-         {
-            transition = 1;
-         }
-         var valueChange:Number = (targetValue - currentValue) / transition;
-         currentValue += valueChange;
-         if (currentValue >= targetValue - 0.1 && currentValue <= targetValue + 0.1)
-         {
-            currentValue = targetValue;
-         }
-         return currentValue;
+         return MathUtils.SmoothTransition(currentValue, targetValue, transition);
       }
 
       public function AdvanceX(angle:Number, distance:Number):Number
       {
-         return Math.cos((angle - 90) * (this.pi / 180)) * distance;
+         return AngleMath.AdvanceX(angle, distance);
       }
 
       public function AdvanceY(angle:Number, distance:Number):Number
       {
-         return Math.sin((angle - 90) * (this.pi / 180)) * distance;
+         return AngleMath.AdvanceY(angle, distance);
       }
 
       public function AdvanceZ(angle:Number, distance:Number):Number
       {
-         return Math.sin((angle - 90) * (this.pi / 180)) * -distance;
+         return AngleMath.AdvanceZ(angle, distance);
       }
 
       public function AngleEdgeX(baseX:Number, baseZ:Number, topX:Number, topZ:Number, currentZ:Number):Number
       {
-         var maxDistance:Number = this.GetDifference(baseZ, topZ);
-         var currentDistance:Number = this.GetDifference(currentZ, topZ);
-         var factor:Number = currentDistance / maxDistance;
-         var maxCut:Number = topX - baseX;
-         return topX - maxCut * factor;
+         return AngleMath.AngleEdgeX(baseX, baseZ, topX, topZ, currentZ);
       }
 
       public function AngleEdgeZ(baseX:Number, baseZ:Number, topX:Number, topZ:Number, currentX:Number):Number
       {
-         var maxDistance:Number = this.GetDifference(baseX, topX);
-         var currentDistance:Number = this.GetDifference(currentX, topX);
-         var factor:Number = currentDistance / maxDistance;
-         var maxCut:Number = topZ - baseZ;
-         return topZ - maxCut * factor;
+         return AngleMath.AngleEdgeZ(baseX, baseZ, topX, topZ, currentX);
       }
 
       public function PercentOf(num:Number, percent:Number):Number
       {
-         return num / 100 * percent;
+         return MathUtils.PercentOf(num, percent);
       }
 
       public function GetPercent(numA:Number, numB:Number):Number
       {
-         return numA / numB * 100;
+         return MathUtils.GetPercent(numA, numB);
       }
 
       public function RoundOff(num:Number, degree:int):Number
       {
-         return Math.round(num / degree) * degree;
+         return MathUtils.RoundOff(num, degree);
       }
 
       public function DecimalPlace(num:Number, places:int):Number
       {
-         return Math.round(num * places) / places;
+         return MathUtils.DecimalPlace(num, places);
       }
 
       public function ChangeColour(entity:*, r:Number, g:Number, b:Number):void
@@ -3640,692 +3502,202 @@ package Game_fla
 
       public function FindInArray(array:Array, val:*):int
       {
-         var found:int = 0;
-         for (this.count = 0; this.count <= array.length - 1; ++this.count)
-         {
-            if (array[this.count] == val)
-            {
-               found = 1;
-            }
-         }
-         return found;
+         return MathUtils.FindInArray(array, val);
       }
 
       public function RndArray(array:Array, min:int):*
       {
-         return array[this.Rnd(min, array.length - 1)];
+         return MathUtils.RndArray(array, min);
       }
 
       public function FileExists(path:String):int
       {
-         var fileCheck:File = File.applicationDirectory.resolvePath(path);
-         if (fileCheck.exists)
-         {
-            return 1;
-         }
-         return 0;
+         return MathUtils.FileExists(path);
       }
 
       public function onServiceReady(e:AndroidBillingEvent):void
       {
-         trace("Activating billing");
-         if (this.optPurchases == 0)
-         {
-            this.optPurchases = 1;
-         }
+         this._context.platform.onServiceReady(e);
       }
 
       public function onServiceUnsupported(e:AndroidBillingEvent):void
       {
-         this.optPurchases = -1;
+         this._context.platform.onServiceUnsupported(e);
       }
 
       public function onInventoryLoaded(e:AndroidBillingEvent):void
       {
-         var purchase:AndroidPurchase = null;
-         this.gamPaid[0] = this.gamPaid[1] + this.gamPaid[2];
-         for each (purchase in e.purchases)
-         {
-            if (purchase.itemId == this.productUpgrade)
-            {
-               this.gamPaid[1] = 1;
-            }
-            if (purchase.itemId == this.productBackstage)
-            {
-               this.gamPaid[2] = 1;
-            }
-         }
-         if (this.gamPaid[1] + this.gamPaid[2] != this.gamPaid[0])
-         {
-            this.sCash.play();
-            this.SaveSystem();
-         }
+         this._context.platform.onInventoryLoaded(e);
       }
 
       public function onInventoryFailed(e:AndroidBillingEvent):void
       {
-         trace("Something went wrong loading inventory: " + e.text);
+         this._context.platform.onInventoryFailed(e);
       }
 
       public function onItemDetails(e:AndroidBillingEvent):void
       {
-         var item:AndroidItemDetails = null;
-         for each (item in e.itemDetails)
-         {
-            trace("item id:" + item.itemId);
-            trace("title:" + item.title);
-            trace("description:" + item.description);
-            trace("price:" + item.price);
-         }
+         this._context.platform.onItemDetails(e);
       }
 
       public function onDetailsFailed(e:AndroidBillingEvent):void
       {
-         trace("Something went wrong loading details: " + e.text);
+         this._context.platform.onDetailsFailed(e);
       }
 
       public function onPurchaseSuccess(e:AndroidBillingEvent):void
       {
-         var purchase:AndroidPurchase = e.purchases[0];
-         trace("you purchased the item " + purchase.itemId);
-         AndroidIAB.androidIAB.loadPlayerInventory();
+         this._context.platform.onPurchaseSuccess(e);
       }
 
       public function onPurchaseFailed(e:AndroidBillingEvent):void
       {
-         trace("Something went wrong with the purchase of " + e.itemId + ": " + e.text);
+         this._context.platform.onPurchaseFailed(e);
       }
 
       public function BuySubscription(productID:String):void
       {
-         if (this.optPurchases > 0)
-         {
-            if (AndroidIAB.androidIAB.areSubscriptionsSupported())
-            {
-               AndroidIAB.androidIAB.purchaseSubscriptionItem(productID);
-            }
-         }
+         this._context.platform.BuySubscription(productID);
       }
 
       public function BuyProduct(productID:String):void
       {
-         if (this.optPurchases > 0)
-         {
-            AndroidIAB.androidIAB.purchaseItem(productID);
-         }
+         this._context.platform.BuyProduct(productID);
       }
 
       public function RestorePurchases():void
       {
-         if (this.optPurchases > 0)
-         {
-            AndroidIAB.androidIAB.loadPlayerInventory();
-         }
+         this._context.platform.RestorePurchases();
       }
 
       public function ChangeFont(textfield:TextField, font:TextFormat, size:int, bold:int, alignment:int):void
       {
-         font.size = Math.round(size * this.resX);
-         if (bold > 0)
-         {
-            font.bold = true;
-         }
-         else
-         {
-            font.bold = false;
-         }
-         if (alignment < 0)
-         {
-            font.align = "left";
-         }
-         if (alignment == 0)
-         {
-            font.align = "center";
-         }
-         if (alignment > 0)
-         {
-            font.align = "right";
-         }
-         textfield.setTextFormat(font);
+         this._context.text.ChangeFont(textfield, font, size, bold, alignment);
       }
 
       public function LoadTextFields(newTextFields:int):void
       {
-         var cyc:int = 0;
-         for (cyc = 0; cyc <= this.no_textfields; cyc++)
-         {
-            if (this.textOutline[cyc] != null)
-            {
-               removeChild(this.textOutline[cyc]);
-            }
-            if (this.textMessage[cyc] != null)
-            {
-               removeChild(this.textMessage[cyc]);
-            }
-         }
-         this.no_textfields = newTextFields;
-         this.textMessage = new Array();
-         this.textOutline = new Array();
-         if (this.no_textfields > 0)
-         {
-            for (cyc = 0; cyc <= this.no_textfields; cyc++)
-            {
-               this.textOutline[cyc] = new TextField();
-               addChild(this.textOutline[cyc]);
-               this.textOutline[cyc].visible = false;
-               this.textOutline[cyc].selectable = false;
-               this.textOutline[cyc].embedFonts = true;
-               this.textOutline[cyc].antiAliasType = AntiAliasType.ADVANCED;
-               this.textMessage[cyc] = new TextField();
-               addChild(this.textMessage[cyc]);
-               this.textMessage[cyc].visible = false;
-               this.textMessage[cyc].selectable = false;
-               this.textMessage[cyc].embedFonts = true;
-               this.textMessage[cyc].antiAliasType = AntiAliasType.ADVANCED;
-            }
-         }
-         this.menuTextCount = 0;
+         this._context.text.LoadTextFields(newTextFields);
       }
 
       public function DisplayText(id:int, script:String, textX:int, textY:int, centred:int, font:TextFormat, size:int, bold:int, colour:*, outline:*, transparency:int):void
       {
-         var tempMessage:TextField = null;
-         var tempOutline:TextField = null;
-         if (this.no_textfields > 0)
-         {
-            size = Math.round(size * this.resX);
-            if (centred > 0)
-            {
-               font.align = "center";
-            }
-            else
-            {
-               font.align = "left";
-            }
-            font.size = size;
-            if (bold > 0)
-            {
-               font.bold = true;
-            }
-            else
-            {
-               font.bold = false;
-            }
-            if (this.optOutline > 0)
-            {
-               tempOutline = this.textOutline[id];
-               if (outline != colour)
-               {
-                  tempOutline.visible = true;
-                  setChildIndex(tempOutline, numChildren - 1);
-                  tempOutline.width = this.screenWidth;
-                  tempOutline.height = 100;
-                  tempOutline.x = textX + 1;
-                  tempOutline.y = textY - size / 2 + 1;
-                  if (size >= 30 * this.resX)
-                  {
-                     tempOutline.x += 1;
-                     tempOutline.y += 1;
-                  }
-                  if (centred == 1)
-                  {
-                     tempOutline.x -= tempOutline.width / 2;
-                  }
-                  tempOutline.text = script;
-                  tempOutline.textColor = outline;
-                  tempOutline.alpha = transparency / 100;
-                  tempOutline.setTextFormat(font);
-               }
-            }
-            tempMessage = this.textMessage[id];
-            tempMessage.visible = true;
-            setChildIndex(tempMessage, numChildren - 1);
-            tempMessage.width = this.screenWidth;
-            tempMessage.height = 100;
-            tempMessage.x = textX;
-            tempMessage.y = textY - size / 2;
-            if (centred == 1)
-            {
-               tempMessage.x -= tempMessage.width / 2;
-            }
-            tempMessage.text = script;
-            tempMessage.textColor = colour;
-            tempMessage.alpha = transparency / 100;
-            tempMessage.setTextFormat(font);
-         }
+         this._context.text.DisplayText(id, script, textX, textY, centred, font, size, bold, colour, outline, transparency);
       }
 
       public function ResetText():void
       {
-         var cyc:int = 0;
-         if (this.no_textfields > 0)
-         {
-            for (cyc = 0; cyc <= this.no_textfields; cyc++)
-            {
-               this.textMessage[cyc].visible = false;
-               this.textOutline[cyc].visible = false;
-            }
-         }
+         this._context.text.ResetText();
       }
 
       public function SqueezeFont(string:String, defaultSize:int, maxSize:int):int
       {
-         this.factor = maxSize / string.length;
-         if (this.factor > 1)
-         {
-            this.factor = 1;
-         }
-         return Math.round(defaultSize * this.factor);
+         return this._context.text.SqueezeFont(string, defaultSize, maxSize);
       }
 
       public function SqueezeText(string:String, maxSize:int):Number
       {
-         var factor:Number = maxSize / string.length;
-         if (factor > 1)
-         {
-            factor = 1;
-         }
-         return factor;
+         return this._context.text.SqueezeText(string, maxSize);
       }
 
       public function ResizeTextfield(textfield:TextField, offsetX:Number, offsetY:Number, maxSize:Number):void
       {
-         if (maxSize >= 2)
-         {
-            textfield.scaleX = this.SqueezeText(textfield.text, maxSize);
-         }
-         else
-         {
-            textfield.scaleX *= maxSize;
-            trace("Multiplying textfield size by " + maxSize);
-         }
-         textfield.scaleY = textfield.scaleX;
-         textfield.x = -(textfield.width / 2);
-         if (offsetX > 900)
-         {
-            textfield.x = 0;
-            offsetX -= 1000;
-         }
-         if (offsetX < -900)
-         {
-            textfield.x = -textfield.width;
-            offsetX += 1000;
-         }
-         textfield.x += offsetX;
-         textfield.y = -(textfield.height / 2);
-         textfield.y += offsetY;
+         this._context.text.ResizeTextfield(textfield, offsetX, offsetY, maxSize);
       }
 
       public function OutlineTextfield(sourceField:TextField, outlineField:TextField, colour:*):void
       {
-         if (this.optOutline > 0)
-         {
-            outlineField.text = sourceField.text;
-            outlineField.scaleX = sourceField.scaleX;
-            outlineField.scaleY = sourceField.scaleY;
-            outlineField.x = sourceField.x + 1 * this.resX;
-            outlineField.y = sourceField.y + 1 * this.resY;
-            outlineField.textColor = colour;
-         }
-         else
-         {
-            outlineField.visible = false;
-         }
+         this._context.text.OutlineTextfield(sourceField, outlineField, colour);
       }
 
       public function PostMessage(script:String):void
       {
-         this.comText = script;
-         this.comSubText = "";
-         this.comColour = 16777215;
-         this.comSubColour = 16745750;
-         this.comTextX = 300;
-         this.comTextY = 390;
-         this.comIconX = 300;
-         this.comIconY = 360;
-         this.gNameplate[this.GetNoNameplate()].visible = true;
-         this.comTim = 1;
+         this._context.text.PostMessage(script);
       }
 
       public function AddTagline(char:int):void
       {
+         this._context.text.AddTagline(char);
       }
 
       public function DisplayCommentary():void
       {
-         if (this.matchState == 0 && this.gotim == 1)
-         {
-            this.PostMessage(this.DescribeMatch());
-            this.comSubText = this.DescribeGimmick();
-            this.comTim = 60;
-         }
-         if (this.comTim > 0)
-         {
-            this.comTim += 1;
-            if (this.optTV > 0)
-            {
-               this.offsetY = -30;
-            }
-            else
-            {
-               this.offsetY = 0;
-            }
-            if (this.comTim > 100)
-            {
-               if (this.comTextY < 450)
-               {
-                  this.comTextY += 10;
-               }
-               if (this.comIconY < 450)
-               {
-                  this.comIconY += 10;
-               }
-            }
-            else
-            {
-               if (this.comIconY > 390)
-               {
-                  this.comIconY -= 10;
-               }
-               if (this.comTextY > 330)
-               {
-                  this.comTextY -= 10;
-               }
-            }
-            this.DisplayText(2, this.comText, this.comTextX * this.resX, (this.comTextY + this.offsetY) * this.resY, 1, this.fontRevolution, this.SqueezeFont(this.comText, 45, 26), 1, this.comColour, 0, 100);
-            if (this.optText > 0)
-            {
-               this.DisplayText(2, this.comSubText, this.comTextX * this.resX, (this.comTextY + this.offsetY - 22) * this.resY, 1, this.fontRevolution, 15, 1, this.comSubColour, 0, 100);
-            }
-            else
-            {
-               this.DisplayText(3, this.comSubText, this.comTextX * this.resX, (this.comTextY + this.offsetY - 32) * this.resY, 1, this.fontRevolution, 20, 1, this.comSubColour, 0, 100);
-            }
-            if (this.optTV > 0)
-            {
-               this.offsetX = 10;
-            }
-            else
-            {
-               this.offsetX = 0;
-            }
-            this.gNameplate[this.GetNoNameplate()].x = (this.comIconX + this.offsetX) * this.resX;
-            this.gNameplate[this.GetNoNameplate()].y = (this.comIconY + this.offsetY) * this.resY;
-            if (this.comTim > 110)
-            {
-               this.gNameplate[this.GetNoNameplate()].visible = false;
-               this.comTim = 0;
-            }
-         }
+         this._context.text.DisplayCommentary();
       }
 
       public function DescribeNumber(num:int):String
       {
-         var returner:* = num + "th";
-         if (num < 10 || num > 20)
-         {
-            for (this.count = 0; this.count <= num / 10; ++this.count)
-            {
-               if (num == this.count * 10 + 1)
-               {
-                  returner = num + "st";
-               }
-               if (num == this.count * 10 + 2)
-               {
-                  returner = num + "nd";
-               }
-               if (num == this.count * 10 + 3)
-               {
-                  returner = num + "rd";
-               }
-            }
-         }
-         return returner;
+         return this._context.text.DescribeNumber(num);
       }
 
       public function DescribeHeight(scale:int):String
       {
-         var feet:int = 0;
-         var inches:int = 0;
-         feet = int((scale - 26) / 12);
-         var returner:* = feet + "ft";
-         inches = scale - (feet * 12 + 26);
-         if (inches > 0)
-         {
-            returner += " " + inches + "in";
-         }
-         return returner;
+         return this._context.text.DescribeHeight(scale);
       }
 
       public function Dig(num:int):String
       {
-         if (num < 10)
-         {
-            return "0" + num;
-         }
-         return num;
+         return this._context.text.Dig(num);
       }
 
       public function DisplayFigure(num:int):String
       {
-         var hundredsText:String = null;
-         var thousandsText:String = null;
-         var millionsText:String = null;
-         var minus:int = 0;
-         if (num < 0)
-         {
-            minus = 1;
-            num = -num;
-         }
-         var hundreds:int = 0;
-         var thousands:int = 0;
-         var millions:int = 0;
-         millions = int(num / 1000000);
-         if (millions < 0)
-         {
-            millions = 0;
-         }
-         thousands = int((num - millions * 1000000) / 1000);
-         if (thousands < 0)
-         {
-            thousands = 0;
-         }
-         hundreds = int(num - (millions * 1000000 + thousands * 1000));
-         if (hundreds < 0)
-         {
-            hundreds = 0;
-         }
-         hundredsText = hundreds;
-         if (thousands > 0)
-         {
-            thousandsText = thousands;
-         }
-         else
-         {
-            thousandsText = "";
-         }
-         if (millions > 0)
-         {
-            millionsText = millions;
-         }
-         else
-         {
-            millionsText = "";
-         }
-         if (thousands > 0 || millions > 0)
-         {
-            hundredsText = "," + hundreds;
-         }
-         if ((thousands > 0 || millions > 0) && hundreds < 100)
-         {
-            hundredsText = ",0" + hundreds;
-         }
-         if ((thousands > 0 || millions > 0) && hundreds < 10)
-         {
-            hundredsText = ",00" + hundreds;
-         }
-         if (millions > 0)
-         {
-            thousandsText = "," + thousands;
-         }
-         if (millions > 0 && thousands < 100)
-         {
-            thousandsText = ",0" + thousands;
-         }
-         if (millions > 0 && thousands < 10)
-         {
-            thousandsText = ",00" + thousands;
-         }
-         if (minus == 0)
-         {
-            return millionsText + thousandsText + hundredsText;
-         }
-         return "-" + millionsText + thousandsText + hundredsText;
+         return this._context.text.DisplayFigure(num);
       }
 
       public function RemoveSpaces(string:String):String
       {
-         var words:Array = string.split(" ");
-         return words.join("");
+         return this._context.text.RemoveSpaces(string);
       }
 
       public function FirstLetter(string:String):String
       {
-         return string.substr(0, 1);
+         return this._context.text.FirstLetter(string);
       }
 
       public function LastLetter(string:String):String
       {
-         return string.substr(string.length - 1, string.length);
+         return this._context.text.LastLetter(string);
       }
 
       public function FirstWord(namer:String):String
       {
-         var words:Array = namer.split(" ");
-         return words[0];
+         return this._context.text.FirstWord(namer);
       }
 
       public function LastWord(namer:String):String
       {
-         var words:Array = namer.split(" ");
-         if (words.length > 0)
-         {
-            return words[words.length - 1];
-         }
-         return namer;
+         return this._context.text.LastWord(namer);
       }
 
       public function Pluralize(string:String):String
       {
-         var newString:* = string + "s";
-         if (this.LastLetter(string) == "s")
-         {
-            newString = string;
-         }
-         if (this.LastLetter(string) == "x" || this.LastLetter(string) == "h")
-         {
-            newString = string + "es";
-         }
-         if (this.LastLetter(string) == "y")
-         {
-            newString = string.slice(0, -1) + "ies";
-         }
-         if (string.toLowerCase() == "cash" || string.toLowerCase() == "money" || string.toLowerCase() == "gold")
-         {
-            newString = string;
-         }
-         if (string.toLowerCase() == "bag of coins")
-         {
-            newString = "coins";
-         }
-         return newString;
+         return this._context.text.Pluralize(string);
       }
 
       public function DescribeA(string:String):String
       {
-         var returnString:String = "a";
-         var firstLetter:String = this.FirstLetter(string).toLowerCase();
-         if (firstLetter == "a" || firstLetter == "e" || firstLetter == "u" || firstLetter == "o" || firstLetter == "i")
-         {
-            returnString = "an";
-         }
-         return returnString;
+         return this._context.text.DescribeA(string);
       }
 
       public function ShortName(namer:String, detail:int):String
       {
-         var words:Array = namer.split(" ");
-         if (detail > 0)
-         {
-            return words[words.length - 1];
-         }
-         return words[0];
+         return this._context.text.ShortName(namer, detail);
       }
 
       public function GenerateName(char:int):String
       {
-         var namer:String = "";
-         this.randy = this.Rnd(0, 3);
-         if (this.randy == 0)
-         {
-            namer = this.textNickName[this.Rnd(0, this.textNickName.length - 1)];
-         }
-         if (this.randy > 0 && this.charGender[char] == 0)
-         {
-            namer = this.textFirstName[this.Rnd(0, this.textFirstName.length - 1)] + " " + this.textSurname[this.Rnd(0, this.textSurname.length - 1)];
-         }
-         if (this.randy > 0 && this.charGender[char] == 1)
-         {
-            namer = this.textFemaleName[this.Rnd(0, this.textFemaleName.length - 1)] + " " + this.textSurname[this.Rnd(0, this.textSurname.length - 1)];
-         }
-         return namer;
+         return this._context.text.GenerateName(char);
       }
 
       public function FindTeamName(cyc:int):String
       {
-         var namer:String = this.charTeamName[this.pChar[cyc]];
-         var v:int = 0;
-         for (v = 1; v <= this.no_wrestlers; v++)
-         {
-            if (this.pTeam[v] == this.pTeam[cyc])
-            {
-               if (this.FirstWord(namer) == "Team" && this.FirstWord(this.charTeamName[this.pChar[v]]) != "Team")
-               {
-                  namer = this.charTeamName[this.pChar[v]];
-                  trace("Getting team name from " + this.charName[this.pChar[v]]);
-               }
-            }
-         }
-         if (this.no_wrestlers == 4 || this.no_wrestlers == 3 && this.pTeam[cyc] == 2)
-         {
-            if (this.FirstWord(namer) == "Team")
-            {
-               trace("Describing tandem");
-               namer = this.ShortName(this.charName[this.pChar[cyc]], 1);
-               for (v = 1; v <= this.no_wrestlers; v++)
-               {
-                  if (this.pTeam[v] == this.pTeam[cyc] && cyc != v)
-                  {
-                     namer += " and " + this.ShortName(this.charName[this.pChar[v]], 1);
-                     trace("Identifying P" + v + " as other half of P" + cyc + "\'s team");
-                  }
-               }
-            }
-         }
-         if (this.screen == 50 && this.gamMode > 0 && this.gamSchedule[this.gamDate] == 4)
-         {
-            namer = this.fedName[this.charFed[this.pChar[cyc]]];
-         }
-         if (this.no_wrestlers == 2 || this.no_wrestlers == 3 && this.pTeam[cyc] == 1 || this.matchTeams <= 0)
-         {
-            namer = this.charName[this.pChar[cyc]];
-            trace("Resorting to individual");
-         }
-         return namer;
+         return this._context.text.FindTeamName(cyc);
       }
 
       public function TranslateText():void
       {
+         this._context.text.TranslateText();
       }
 
       public function LoadMenuBoxes(newMenuBoxes:int):void
@@ -6608,6 +5980,7 @@ package Game_fla
 
       public function TranslateMenus():void
       {
+         this._context.text.TranslateMenus();
       }
 
       public function CreateAlphabet():void
@@ -6956,1131 +6329,197 @@ package Game_fla
 
       public function StopSounds():void
       {
-         if (this.chThemePlaying > 0)
-         {
-            this.chThemePause = this.chTheme.position;
-         }
-         SoundMixer.stopAll();
-         if (this.chThemePlaying < 0)
-         {
-            this.StopDeviceSong();
-         }
+         this._context.audio.StopSounds();
       }
 
       public function RestoreSounds():void
       {
-         if (this.chThemePlaying > 0)
-         {
-            this.PlayTheme(this.chThemePlaying, 0, this.chThemeVol);
-         }
-         if (this.screen == 50 && this.arenaCrowd > 0)
-         {
-            this.chCrowd = this.sCrowdLoop.play(0, 99999);
-            this.crowdTransform.volume = this.crowdVol * this.crowdSize;
-            this.chCrowd.soundTransform = this.crowdTransform;
-         }
-         if (this.screen == 50 && this.arenaAtmos > 0)
-         {
-            this.chAtmos = this.sAtmos[this.arenaAtmos].play(0, 99999);
-            this.atmosVol = 0;
-            this.atmosTransform.volume = this.atmosVol;
-            this.chAtmos.soundTransform = this.atmosTransform;
-         }
+         this._context.audio.RestoreSounds();
       }
 
       public function ProduceSound(sound:Sound, soundX:Number, soundZ:Number, vol:Number):void
       {
-         var distance:Number = 0;
-         if (soundX != 0 || soundZ != 0)
-         {
-            distance = this.GetDistance(soundX, soundZ, this.scene.camera.x, this.scene.camera.z);
-            distance -= 50;
-            if (distance < 0)
-            {
-               distance = 0;
-            }
-            distance /= 200;
-            if (distance > 0.9)
-            {
-               distance = 0.9;
-            }
-         }
-         if (sound != null)
-         {
-            this.chTransform = sound.play();
-            this.sTransform.volume = vol * (1 - distance);
-            if (this.chTransform != null)
-            {
-               this.chTransform.soundTransform = this.sTransform;
-            }
-         }
+         this._context.audio.ProduceSound(sound, soundX, soundZ, vol);
       }
 
       public function PainSound(cyc:int, vol:Number):void
       {
-         if (this.charGender[this.pChar[cyc]] == 1 || this.charAge[this.pChar[cyc]] <= 16)
-         {
-            this.ProduceSound(this.sFemPain[1 + Math.round(Math.random() * 4)], this.pX[cyc], this.pZ[cyc], vol);
-         }
-         else
-         {
-            this.ProduceSound(this.sPain[1 + Math.round(Math.random() * 4)], this.pX[cyc], this.pZ[cyc], vol);
-         }
+         this._context.audio.PainSound(cyc, vol);
       }
 
       public function ChokeVoice(cyc:int, vol:Number):void
       {
-         if (this.charGender[this.pChar[cyc]] == 1 || this.charAge[this.pChar[cyc]] <= 16)
-         {
-            this.ProduceSound(this.sFemChoke, this.pX[cyc], this.pZ[cyc], vol);
-         }
-         else
-         {
-            this.ProduceSound(this.sChoke, this.pX[cyc], this.pZ[cyc], vol);
-         }
+         this._context.audio.ChokeVoice(cyc, vol);
       }
 
       public function AgonyVoice(cyc:int, style:int, vol:Number):void
       {
-         if (this.charGender[this.pChar[cyc]] == 1 || this.charAge[this.pChar[cyc]] <= 16)
-         {
-            this.ProduceSound(this.sFemAgony[style], this.pX[cyc], this.pZ[cyc], vol);
-         }
-         else
-         {
-            this.ProduceSound(this.sAgony[style], this.pX[cyc], this.pZ[cyc], vol);
-         }
+         this._context.audio.AgonyVoice(cyc, style, vol);
       }
 
       public function StepSound(cyc:int, vol:Number):void
       {
-         var plat:int = 0;
-         var stepper:int = 0;
-         plat = int(this.pPlatform[cyc]);
-         if (plat > 100 && plat < 1000)
-         {
-            if (this.iType[plat - 100] == 2)
-            {
-               this.ProduceSound(this.sCageStep[this.Rnd(1, 2)], this.pX[cyc], this.pZ[cyc], vol / 2);
-            }
-            else
-            {
-               this.ProduceSound(this.sItem, this.pX[cyc], this.pZ[cyc], vol);
-            }
-            this.RockItem(plat - 100, this.Rnd(-2, 2), this.Rnd(-2, 2));
-         }
-         else if (plat >= 31 && plat <= 58)
-         {
-            this.ProduceSound(this.sCageStep[this.Rnd(1, 2)], this.pX[cyc], this.pZ[cyc], vol / 2);
-            this.ShakeCage(plat, 0, 1);
-         }
-         else
-         {
-            stepper = 3;
-            if (this.pGround[cyc] == this.ringGround)
-            {
-               stepper = 1;
-            }
-            if (vol < 0.1)
-            {
-               vol = 0.1;
-            }
-            this.ProduceSound(this.sStep[stepper + Math.round(Math.random())], this.pX[cyc], this.pZ[cyc], vol);
-         }
+         this._context.audio.StepSound(cyc, vol);
       }
 
       public function RopeSound(cyc:int, vol:Number):void
       {
-         if (this.arenaRopes != 0)
-         {
-            this.ProduceSound(this.sRope, this.pX[cyc], this.pY[cyc], vol);
-         }
+         this._context.audio.RopeSound(cyc, vol);
       }
 
       public function LoadAtmos():void
       {
-         if (this.gamMode > 0 && (this.matchGimmick != 4 || this.gamMode != 1))
-         {
-            if (this.gamAttendance > 0)
-            {
-               this.arenaCrowd = 10 + Math.round(this.gamAttendance / 110);
-            }
-            else
-            {
-               this.arenaCrowd = 0;
-            }
-            if (this.arenaCrowd > 100)
-            {
-               this.arenaCrowd = 100;
-            }
-         }
-         this.crowdSize = this.arenaCrowd / 100;
-         if (this.arenaShape == 2)
-         {
-            this.crowdSize /= 2;
-         }
-         if (this.arenaShape <= 0)
-         {
-            this.crowdSize /= 10;
-         }
-         this.crowdVol = 0.25;
-         this.crowdTarget = this.crowdSize;
-         if (this.arenaCrowd > 0)
-         {
-            if (this.chCrowd != null)
-            {
-               this.chCrowd.stop();
-               this.chCrowd = null;
-            }
-            this.chCrowd = this.sCrowdLoop.play(0, 99999);
-            this.crowdTransform.volume = this.crowdVol * this.crowdSize;
-            this.chCrowd.soundTransform = this.crowdTransform;
-         }
-         this.arenaAtmos = 1;
-         if (this.arenaShape != -1)
-         {
-            this.arenaAtmos = this.Rnd(1, 2);
-         }
-         if (this.arenaDecor == this.no_decors - 1)
-         {
-            this.arenaAtmos = 3;
-         }
-         if (this.arenaDecor == this.no_decors)
-         {
-            this.arenaAtmos = 4;
-         }
-         if (this.arenaAtmos >= 1 && this.arenaAtmos <= 2 && this.arenaShape > 0 && this.arenaCrowd > 0)
-         {
-            this.arenaAtmos = 0;
-         }
-         if (this.arenaAtmos > 0)
-         {
-            if (this.chAtmos != null)
-            {
-               this.chAtmos.stop();
-               this.chAtmos = null;
-            }
-            this.chAtmos = this.sAtmos[this.arenaAtmos].play(0, 99999);
-            this.atmosVol = 0;
-            this.atmosTransform.volume = this.atmosVol;
-            this.chAtmos.soundTransform = this.atmosTransform;
-         }
+         this._context.audio.LoadAtmos();
       }
 
       public function ManageCrowd():void
       {
-         this.randy = int(Math.random() * 500);
-         if (this.randy <= 1)
-         {
-            this.crowdTarget = this.RndDec(0.05, 1.1);
-         }
-         if (this.crowdTarget > 1)
-         {
-            this.crowdTarget = 1;
-         }
-         if (this.crowdVol < this.crowdTarget)
-         {
-            this.crowdVol += 0.0025;
-         }
-         if (this.crowdVol > this.crowdTarget)
-         {
-            this.crowdVol -= 0.0025;
-         }
-         this.crowdTransform.volume = this.crowdVol * this.crowdSize;
-         this.chCrowd.soundTransform = this.crowdTransform;
-         this.randy = int(Math.random() * 2000);
-         if (this.randy == 1)
-         {
-            this.crowdMood = 1;
-            this.crowdMoodTim = 100 + int(Math.random() * 100);
-            trace("YES! mood!");
-         }
-         if (this.crowdMoodTim > 0)
-         {
-            --this.crowdMoodTim;
-         }
-         this.randy = int(Math.random() * 20000);
-         if (this.randy >= 1 && this.randy <= 10)
-         {
-            this.Pop(0, 10 + this.randy, 0);
-         }
-         if (this.arenaShape > 0 && this.optCrowd > 0)
-         {
-            this.crowdTransition = 100 - 90 * this.crowdVol;
-            this.crowdAnimTim += 1;
-            this.crowdSpeed = this.crowdTransition / 10;
-            if (this.crowdTransition <= 10)
-            {
-               this.crowdSpeed = 3;
-            }
-            if (this.crowdTransition <= 5)
-            {
-               this.crowdSpeed = 2;
-            }
-            this.s = Math.round(this.crowdTransition / this.crowdSpeed);
-            if (this.crowdAnimTim <= this.s)
-            {
-               this.crowdFrame = 1;
-            }
-            else
-            {
-               this.crowdFrame = 3;
-            }
-            if (this.crowdAnimTim >= this.s * 2)
-            {
-               this.crowdAnimTim = 0;
-            }
-            if (this.crowdFrame != this.crowdOldFrame)
-            {
-               this.arena.gotoAndStop(this.crowdFrame, this.crowdTransition);
-               this.crowdOldFrame = this.crowdFrame;
-            }
-         }
+         this._context.audio.ManageCrowd();
       }
 
       public function ManageAtmos():void
       {
-         this.randy = int(Math.random() * 500);
-         if (this.randy <= 1)
-         {
-            this.atmosTarget = Math.random();
-            if (this.arenaAtmos <= 2)
-            {
-               this.atmosTarget /= 2;
-            }
-         }
-         if (this.atmosVol < this.atmosTarget)
-         {
-            this.atmosVol += 0.0025;
-         }
-         if (this.atmosVol > this.atmosTarget)
-         {
-            this.atmosVol -= 0.0025;
-         }
-         this.atmosTransform.volume = this.atmosVol;
-         this.chAtmos.soundTransform = this.atmosTransform;
+         this._context.audio.ManageAtmos();
       }
 
       public function Pop(cyc:int, sound:int, minVol:Number):void
       {
-         var vol:Number = NaN;
-         if (this.arenaCrowd > 0 && this.screen != 60)
-         {
-            vol = minVol + Math.random() * (1 - minVol);
-            if (cyc > 0)
-            {
-               vol = vol / 100 * this.pPop[cyc];
-            }
-            if (vol > this.crowdVol + 0.1)
-            {
-               vol = this.crowdVol + 0.1;
-            }
-            vol *= this.crowdSize;
-            if (sound == -2)
-            {
-               sound = this.Rnd(1, 21);
-            }
-            if (sound == -1)
-            {
-               sound = this.Rnd(2, 9);
-            }
-            if (sound == 0)
-            {
-               sound = this.Rnd(2, 7);
-            }
-            if (cyc > 0 && this.charHeel[this.pChar[cyc]] != null)
-            {
-               if (sound == 2 || sound == 3)
-               {
-                  sound = 2 + this.charHeel[this.pChar[cyc]];
-               }
-               if (sound == 4 || sound == 5)
-               {
-                  sound = 4 + this.charHeel[this.pChar[cyc]];
-               }
-               if (sound == 6 || sound == 7)
-               {
-                  sound = 6 + this.charHeel[this.pChar[cyc]];
-               }
-            }
-            if (this.crowdMoodTim > 0 && sound >= 2 && sound <= 9)
-            {
-               sound = this.crowdMood;
-            }
-            if (cyc > 0)
-            {
-               this.ProduceSound(this.sCrowd[sound], this.pX[cyc], this.pZ[cyc], vol);
-            }
-            else
-            {
-               this.ProduceSound(this.sCrowd[sound], 0, 0, vol);
-            }
-         }
+         this._context.audio.Pop(cyc, sound, minVol);
       }
 
       public function PickDeviceSong():void
       {
-         if (this.optDeviceMusic > 0)
-         {
-            SongPicker.instance.pickSong();
-         }
+         this._context.audio.PickDeviceSong();
       }
 
       public function PlayDeviceSong(songID:String, startTim:Number):void
       {
-         if (this.chThemePlaying < 0)
-         {
-            this.StopDeviceSong();
-         }
-         if (this.chTheme != null)
-         {
-            this.chTheme.stop();
-            this.chTheme = null;
-         }
-         if (this.optDeviceMusic > 0)
-         {
-            SongPicker.instance.playSong(songID, startTim);
-            this.chThemePlaying = -1;
-            this.ChangeMusicVol(1);
-         }
+         this._context.audio.PlayDeviceSong(songID, startTim);
       }
 
       public function StopDeviceSong():void
       {
-         if (this.optDeviceMusic > 0)
-         {
-            SongPicker.instance.stopSong();
-            if (this.chThemePlaying < 0)
-            {
-               this.chThemePlaying = 0;
-            }
-         }
+         this._context.audio.StopDeviceSong();
       }
 
       public function PlayTheme(theme:int, startTim:int, vol:Number):void
       {
-         trace("Playing theme #" + theme);
-         if (this.chThemePlaying < 0)
-         {
-            this.StopDeviceSong();
-         }
-         if (this.chTheme != null)
-         {
-            this.chTheme.stop();
-            this.chTheme = null;
-         }
-         if (theme > 0)
-         {
-            this.chTheme = this.sTheme[theme].play(startTim * 1000, 999);
-         }
-         this.chThemePlaying = theme;
-         this.ChangeMusicVol(vol);
+         this._context.audio.PlayTheme(theme, startTim, vol);
       }
 
       public function PlayCharTheme(char:int):void
       {
-         if (this.optDeviceMusic > 0 && this.charDeviceTheme[char] != null && this.charDeviceTheme[char] != "")
-         {
-            this.PlayDeviceSong(this.charDeviceTheme[char], this.charThemeStart[char]);
-         }
-         else if (this.charTheme[char] > 0)
-         {
-            this.PlayTheme(this.charTheme[char], this.charThemeStart[char], 1);
-         }
+         this._context.audio.PlayCharTheme(char);
       }
 
       public function ChangeMusicVol(vol:Number):void
       {
-         if (this.chThemePlaying > 0)
-         {
-            this.sTransform.volume = vol;
-            if (this.chTheme != null)
-            {
-               this.chTheme.soundTransform = this.sTransform;
-            }
-         }
-         if (this.chThemePlaying < 0 && this.optDeviceMusic > 0)
-         {
-            SongPicker.instance.setVolume(vol);
-         }
-         this.chThemeVol = vol;
+         this._context.audio.ChangeMusicVol(vol);
       }
 
       public function StopTheme():void
       {
-         if (this.chThemePlaying < 0)
-         {
-            this.StopDeviceSong();
-         }
-         if (this.chThemePlaying > 0 && this.chTheme != null)
-         {
-            this.chTheme.stop();
-            this.chTheme = null;
-            this.chThemePlaying = 0;
-         }
+         this._context.audio.StopTheme();
       }
 
       public function CheckOnline():void
       {
-         this.url = "http://www.mdickie.com/ads/wr3d_instruction.txt";
-         this.onlineFile = new URLLoader(new URLRequest(this.url));
-         this.onlineFile.addEventListener(Event.COMPLETE, this.RetrievedOnlineData);
-         this.onlineFile.addEventListener(IOErrorEvent.IO_ERROR, this.OnlineFailed);
+         this._context.platform.CheckOnline();
       }
 
       public function RetrievedOnlineData(event:Event):void
       {
-         this.onlineData = this.onlineFile.data.split("|");
-         trace("Retrieved data from online: " + this.onlineData);
-         if (this.onlineData[5] > 0)
-         {
-            this.productPrice = this.onlineData[5];
-         }
-         this.gamOnline = 1;
+         this._context.platform.RetrievedOnlineData(event);
       }
 
       public function OnlineFailed(e:IOErrorEvent):void
       {
-         trace("Failed to locate file online");
-         this.gamOnline = 0;
+         this._context.platform.OnlineFailed(e);
       }
 
       public function AdViable():int
       {
-         var viable:int = 0;
-         viable = 0;
-         if (this.optAds > 0)
-         {
-            if (this.gamMode == 0 && this.gamCard >= 0 && this.gamPaid[1] + this.gamPaid[2] == 0)
-            {
-               viable = 1;
-            }
-            if (this.gamMode > 0 && this.gamPaid[1] == 0)
-            {
-               viable = 1;
-            }
-         }
-         return viable;
+         return this._context.platform.AdViable();
       }
 
       public function ChangeAdProvider():void
       {
-         if (this.optDevice == 2 || this.optDevice == 4)
-         {
-            if (this.onlineData[1] >= 1 && this.onlineData[1] <= 9)
-            {
-               if (this.adCompatible[this.onlineData[1]] > 0)
-               {
-                  this.adType = this.onlineData[1];
-               }
-            }
-            if (this.onlineData[1] >= 10)
-            {
-               this.adAlternate = this.onlineData[1];
-            }
-         }
-         if (this.optDevice == 3)
-         {
-            if (this.onlineData[0] >= 1 && this.onlineData[0] <= 9)
-            {
-               if (this.adCompatible[this.onlineData[0]] > 0)
-               {
-                  this.adType = this.onlineData[0];
-               }
-            }
-            if (this.onlineData[0] >= 10)
-            {
-               this.adAlternate = this.onlineData[0];
-            }
-         }
-         if (this.adAlternate == 12)
-         {
-            if (this.Rnd(0, 2) == 0 && this.adCompatible[2] > 0)
-            {
-               this.adType = 2;
-            }
-            else
-            {
-               this.adType = 1;
-            }
-         }
-         if (this.adAlternate == 21)
-         {
-            if (this.Rnd(0, 2) > 0 && this.adCompatible[2] > 0)
-            {
-               this.adType = 2;
-            }
-            else
-            {
-               this.adType = 1;
-            }
-         }
-         if (this.adAlternate == 13)
-         {
-            if (this.adCompatible[3] > 0 && this.Rnd(0, 2) == 0)
-            {
-               this.adType = 3;
-            }
-            else
-            {
-               this.adType = 1;
-            }
-         }
-         if (this.adAlternate == 31)
-         {
-            if (this.adCompatible[3] > 0 && this.Rnd(0, 2) > 0)
-            {
-               this.adType = 3;
-            }
-            else
-            {
-               this.adType = 1;
-            }
-         }
-         if (this.adAlternate == 23 && this.adCompatible[2] > 0 && this.adCompatible[3] > 0)
-         {
-            if (this.Rnd(0, 2) == 0)
-            {
-               this.adType = 3;
-            }
-            else
-            {
-               this.adType = 2;
-            }
-         }
-         if (this.adAlternate == 32 && this.adCompatible[2] > 0 && this.adCompatible[3] > 0)
-         {
-            if (this.Rnd(0, 2) == 0)
-            {
-               this.adType = 2;
-            }
-            else
-            {
-               this.adType = 3;
-            }
-         }
-         if (this.adAlternate == 123)
-         {
-            this.adType = 1;
-            this.randy = this.Rnd(1, 3);
-            if (this.randy >= 2 && this.randy <= 3 && this.adCompatible[this.randy] > 0)
-            {
-               this.adType = this.randy;
-            }
-         }
-         if (this.adType >= 2 && this.adType <= 4)
-         {
-            if (this.adCompatible[this.adType] == 0)
-            {
-               this.adType = 1;
-            }
-         }
+         this._context.platform.ChangeAdProvider();
       }
 
       public function ShowAd(startX:int, startY:int, bannerWidth:int, bannerHeight:int):void
       {
-         if (this.adType != 4)
-         {
-            this.ChangeAdProvider();
-         }
-         if (this.adType == 2)
-         {
-            if (startY > this.screenHeight / 2)
-            {
-               alignY = AdMobAlignment.BOTTOM;
-               this.adShowing = 1;
-            }
-            else
-            {
-               alignY = AdMobAlignment.TOP;
-               this.adShowing = 2;
-            }
-            alignX = AdMobAlignment.CENTER;
-            if (startX == 0)
-            {
-               alignX = AdMobAlignment.LEFT;
-            }
-            if (startX == this.screenWidth - this.adWidth)
-            {
-               alignX = AdMobAlignment.RIGHT;
-            }
-            if (bannerHeight > 100)
-            {
-               AdMob.showAd(AdMobAdType.IAB_MRECT, AdMobAlignment.LEFT, AdMobAlignment.TOP, null, this.screenDeviceWidth / 2 - bannerWidth / 2, this.screenDeviceHeight / 2 - bannerHeight / 2);
-            }
-            else
-            {
-               adSize = AdMobAdType.BANNER;
-               if (this.screenSize >= 5)
-               {
-                  adSize = AdMobAdType.IAB_BANNER;
-               }
-               if (this.screen != 13 && this.screenSize >= 7 && this.Rnd(0, 1) == 0)
-               {
-                  adSize = AdMobAdType.IAB_LEADERBOARD;
-               }
-               AdMob.showAd(adSize, alignX, alignY);
-            }
-            this.adLoaded = 1;
-            this.adLinked = 0;
-            this.adClicked = 0;
-            this.adTim = 0;
-         }
-         if (this.adType == 3)
-         {
-            if (startY > this.screenHeight / 2)
-            {
-               IAd.iAd.createBannerAd(IAdBannerAlignment.BOTTOM, IAdContentSize.LANDSCAPE);
-               this.adLoaded = 1;
-            }
-            else
-            {
-               IAd.iAd.createBannerAd(IAdBannerAlignment.TOP, IAdContentSize.LANDSCAPE);
-               this.adLoaded = 2;
-            }
-            IAd.iAd.setBannerVisibility(true, true);
-            this.adShown = 0;
-            this.adLinked = 0;
-            this.adClicked = 0;
-            this.adTim = 0;
-         }
-         if (this.adType == 4)
-         {
-            if (startY > this.screenHeight / 2)
-            {
-               align = BannerPosition.BOTTOM;
-               if (startX == 0)
-               {
-                  align = BannerPosition.BOTTOM_LEFT;
-               }
-               if (startX == this.screenWidth - this.adWidth)
-               {
-                  align = BannerPosition.BOTTOM_RIGHT;
-               }
-               this.adShowing = 1;
-            }
-            else
-            {
-               align = BannerPosition.TOP;
-               if (startX == 0)
-               {
-                  align = BannerPosition.TOP_LEFT;
-               }
-               if (startX == this.screenWidth - this.adWidth)
-               {
-                  align = BannerPosition.TOP_RIGHT;
-               }
-               this.adShowing = 2;
-            }
-            if (this.screenSize >= 7)
-            {
-               AdinCube.Banner.show(BannerSize.BANNER_728x90, align);
-            }
-            else
-            {
-               AdinCube.Banner.show(BannerSize.BANNER_320x50, align);
-            }
-            this.adLoaded = 1;
-            this.adLinked = 0;
-            this.adClicked = 0;
-            this.adTim = 0;
-         }
+         this._context.platform.ShowAd(startX, startY, bannerWidth, bannerHeight);
       }
 
       public function LoadedHTML(event:Event):void
       {
-         this.adLoaded += 1;
-         if (this.optDevice <= 1 && this.adLoaded >= 2 && this.adLinked == 0)
-         {
-            this.adClicked = 1;
-            this.adLinked = 1;
-            this.RemoveAd();
-         }
+         this._context.platform.LoadedHTML(event);
       }
 
       public function UpdateHTML(event:LocationChangeEvent):void
       {
-         if (this.adLoaded > 0 && event.location != this.adURL && event.location != this.adPassback && this.adLinked == 0)
-         {
-            this.sBrowse.play();
-            navigateToURL(new URLRequest(event.location));
-            this.adClicked = 1;
-            this.adLinked = 1;
-            this.RemoveAd();
-         }
+         this._context.platform.UpdateHTML(event);
       }
 
       public function MoveAd(newX:int, newY:int):void
       {
-         if (this.adType <= 1)
-         {
-            if (newY < 0)
-            {
-               this.adWindow.viewPort = new Rectangle((this.screenWidth - this.adWidth) / 2, 0, this.adWidth, this.adHeight);
-            }
-            if (newY > 0)
-            {
-               this.adWindow.viewPort = new Rectangle((this.screenWidth - this.adWidth) / 2, this.screenHeight - this.adHeight, this.adWidth, this.adHeight);
-            }
-         }
-         if (this.adType == 2)
-         {
-            if (newX < 0)
-            {
-               alignX = AdMobAlignment.LEFT;
-            }
-            if (newX == 0)
-            {
-               alignX = AdMobAlignment.CENTER;
-            }
-            if (newX > 0)
-            {
-               alignX = AdMobAlignment.RIGHT;
-            }
-            if (newY < 0)
-            {
-               alignY = AdMobAlignment.TOP;
-               AdMob.showAd(adSize, alignX, alignY);
-            }
-            if (newY > 0)
-            {
-               alignY = AdMobAlignment.BOTTOM;
-               AdMob.showAd(adSize, alignX, alignY);
-            }
-         }
-         this.adShowing = newPosition;
+         this._context.platform.MoveAd(newX, newY);
       }
 
       public function AdVisible(newState:Boolean):void
       {
-         if (this.adLoaded > 0)
-         {
-            if (this.adType == 2)
-            {
-               try
-               {
-                  AdMob.setVisibility(newState);
-               }
-               catch (e:Error)
-               {
-                  trace("Visibility cannot be changed");
-               }
-            }
-            if (this.adType == 3)
-            {
-               IAd.iAd.setBannerVisibility(newState, true);
-            }
-         }
+         this._context.platform.AdVisible(newState);
       }
 
       public function CheckAdFailure():void
       {
-         if (this.optAds > 0 && this.gamOnline > 0 && this.adLoaded > 0 && this.adShown == 0)
-         {
-            if (this.adType == 3)
-            {
-               this.adCompatible[3] = 0;
-               if (this.adAlternate == 0)
-               {
-                  if (this.adCompatible[2] > 0)
-                  {
-                     this.adType = 2;
-                  }
-                  else
-                  {
-                     this.adType = 1;
-                  }
-               }
-            }
-         }
+         this._context.platform.CheckAdFailure();
       }
 
       public function RemoveAd():void
       {
-         if (this.adType <= 1)
-         {
-            trace("Removing ad");
-            this.adWindow.removeEventListener(Event.COMPLETE, this.LoadedHTML);
-            this.adWindow.removeEventListener(LocationChangeEvent.LOCATION_CHANGING, this.UpdateHTML);
-            this.adWindow.stage = null;
-            this.adWindow.viewPort = null;
-            this.adWindow.dispose();
-            this.adWindow = null;
-         }
-         if (this.adType == 2)
-         {
-            try
-            {
-               AdMob.destroyAd();
-            }
-            catch (e:Error)
-            {
-               trace("Error: " + e.message);
-            }
-         }
-         if (this.adType == 3)
-         {
-            IAd.iAd.destroyBannerAd();
-         }
-         if (this.adType == 4)
-         {
-            try
-            {
-               AdinCube.Banner.hide();
-            }
-            catch (e:Error)
-            {
-               trace("Error: " + e.message);
-            }
-         }
-         this.adLoaded = 0;
-         this.adShowing = 0;
+         this._context.platform.RemoveAd();
       }
 
       public function PrepareInterstitial():void
       {
-         if (this.adInters == 2)
-         {
-            if (AdMob.isInterstitialReady() == false)
-            {
-               try
-               {
-                  AdMob.loadInterstitial(adAndroidInterID, false, adiOSInterID);
-               }
-               catch (e:Error)
-               {
-                  trace("Cannot preload multiple interstitials");
-               }
-            }
-         }
-         if (this.adInters == 3)
-         {
-            if (IAd.iAd.isInterstitialReady() == false)
-            {
-               try
-               {
-                  IAd.iAd.loadInterstitial(false);
-               }
-               catch (e:Error)
-               {
-                  trace("Cannot preload multiple interstitials");
-               }
-            }
-         }
-         if (this.adInters == 4)
-         {
-            AdinCube.Interstitial.init();
-         }
+         this._context.platform.PrepareInterstitial();
       }
 
       public function InterstitialReady():int
       {
-         var ready:int = 0;
-         ready = 0;
-         if (this.adInters == 2)
-         {
-            if (AdMob.isInterstitialReady())
-            {
-               ready = this.adInters;
-            }
-         }
-         if (this.adInters == 3)
-         {
-            if (IAd.iAd.isInterstitialReady())
-            {
-               ready = this.adInters;
-            }
-         }
-         if (this.adInters == 4)
-         {
-            AdinCube.Interstitial.init();
-         }
-         return ready;
+         return this._context.platform.InterstitialReady();
       }
 
       public function DisplayInterstitial(wait:int):void
       {
-         if (this.adInters == 2)
-         {
-            if (wait == 0)
-            {
-               try
-               {
-                  AdMob.loadInterstitial(adAndroidInterID, true, adiOSInterID);
-               }
-               catch (e:Error)
-               {
-                  trace("Cannot preload multiple interstitials");
-               }
-            }
-            if (wait > 0 && Boolean(AdMob.isInterstitialReady()))
-            {
-               try
-               {
-                  AdMob.showPendingInterstitial();
-               }
-               catch (e:Error)
-               {
-                  trace("Cannot preload multiple interstitials");
-               }
-            }
-         }
-         if (this.adInters == 3)
-         {
-            if (wait == 0)
-            {
-               try
-               {
-                  IAd.iAd.loadInterstitial(true);
-               }
-               catch (e:Error)
-               {
-                  trace("Cannot preload multiple interstitials");
-               }
-            }
-            if (wait > 0 && Boolean(IAd.iAd.isInterstitialReady()))
-            {
-               try
-               {
-                  IAd.iAd.showPendingInterstitial();
-               }
-               catch (e:Error)
-               {
-                  trace("Cannot preload multiple interstitials");
-               }
-            }
-         }
-         if (this.adInters == 4)
-         {
-            if (AdinCube.Interstitial.isReady())
-            {
-               AdinCube.Interstitial.show();
-            }
-         }
+         this._context.platform.DisplayInterstitial(wait);
       }
 
       public function PrepareVideoAd():void
       {
+         this._context.platform.PrepareVideoAd();
       }
 
       public function VideoReady():int
       {
-         var ready:int = 0;
-         ready = 0;
-         if (this.optVideoAds == 1 || this.optVideoAds == 3)
-         {
-            if (Vungle.vungle.isAdAvailable())
-            {
-               ready += 1;
-            }
-         }
-         if (this.optVideoAds == 2 || this.optVideoAds == 3)
-         {
-            if (Boolean(AdColony.isVideoAvailable(adColonyZone)) && this.optGamepad <= 0)
-            {
-               ready += 2;
-            }
-         }
-         if (this.optVideoAds == 4)
-         {
-            if (AdinCube.Interstitial.isReady())
-            {
-               ready = 4;
-            }
-         }
-         return ready;
+         return this._context.platform.VideoReady();
       }
 
       public function DisplayVideoAd():void
       {
-         var ready:int = 0;
-         ready = this.VideoReady();
-         if (ready == 3)
-         {
-            if (this.Rnd(0, 2) == 0)
-            {
-               ready = 1;
-            }
-            else
-            {
-               ready = 2;
-            }
-         }
-         if (ready == 1)
-         {
-            Vungle.vungle.playAd();
-         }
-         if (ready == 2)
-         {
-            try
-            {
-               AdColony.showVideoAd(adColonyZone);
-            }
-            catch (e:Error)
-            {
-               trace("Could not show video!");
-            }
-         }
-         if (ready == 4)
-         {
-            AdinCube.Interstitial.show();
-         }
-         if (ready > 0)
-         {
-            this.adBreak += 1;
-         }
+         this._context.platform.DisplayVideoAd();
       }
 
       public function PrepareMatchAd():void
       {
-         var oldRequest:int = 0;
-         oldRequest = this.adRequest;
-         this.adRequest = 0;
-         if (this.AdViable())
-         {
-            this.chance = 1;
-            if (this.gamMode == 2)
-            {
-               this.chance *= 2;
-            }
-            if (this.Rnd(0, this.chance) == 0 && this.VideoReady() && oldRequest != 1)
-            {
-               this.adRequest = 1;
-            }
-            if (this.adRequest > 0)
-            {
-               if (this.gamMode == 1 && this.gamPromo[this.gamDate] > 0 && this.Rnd(0, 1) == 0)
-               {
-                  this.adRequest = 0;
-               }
-               if (this.gamMode == 2 && this.matchStartPromo > 0 && this.Rnd(0, 1) == 0)
-               {
-                  this.adRequest = 0;
-               }
-            }
-            if (this.adRequest > 0)
-            {
-               this.matchStartPromo = this.Rnd(93, 99);
-            }
-         }
+         this._context.platform.PrepareMatchAd();
       }
 
       public function VisitStore():void
       {
-         this.url = "http://www.MDickie.com/mobile.htm";
-         if (this.optDevice == 2 || this.optDevice == 5)
-         {
-            this.url = "https://play.google.com/store/apps/developer?id=MDickie";
-         }
-         if (this.optDevice == 3)
-         {
-            this.url = "http://itunes.com/apps/MDickie";
-         }
-         if (this.optDevice == 4)
-         {
-            this.url = "http://www.amazon.com/s/ref=bl_sr_mobile-apps?_encoding=UTF8&field-brandtextbin=MDickie&node=2350149011";
-         }
-         navigateToURL(new URLRequest(this.url), "_blank");
+         this._context.platform.VisitStore();
       }
 
       public function GenerateCareer():void
@@ -55427,28 +53866,7 @@ package Game_fla
 
       public function RatingReaction(rating:int, vol:Number):void
       {
-         if (rating <= 2)
-         {
-            this.ProduceSound(this.sCrowd[3], 0, 0, vol);
-            this.ProduceSound(this.sCrowd[8], 0, 0, vol / 2);
-         }
-         if (rating >= 3 && rating <= 4)
-         {
-            this.ProduceSound(this.sCrowd[5], 0, 0, vol);
-         }
-         if (rating >= 5 && rating <= 6)
-         {
-            this.ProduceSound(this.sCrowd[4], 0, 0, vol);
-         }
-         if (rating >= 7 && rating <= 8)
-         {
-            this.ProduceSound(this.sCrowd[2], 0, 0, vol);
-         }
-         if (rating >= 9)
-         {
-            this.ProduceSound(this.sCrowd[6], 0, 0, vol);
-            this.ProduceSound(this.sCrowd[9], 0, 0, vol);
-         }
+         this._context.audio.RatingReaction(rating, vol);
       }
 
       public function ApplyShowRating(fed:int, score:int):void
@@ -150614,92 +149032,12 @@ package Game_fla
 
       public function PursueInt(currentValue:int, targetValue:int, transition:int, min:int):int
       {
-         var speeder:int = 0;
-         speeder = Math.round((targetValue - currentValue) / transition);
-         if (min >= 10)
-         {
-            speeder = this.RoundOff(speeder, 10);
-         }
-         if (min >= 100)
-         {
-            speeder = this.RoundOff(speeder, 100);
-         }
-         if (min >= 1000)
-         {
-            speeder = this.RoundOff(speeder, 1000);
-         }
-         if (currentValue < targetValue && speeder < min)
-         {
-            speeder = min;
-         }
-         if (currentValue > targetValue && speeder > -min)
-         {
-            speeder = -min;
-         }
-         currentValue += speeder;
-         if (currentValue > targetValue - min && currentValue < targetValue + min)
-         {
-            currentValue = targetValue;
-         }
-         return currentValue;
+         return MathUtils.PursueInt(currentValue, targetValue, transition, min);
       }
 
       public function PursueStat(current:int, target:int, limit:int):int
       {
-         var increment:int = 0;
-         increment = 0;
-         if (current < target)
-         {
-            increment = 1;
-         }
-         if (current > target)
-         {
-            increment = -1;
-         }
-         if (current < target - 10)
-         {
-            increment = this.Rnd(2, 4);
-         }
-         if (current > target + 10)
-         {
-            increment = -this.Rnd(2, 4);
-         }
-         if (current < target - 20)
-         {
-            increment = this.Rnd(3, 6);
-         }
-         if (current > target + 20)
-         {
-            increment = -this.Rnd(3, 6);
-         }
-         if (current < target - 30)
-         {
-            increment = this.Rnd(4, 8);
-         }
-         if (current > target + 30)
-         {
-            increment = -this.Rnd(4, 8);
-         }
-         if (current < target - 40)
-         {
-            increment = this.Rnd(5, 10);
-         }
-         if (current > target + 40)
-         {
-            increment = -this.Rnd(5, 10);
-         }
-         if (limit > 0)
-         {
-            if (increment > limit)
-            {
-               increment = limit;
-            }
-            if (increment < -limit)
-            {
-               increment = -limit;
-            }
-         }
-         return increment;
+         return StatMath.PursueStat(current, target, limit);
       }
 
       public function ApplyInjury(char:int, limb:int, degree:int):*
@@ -151657,27 +149995,7 @@ package Game_fla
 
       public function UpdatePurchaseDisplay():void
       {
-         if (this.gamPaid[1] > 0)
-         {
-            this.ChangeColour(this.gPurchase[0].License, 1, 1, 1);
-            this.gPurchase[0].License.alpha = 1;
-         }
-         else
-         {
-            this.ChangeColour(this.gPurchase[0].License, 1, 0.1, 0.1);
-            this.gPurchase[0].License.alpha = 0.5;
-         }
-         if (this.gamPaid[2] > 0)
-         {
-            this.ChangeColour(this.gPurchase[0].Pass, 1, 1, 1);
-            this.gPurchase[0].Pass.alpha = 1;
-         }
-         else
-         {
-            this.ChangeColour(this.gPurchase[0].Pass, 1, 0.1, 0.1);
-            this.gPurchase[0].Pass.alpha = 0.5;
-         }
-         this.gamPaid[0] = this.gamPaid[1] + this.gamPaid[2];
+         this._context.platform.UpdatePurchaseDisplay();
       }
 
       public function OptionsScreen(event:Event):void
