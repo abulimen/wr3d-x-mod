@@ -1,8 +1,13 @@
 package wr3d.core
 {
    import Game_fla.MainTimeline;
+   import wr3d.assets.CharacterGenerator;
+   import wr3d.assets.CostumeService;
    import wr3d.audio.AudioEngine;
+   import wr3d.input.InputService;
+   import wr3d.persistence.SaveManager;
    import wr3d.platform.PlatformServices;
+   import wr3d.render.RenderService;
    import wr3d.ui.TextFormatter;
 
    /**
@@ -16,20 +21,42 @@ package wr3d.core
       private var _root:MainTimeline;
       private var _services:Object;
 
+      // Batch 1
       public var platform:PlatformServices;
       public var audio:AudioEngine;
       public var text:TextFormatter;
+
+      // Batch 2
+      public var persistence:SaveManager;
+      public var costumes:CostumeService;
+      public var charGen:CharacterGenerator;
+      public var input:InputService;
+      public var render:RenderService;
 
       public function GameContext(root:MainTimeline)
       {
          this._root = root;
          this._services = {};
+
+         // Batch 1
          this.platform = new PlatformServices(root);
          this.audio = new AudioEngine(root);
          this.text = new TextFormatter(root);
          register("platform", this.platform);
          register("audio", this.audio);
          register("text", this.text);
+
+         // Batch 2
+         this.persistence = new SaveManager(root);
+         this.costumes = new CostumeService(root);
+         this.charGen = new CharacterGenerator(root);
+         this.input = new InputService(root);
+         this.render = new RenderService(root);
+         register("persistence", this.persistence);
+         register("costumes", this.costumes);
+         register("charGen", this.charGen);
+         register("input", this.input);
+         register("render", this.render);
       }
 
       public function get root():MainTimeline
