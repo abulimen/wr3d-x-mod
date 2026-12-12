@@ -1,0 +1,15 @@
+# Build outputs
+build/
+*.swf
+*.class
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Editor & OS files
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
