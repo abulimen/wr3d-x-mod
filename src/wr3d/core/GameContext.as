@@ -6,7 +6,12 @@ package wr3d.core
    import wr3d.assets.CharacterGenerator;
    import wr3d.assets.CostumeService;
    import wr3d.audio.AudioEngine;
+   import wr3d.combat.BackGroundMmaService;
+   import wr3d.combat.FrontGrappleService;
+   import wr3d.combat.StrikeAndAerialService;
    import wr3d.input.InputService;
+   import wr3d.narrative.MeetingService;
+   import wr3d.narrative.PromoService;
    import wr3d.persistence.SaveManager;
    import wr3d.physics.PhysicsService;
    import wr3d.platform.PlatformServices;
@@ -41,6 +46,13 @@ package wr3d.core
       public var physics:PhysicsService;
       public var anim:AnimationService;
 
+      // Batch 4
+      public var frontGrapple:FrontGrappleService;
+      public var backGroundMma:BackGroundMmaService;
+      public var strikes:StrikeAndAerialService;
+      public var promos:PromoService;
+      public var meetings:MeetingService;
+
       public function GameContext(root:MainTimeline)
       {
          this._root = root;
@@ -73,6 +85,18 @@ package wr3d.core
          register("arena", this.arena);
          register("physics", this.physics);
          register("anim", this.anim);
+
+         // Batch 4
+         this.frontGrapple = new FrontGrappleService(root);
+         this.backGroundMma = new BackGroundMmaService(root);
+         this.strikes = new StrikeAndAerialService(root);
+         this.promos = new PromoService(root);
+         this.meetings = new MeetingService(root);
+         register("frontGrapple", this.frontGrapple);
+         register("backGroundMma", this.backGroundMma);
+         register("strikes", this.strikes);
+         register("promos", this.promos);
+         register("meetings", this.meetings);
       }
 
       public function get root():MainTimeline
