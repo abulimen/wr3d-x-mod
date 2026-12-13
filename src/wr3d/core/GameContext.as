@@ -15,6 +15,7 @@ package wr3d.core
    import wr3d.combat.LimbDamageService;
    import wr3d.combat.StrikeAndAerialService;
    import wr3d.input.InputService;
+   import wr3d.match.MatchPsychologyService;
    import wr3d.match.MatchService;
    import wr3d.narrative.MeetingService;
    import wr3d.narrative.PromoService;
@@ -66,6 +67,7 @@ package wr3d.core
       public var immuneAI:ImmuneRepertoireService;
       public var smartAI:SmartAIService;
       public var match:MatchService;
+      public var psychology:MatchPsychologyService;
       public var career:CareerService;
       public var screens:ScreenService;
       public var boot:BootService;
@@ -125,10 +127,12 @@ package wr3d.core
          this.immuneAI = new ImmuneRepertoireService(root);
          this.smartAI = new SmartAIService(root);
          this.weightPhysics = new WeightPhysicsService(root);
+         this.psychology = new MatchPsychologyService(root);
          register("ai", this.ai);
          register("immuneAI", this.immuneAI);
          register("smartAI", this.smartAI);
          register("weightPhysics", this.weightPhysics);
+         register("psychology", this.psychology);
          register("match", this.match);
          register("career", this.career);
          register("screens", this.screens);

@@ -61,3 +61,11 @@
   - Smaller wrestlers struggle to lift/carry bigger opponents unless they have high Strength (`FrontGrappleService.RiskReversal`).
   - Bigger (tall + heavy) wrestlers climb slower, botch springboards more often (`AnimationService.ClimbingAnims`), and deal massive bonus damage (`1.25x–1.55x`) when landing top-rope dives (`PhysicsService.FindFlyingImpacts`).
 - Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
+
+## Stage 3 Complete — WWE Match Pacing ("Work vs. Shoot") + Live Crowd Control
+- Implemented `wr3d.match.IMatchPsychologyService` & `wr3d.match.MatchPsychologyService` with 5 TDD tests (`40/40` total PASS):
+  - 5-phase match pacing arc (`OPENING -> HEAT -> HOPE_SPOT -> FALSE_FINISH -> CLIMAX`) ticked inside `MatchService.ManageMatch()`.
+  - Cold early pins in `OPENING`/`HEAT` trigger automatic adrenaline kickouts (`BackGroundMmaService.ReleasePin`).
+  - Backstage feuds seed `shootHeat`, causing rivals in Shoot mode to sandbag lifts (`FrontGrappleService.RiskReversal`).
+  - **Live Crowd Control**: `AudioEngine` notifies `MatchPsychologyService` on `sCrowd[11]` (`BoredChant`), and `TacticalAI` immediately audibles a high-risk sprint/power spot to wake the fans up.
+- Compiled cleanly with `mxmlc -strict=true` and deployed final `build/Game.swf` to Bottles.

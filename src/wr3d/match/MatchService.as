@@ -147,6 +147,7 @@ package wr3d.match
          this._host.ResetLimbDamage();
          this._host.ResetImmuneAI();
          this._host.ResetSmartAI();
+         this._host.ResetMatchPsychology();
          if (this._host.gamMode == 1 && this._host.gamSchedule[this._host.gamDate] >= 4 && this._host.gamSchedule[this._host.gamDate] <= 6)
          {
             this._host.fed = 0;
@@ -2588,6 +2589,10 @@ package wr3d.match
       {
          var ready:int = 0;
          var cyc:int = 0;
+         if (this._host.matchState > 0)
+         {
+            this._host.GetMatchPsychology().tickMatch();
+         }
          if (this._host.matchEnterTim > 0)
          {
             --this._host.matchEnterTim;

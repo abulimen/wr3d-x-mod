@@ -23443,6 +23443,12 @@ package wr3d.combat
          abort = 0;
          if (cyc > 0 && v > 0 && this._host.pPinning[cyc] > 0)
          {
+            // Legendary Work-vs-Shoot: cold early pins in OPENING/HEAT trigger an adrenaline kickout!
+            if (this._host.GetMatchPsychology().shouldForceAdrenalineKickout(v))
+            {
+               this._host.pDT[v] = 0;
+               abort = -1;
+            }
             if (this._host.pDT[v] <= 0)
             {
                if (this._host.DirPressed(v) || this._host.ActionPressed(v) || this._host.pControl[v] == 0)

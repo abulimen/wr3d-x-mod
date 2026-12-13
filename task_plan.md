@@ -33,9 +33,8 @@ Build in **3 clean stages** using **TDD (Red-Green-Refactor)**, **Karpathy guide
 - [x] **2.5.2** Wired into `GameContext`, `MainTimeline`, `TacticalAI`, `BackGroundMmaService` (ground-release stays down; stand-up release stuns + 3–5s collapse), `AnimationService` (delayed collapse tick), and `MatchService`.
 - [x] **2.5.3** Ran full 27-test TDD suite, compiled with `mxmlc -strict=true`, deployed to Bottles.
 
-## Stage 3: Real WWE Match Pacing ("Work vs. Shoot") + Live Crowd Control [pending]
-**Goal:** Transform matches from 30-second finisher spam into dramatic 5-phase WWE storytelling, with live crowd-driven AI audibles.
-- [ ] **3.1** TDD + implement `wr3d.match.MatchPsychologyService` (`pacingPhase` 0..4, `kayfabeIntegrity`, `shootHeat`, cold-finisher adrenaline kickout, "Sell" bonus).
-- [ ] **3.2** Wire into `MatchService.ManageMatch()`, `TacticalAI.AttackSensible()`, and `FrontGrappleService` (sandbagging when backstage heat is high).
-- [ ] **3.3** Implement **Live Crowd Control** (the single approved bonus idea): when `AudioEngine` / crowd state triggers `BoredChant`, `TacticalAI` detects it and immediately audibles a high-risk aerial/signature/comeback move to wake the crowd up.
-- [ ] **3.4** Compile, test, deploy to Bottles, verify live.
+## Stage 3: Real WWE Match Pacing ("Work vs. Shoot") + Live Crowd Control [complete]
+**Goal:** Transform matches on `Legendary` (`optLevel >= 6`) from 30-second finisher spam into dramatic 5-phase WWE storytelling, with backstage-heat sandbagging/shooting and **Live Crowd Control** (AI hears "Boring!" chants and audibles a high-risk spot/comeback).
+- [x] **3.1** TDD + implemented `wr3d.match.MatchPsychologyService` (`tests/MatchPsychologyServiceTest.as` — 5/5 PASS, 40/40 total).
+- [x] **3.2** Wired into `GameContext`, `MainTimeline`, `MatchService` (`ResetMatch`, `ManageMatch`), `AudioEngine` (`sCrowd[11]` `BoredChant` -> `notifyCrowdBored()`), `BackGroundMmaService` (`ReleasePin` cold-finisher adrenaline kickout), `FrontGrappleService` (`RiskReversal` sandbag penalty), and `TacticalAI` (Live Crowd Control audible).
+- [x] **3.3** Ran full 40-test TDD suite, compiled with `mxmlc -strict=true`, deployed to Bottles.

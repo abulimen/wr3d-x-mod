@@ -42,6 +42,7 @@ package Game_fla
    import wr3d.ai.IImmuneRepertoireService;
    import wr3d.ai.ISmartAIService;
    import wr3d.physics.IWeightPhysicsService;
+   import wr3d.match.IMatchPsychologyService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3132,6 +3133,16 @@ package Game_fla
       public function GetWeightPhysics():wr3d.physics.IWeightPhysicsService
       {
          return this._context.weightPhysics;
+      }
+
+      public function GetMatchPsychology():wr3d.match.IMatchPsychologyService
+      {
+         return this._context.psychology;
+      }
+
+      public function ResetMatchPsychology():void
+      {
+         this._context.psychology.resetMatch();
       }
 
       public function ResetLimbDamage():void
