@@ -43,6 +43,7 @@ package Game_fla
    import wr3d.ai.ISmartAIService;
    import wr3d.physics.IWeightPhysicsService;
    import wr3d.match.IMatchPsychologyService;
+   import wr3d.combat.ISignatureFinisherService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3143,6 +3144,16 @@ package Game_fla
       public function ResetMatchPsychology():void
       {
          this._context.psychology.resetMatch();
+      }
+
+      public function GetSignatureFinisher():wr3d.combat.ISignatureFinisherService
+      {
+         return this._context.sigFin;
+      }
+
+      public function ResetSignatureFinisher():void
+      {
+         this._context.sigFin.resetMatch();
       }
 
       public function ResetLimbDamage():void

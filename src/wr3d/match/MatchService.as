@@ -148,6 +148,7 @@ package wr3d.match
          this._host.ResetImmuneAI();
          this._host.ResetSmartAI();
          this._host.ResetMatchPsychology();
+         this._host.ResetSignatureFinisher();
          if (this._host.gamMode == 1 && this._host.gamSchedule[this._host.gamDate] >= 4 && this._host.gamSchedule[this._host.gamDate] <= 6)
          {
             this._host.fed = 0;
@@ -2592,6 +2593,10 @@ package wr3d.match
          if (this._host.matchState > 0)
          {
             this._host.GetMatchPsychology().tickMatch();
+            for (cyc = 1; cyc <= this._host.no_wrestlers; cyc++)
+            {
+               this._host.GetSignatureFinisher().tickWrestler(cyc);
+            }
          }
          if (this._host.matchEnterTim > 0)
          {

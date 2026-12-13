@@ -5019,6 +5019,21 @@ package wr3d.physics
                }
                this._host.ProduceSound(this._host.sound, this._host.pX[this._host.v], this._host.pZ[this._host.v], this._host.pStat[cyc][2] / 90);
                pain *= this._host.GetStrikePowerMult(cyc);
+               // Attack-type Signature / Finisher trigger on Big or Running Attack
+               if (this._host.pAnim[cyc] >= 1080 && this._host.pAnim[cyc] < 1200)
+               {
+                  if (this._host.GetSignatureFinisher().shouldTriggerFinisherOnInput(cyc, 1))
+                  {
+                     pain *= this._host.GetSignatureFinisher().consumeFinisher(cyc);
+                     this._host.Pop(cyc, 1, 1);
+                     this._host.pHP[this._host.v] = 0;
+                  }
+                  else if (this._host.GetSignatureFinisher().shouldTriggerSignatureOnInput(cyc, 1))
+                  {
+                     pain *= this._host.GetSignatureFinisher().consumeSignature(cyc);
+                     this._host.Pop(cyc, 1, 0.75);
+                  }
+               }
                this._host.pHealth[this._host.v] -= pain;
                this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
                if (this._host.pControl[cyc] > 0 && this._host.pControl[this._host.v] == 0)

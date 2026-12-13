@@ -69,3 +69,9 @@
   - Backstage feuds seed `shootHeat`, causing rivals in Shoot mode to sandbag lifts (`FrontGrappleService.RiskReversal`).
   - **Live Crowd Control**: `AudioEngine` notifies `MatchPsychologyService` on `sCrowd[11]` (`BoredChant`), and `TacticalAI` immediately audibles a high-risk sprint/power spot to wake the fans up.
 - Compiled cleanly with `mxmlc -strict=true` and deployed final `build/Game.swf` to Bottles.
+
+## Stage 3.5 — Signature & Finisher Move Editor + Mode Criteria
+- Implemented `wr3d.combat.ISignatureFinisherService` & `wr3d.combat.SignatureFinisherService` with 4 TDD tests (`44/44` total PASS):
+  - Added new **Moves → `Signature & Finisher`** editor page (`screenPage == 158`) in `ScreenService.as` letting you choose `Grapple` or `Attack` for both Signature and Finisher + pick the move (persisted in `WR3D_SigFin` SharedObject).
+  - Criteria: Signature Mode unlocks at `>= 750` Momentum (75%) and awards `+1` Finisher slot on hit (`1.35×` damage); Finisher Mode stores up to `3` Finishers (earned via Signature or `1000` Momentum) and deals `1.65×` damage on hit.
+- Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
