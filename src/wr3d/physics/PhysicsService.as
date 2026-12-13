@@ -6184,7 +6184,19 @@ package wr3d.physics
                               {
                                  this._host.chance = 0;
                               }
-                              if (this._host.Rnd(0, this._host.chance) == 0)
+                              var activeMidAir:int = this._host.GetSmartAI().evaluateMidAirCounter(cyc, this._host.v, this._host.pAnim[cyc], this._host.pAttack[this._host.v], this._host.pGrapple[this._host.v]);
+                              if (activeMidAir == 1 && Math.random() < 0.82)
+                              {
+                                 // Active Big Attack Mid-Air Strike Counter (e.g., Superman Punch vs Flying Clothesline)
+                                 this._host.contact = 23;
+                                 this._host.pHP[cyc] = 0;
+                              }
+                              else if (activeMidAir == 2 && Math.random() < 0.82)
+                              {
+                                 // Active Grapple Mid-Air Catch Counter (e.g., Spear / RKO / Catch Slam; blocked on dropkicks)
+                                 this._host.contact = 22;
+                              }
+                              else if (this._host.Rnd(0, this._host.chance) == 0)
                               {
                                  this._host.contact = 22;
                                  this._host.anim = this._host.pAnim[cyc];

@@ -221,5 +221,59 @@ package
          this.assertEqual(svc.isCorruptRefAgainst(3, 1), true, "feuding ref detected as corrupt");
          this.assertEqual(svc.shouldRefSprintToPin(3, 1), false, "corrupt ref refuses to sprint for hated pinner");
       }
+
+      public function testLegendaryAgileAIDodgeChanceVsRunningAndFlying():void
+      {
+         var host:Object = this.makeHost(5); // Below Legendary -> 0
+         var svc:SmartAIService = new SmartAIService(host);
+         host.pAnim[1] = 1306; // flying attack
+         this.assertEqual(svc.getLegendaryDodgeChance(2, 1), 0, "dodge/sidestep boost disabled below Legendary");
+
+         host.optLevel = 6; // Legendary
+         host.pStat[2][4] = 65; // lower agility
+         var lowAgiDodge:Number = svc.getLegendaryDodgeChance(2, 1);
+         host.pStat[2][4] = 92; // agile wrestler
+         var highAgiDodge:Number = svc.getLegendaryDodgeChance(2, 1);
+
+         this.assertTrue(lowAgiDodge > 0, "Legendary AI can sidestep/dodge incoming flying/running attacks");
+         this.assertTrue(highAgiDodge > lowAgiDodge, "agile wrestlers sidestep/dodge much more often");
+      }
+
+      public function testActiveMidAirCounterBigAttackAndGrappleBlocksDropkickCatch():void
+      {
+         var host:Object = this.makeHost(3);
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Flying clothesline (1306) + Big Attack button -> Mid-Air Strike Counter (1)
+         this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1306, 2, 0), 1, "Big Attack counters flying attack mid-air");
+
+         // Flying clothesline (1306) + Grapple button -> Mid-Air Grapple Catch (2)
+         this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1306, 0, 1), 2, "Grapple catches flying clothesline mid-air");
+
+         // Flying grapple (1350) + Big Attack -> Mid-Air Strike Counter (1)
+         this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1350, 3, 0), 1, "Big Attack knocks flying grapple out of air");
+
+         // Missile dropkick (1304) + Grapple -> CANNOT grapple-catch dropkick (returns 0)
+         this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1304, 0, 1), 0, "cannot grapple-catch a missile dropkick");
+         // Missile dropkick (1304) + Big Attack -> can still strike-counter (1)
+         this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1304, 2, 0), 1, "Big Attack can still counter dropkick");
+      }
+
+      public function testGroundCrawlingLegTakedownWorksOnAllDifficulties():void
+      {
+         var host:Object = this.makeHost(0); // Even Very Easy!
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Wrestler 1 is crawling on ground (anim 58), wrestler 2 standing close (dist 20)
+         host.pAnim[1] = 58;
+         host.pAnim[2] = 0;
+         host.pX[1] = 0; host.pZ[1] = 0;
+         host.pX[2] = 20; host.pZ[2] = 0;
+         this.assertEqual(svc.canPerformGroundLegTakedown(1, 2), true, "crawling wrestler can leg-takedown standing foe");
+
+         // Too far away (dist 60) -> false
+         host.pX[2] = 60;
+         this.assertEqual(svc.canPerformGroundLegTakedown(1, 2), false, "cannot leg-takedown from too far");
+      }
    }
 }

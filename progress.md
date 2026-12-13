@@ -44,3 +44,11 @@
   - Rope-Break drag-to-center, Count-out timing, Finisher setup & Anti-Special defense, Ref-aware DQ cheating & Ladder/Cage safety (`Hard+` / `optLevel >= 3`).
   - Stamina rest-hold breathers (`Very Hard+` / `optLevel >= 4`).
 - Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
+
+## Stage 2.6 — Ground-Grapple Release Fix, Legendary Agile Dodge, Active Mid-Air Counters & Ground Leg Takedown
+- Fixed real ground-grapple release bug in `BackGroundMmaService.as:15012` (aborting a ground grapple no longer triggers `ExecuteMove(411/451)` stand-up; keeps downed opponent on the mat for immediate pin/submission).
+- Added 3 new TDD tests (`30/30` total PASS):
+  - Legendary agile side-step/dodge & counter vs running/flying attacks (`SmartAIService.getLegendaryDodgeChance` + `TacticalAI.as`).
+  - Active Mid-Air Counters (`SmartAIService.evaluateMidAirCounter` + `PhysicsService.FindFlyingImpacts`): Big Attack (`contact=23`) and Grapple (`contact=22`) give `82%` mid-air counter chance vs flying grapples & flying attacks (grapple-catch blocked on dropkicks `1304, 1305`).
+  - Ground-to-Standing Leg Takedown for both Player & AI on ALL difficulties (`InputService.TranslateInput` + `TacticalAI.as`).
+- Compiled cleanly with `mxmlc -strict=true` and deployed to Bottles.

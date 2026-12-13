@@ -15011,7 +15011,17 @@ package wr3d.combat
             {
                if (this._host.abort > 0)
                {
-                  if (bodyPart == 1)
+                  if (this._host.GetSmartAI().handleGroundRelease(v, true))
+                  {
+                     // Keep downed/dragged victim on the mat instead of snapping them up to standing
+                     this._host.ProduceSound(this._host.sFall, this._host.pX[v], this._host.pZ[v], 0.25);
+                     this._host.ChangeAnim(cyc, 0);
+                     this._host.ChangeAnim(v, 50);
+                     this._host.GetSellSequence(v, 50);
+                     this._host.pGrappling[cyc] = 0;
+                     this._host.pGrappler[v] = 0;
+                  }
+                  else if (bodyPart == 1)
                   {
                      this._host.ExecuteMove(cyc, v, 411, 0);
                   }

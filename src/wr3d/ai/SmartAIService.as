@@ -328,5 +328,86 @@ package wr3d.ai
          }
          return !this.isCorruptRefAgainst(refCyc, pinnerCyc);
       }
+
+      /**
+       * Legendary-tier (optLevel >= 6) side-step / dodge / counter chance against incoming
+       * running (pRunUp > 0 or anim 1100..1199) or flying (anim 1300..1399) attacks.
+       * Agile wrestlers (pStat[4] >= 80) dodge much more frequently (up to 0.45).
+       */
+      public function getLegendaryDodgeChance(aiCyc:int, incomingCyc:int):Number
+      {
+         if (int(this._host.optLevel) < 6 || aiCyc <= 0 || incomingCyc <= 0)
+         {
+            return 0;
+         }
+         var incAnim:int = int(this._host.pAnim[incomingCyc]);
+         var isIncomingFast:Boolean = (incAnim >= 1300 && incAnim < 1400)
+            || (incAnim >= 1100 && incAnim < 1200)
+            || (this._host.pRunUp != null && Number(this._host.pRunUp[incomingCyc]) > 0);
+         if (!isIncomingFast)
+         {
+            return 0;
+         }
+         var agi:Number = 70;
+         if (this._host.pStat != null && this._host.pStat[aiCyc] != null)
+         {
+            agi = Number(this._host.pStat[aiCyc][4]);
+         }
+         var baseChance:Number = 0.14 + Math.max(0, (agi - 55) / 45.0) * 0.31;
+         return baseChance > 0.45 ? 0.45 : baseChance;
+      }
+
+      /**
+       * Active Mid-Air Counter evaluation (Player & AI, all difficulties):
+       * - Returns 1 for Big Attack Mid-Air Strike Counter (knocks flyer out of air, e.g. Superman Punch)
+       * - Returns 2 for Grapple Mid-Air Catch Counter (e.g. Spear / RKO / Catch Slam)
+       * - Returns 0 if no active counter input or if trying to grapple-catch a dropkick (1304, 1305)
+       */
+      public function evaluateMidAirCounter(attackerCyc:int, defenderCyc:int, attackerAnim:int, defenderAttackInput:int, defenderGrappleInput:int):int
+      {
+         if (attackerCyc <= 0 || defenderCyc <= 0)
+         {
+            return 0;
+         }
+         var isDropkick:Boolean = (attackerAnim == 1304 || attackerAnim == 1305);
+         // Big Attack button (2 = strong/combo, 3 = heavy) counters BOTH flying grapples & flying attacks
+         if (defenderAttackInput >= 2)
+         {
+            return 1;
+         }
+         // Grapple button catches flying grapples & flying attacks mid-air, EXCEPT dropkicks
+         if (defenderGrappleInput > 0 && !isDropkick)
+         {
+            return 2;
+         }
+         return 0;
+      }
+
+      /**
+       * Ground-to-Standing Leg Takedown check (ALL difficulties, Player & AI):
+       * True when groundCyc is lying/crawling on the mat (50, 51, 58, 59) and standingCyc
+       * is standing right in front of them (< 32 units).
+       */
+      public function canPerformGroundLegTakedown(groundCyc:int, standingCyc:int):Boolean
+      {
+         if (groundCyc <= 0 || standingCyc <= 0)
+         {
+            return false;
+         }
+         var gAnim:int = int(this._host.pAnim[groundCyc]);
+         var isOnGround:Boolean = (gAnim == 50 || gAnim == 51 || gAnim == 58 || gAnim == 59);
+         if (!isOnGround)
+         {
+            return false;
+         }
+         var sAnim:int = int(this._host.pAnim[standingCyc]);
+         if (sAnim >= 50)
+         {
+            return false;
+         }
+         var dx:Number = Number(this._host.pX[groundCyc]) - Number(this._host.pX[standingCyc]);
+         var dz:Number = Number(this._host.pZ[groundCyc]) - Number(this._host.pZ[standingCyc]);
+         return Math.sqrt(dx * dx + dz * dz) < 32;
+      }
    }
 }

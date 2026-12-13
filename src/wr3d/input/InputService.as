@@ -598,6 +598,28 @@ package wr3d.input
          }
          if (this._host.pGrapple[cyc] > 0)
          {
+            // Ground-to-Standing Leg Takedown (Player & AI, ALL difficulties)
+            var focTgt:int = this._host.pFoc[cyc];
+            if (focTgt > 0 && this._host.pGrappling[cyc] == 0 && this._host.pGrappler[cyc] == 0 && this._host.pGrappling[focTgt] == 0 && this._host.pGrappler[focTgt] == 0)
+            {
+               if (this._host.GetSmartAI().canPerformGroundLegTakedown(cyc, focTgt))
+               {
+                  this._host.ProduceSound(this._host.sFall, this._host.pX[focTgt], this._host.pZ[focTgt], 0.6);
+                  this._host.PainSound(focTgt, 0.6);
+                  this._host.Pop(cyc, -1, 0.5);
+                  this._host.pHP[focTgt] = 0;
+                  if (this._host.pDT[focTgt] < 35)
+                  {
+                     this._host.pDT[focTgt] = 35;
+                  }
+                  this._host.ChangeAnim(focTgt, 50);
+                  this._host.GetSellSequence(focTgt, 50);
+                  this._host.ApplyLimbDamage(focTgt, 6, 120, false);
+                  this._host.ChangeAnim(cyc, 0);
+                  this._host.pGrapple[cyc] = 0;
+                  return;
+               }
+            }
             this._host.pAttackMode[cyc] = 2;
          }
          if (this._host.pHeat[cyc] >= 1000 && this._host.pSpecial[cyc] <= 0)

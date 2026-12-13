@@ -1040,6 +1040,38 @@ package wr3d.ai
             {
                this._host.pRun[cyc] = 0;
             }
+            // Legendary-tier (optLevel >= 6) agile side-step / dodge / mid-air counter vs running or flying attacks
+            var dodgeChance:Number = this._host.GetSmartAI().getLegendaryDodgeChance(cyc, this._host.v);
+            if (dodgeChance > 0 && this._host.pAnim[cyc] < 50 && this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.pX[this._host.v], this._host.pZ[this._host.v]) < 65)
+            {
+               if (Math.random() < dodgeChance * 0.35)
+               {
+                  if (this._host.pAnim[this._host.v] >= 1300 && this._host.pAnim[this._host.v] < 1400 && Math.random() < 0.55)
+                  {
+                     // Time an active mid-air counter (Big Attack or Grapple)
+                     if (Math.random() < 0.5)
+                     {
+                        this._host.pAttack[cyc] = 2;
+                     }
+                     else
+                     {
+                        this._host.pGrapple[cyc] = this._host.v;
+                     }
+                  }
+                  else
+                  {
+                     // Agile side-step perpendicular to incoming runner/flyer
+                     this._host.pTravelA[cyc] = this._host.pA[this._host.v] + (Math.random() < 0.5 ? 90 : -90);
+                     this._host.pTravel[cyc] = 4.5;
+                     this._host.ChangeAnim(cyc, 11);
+                  }
+               }
+            }
+            // Ground-crawling leg takedown for AI (ALL difficulties)
+            if (this._host.GetSmartAI().canPerformGroundLegTakedown(cyc, this._host.v) && Math.random() < 0.12)
+            {
+               this._host.pGrapple[cyc] = this._host.v;
+            }
          }
          // Legendary-tier (optLevel >= 6) adversarial pre-commit feint to bait reversal mashing
          if (this._host.v > 0 && this._host.GetImmuneAI().isEnabled() && this._host.pControl[cyc] == 0 && this._host.pControl[this._host.v] > 0)

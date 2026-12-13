@@ -17,5 +17,8 @@ package wr3d.ai
       function tickPendingCollapse(cyc:int):Boolean;
       function isCorruptRefAgainst(refCyc:int, pinnerCyc:int):Boolean;
       function shouldRefSprintToPin(refCyc:int, pinnerCyc:int):Boolean;
+      function getLegendaryDodgeChance(aiCyc:int, incomingCyc:int):Number;
+      function evaluateMidAirCounter(attackerCyc:int, defenderCyc:int, attackerAnim:int, defenderAttackInput:int, defenderGrappleInput:int):int;
+      function canPerformGroundLegTakedown(groundCyc:int, standingCyc:int):Boolean;
    }
 }
