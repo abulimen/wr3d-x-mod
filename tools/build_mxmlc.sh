@@ -56,6 +56,7 @@ echo "  source:     $SRC_DIR"
 
 "$MXMLC" \
   -load-config= \
+  -debug=true \
   -strict=true \
   -use-direct-blit=true \
   -use-network=false \

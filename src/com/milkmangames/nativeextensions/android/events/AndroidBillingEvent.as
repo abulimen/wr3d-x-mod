@@ -21,6 +21,8 @@ package com.milkmangames.nativeextensions.android.events
        
       
       public var itemId:String;
+
+      public var text:String;
       
       public var jsonData:String;
       

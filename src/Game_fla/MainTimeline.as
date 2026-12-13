@@ -36,6 +36,8 @@ package Game_fla
    import wr3d.math.AngleMath;
    import wr3d.math.StatMath;
    import wr3d.core.ScreenRouter;
+   import wr3d.core.DebugLog;
+   import wr3d.core.Flare3DForceLink;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3091,6 +3093,8 @@ package Game_fla
       public function MainTimeline()
       {
          super();
+         Flare3DForceLink.CLASSES;
+         DebugLog.init(this.loaderInfo);
          this._router = new ScreenRouter(this);
          this._context = new GameContext(this);
          this._router.boot();

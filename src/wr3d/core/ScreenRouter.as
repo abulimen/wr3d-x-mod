@@ -94,6 +94,7 @@ package wr3d.core
          }
 
          this._currentScene = sceneName;
+         DebugLog.log("[ScreenRouter.go] " + sceneName + " (screen=" + this._root.screen + ", screenLoaded=" + this._root.screenLoaded + ")");
          handler();
       }
 
