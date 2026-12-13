@@ -5,6 +5,7 @@ package wr3d.match
    import flare.materials.filters.TextureMapFilter;
    import flash.display.MovieClip;
    import flash.events.Event;
+   import wr3d.ui.BodyDamageHud;
 
    /**
     * Concrete match rules, referee, card/segment, ratings, cast, and meter subsystem for WR3D.
@@ -15,10 +16,12 @@ package wr3d.match
    public class MatchService implements IMatchService
    {
       private var _host:Object;
+      private var _bodyHuds:Array;
 
       public function MatchService(host:Object)
       {
          this._host = host;
+         this._bodyHuds = [];
       }
 
       public function TagViable(cyc:int):int
@@ -141,6 +144,7 @@ package wr3d.match
 
       public function ResetMatch():void
       {
+         this._host.ResetLimbDamage();
          if (this._host.gamMode == 1 && this._host.gamSchedule[this._host.gamDate] >= 4 && this._host.gamSchedule[this._host.gamDate] <= 6)
          {
             this._host.fed = 0;
@@ -7121,10 +7125,33 @@ package wr3d.match
             this._host.pShowHealth[cyc] = this._host.pHealth[cyc];
          }
          meterClip.HealthMeter.scaleX = this._host.pShowHealth[cyc] / (this._host.optLength * 5000);
-         if (this._host.pInjured[cyc] != 0)
+         var hpRatio:Number = this._host.pShowHealth[cyc] / (this._host.optLength * 5000);
+         if (hpRatio >= 0.60)
          {
-            this._host.ChangeColour(meterClip.HealthMeter, 0.5 + Math.random() / 2, 0, 0);
+            this._host.ChangeColour(meterClip.HealthMeter, 0, 1.25, 0);
          }
+         else if (hpRatio >= 0.35)
+         {
+            this._host.ChangeColour(meterClip.HealthMeter, 1.2, 1.1, 0);
+         }
+         else if (hpRatio >= 0.15)
+         {
+            this._host.ChangeColour(meterClip.HealthMeter, 1.3, 0.6, 0);
+         }
+         else
+         {
+            this._host.ChangeColour(meterClip.HealthMeter, 1.25, 0.15, 0.1);
+         }
+         var hud:BodyDamageHud = this._bodyHuds[id] as BodyDamageHud;
+         if (hud == null || hud.parent != meterClip)
+         {
+            hud = new BodyDamageHud();
+            hud.x = (id == 1) ? 2 : 126;
+            hud.y = 26;
+            meterClip.addChild(hud);
+            this._bodyHuds[id] = hud;
+         }
+         hud.update(this._host.GetLimbDamageService(), cyc);
          if (this._host.pShowHeat[cyc] < this._host.pHeat[cyc])
          {
             this._host.pShowHeat[cyc] += 10;

@@ -5018,7 +5018,9 @@ package wr3d.physics
                   }
                }
                this._host.ProduceSound(this._host.sound, this._host.pX[this._host.v], this._host.pZ[this._host.v], this._host.pStat[cyc][2] / 90);
+               pain *= this._host.GetStrikePowerMult(cyc);
                this._host.pHealth[this._host.v] -= pain;
+               this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
                this._host.pDT[this._host.v] = this._host.GetDT(this._host.v, pain);
                this._host.pHP[this._host.v] -= pain / 50 * (150 - this._host.pStat[this._host.v][6]);
                if (this._host.pRunUp[this._host.v] > 0 || this._host.pAnim[cyc] == 99 || this._host.pAnim[cyc] == 1081 || this._host.pAnim[cyc] >= 1100 && this._host.pAnim[cyc] < 1200)
@@ -5387,7 +5389,9 @@ package wr3d.physics
                               }
                            }
                            this._host.ProduceSound(this._host.sound, this._host.pX[this._host.v], this._host.pY[this._host.v], this._host.pStat[cyc][2] / 100);
+                           pain *= this._host.GetStrikePowerMult(cyc);
                            this._host.pHealth[this._host.v] -= pain;
+                           this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
                            this._host.entScore += pain / 2;
                            this._host.pHeat[cyc] += pain / 10;
                            this._host.pHeat[this._host.v] -= pain / 10;
@@ -6222,6 +6226,7 @@ package wr3d.physics
                      pain /= 2;
                   }
                   this._host.pHealth[this._host.v] -= pain;
+                  this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
                   this._host.pDT[this._host.v] = this._host.GetDT(this._host.v, pain);
                   this._host.pHeat[cyc] += pain / 10;
                   this._host.pHeat[this._host.v] -= pain / 10;

@@ -10,6 +10,7 @@ package wr3d.core
    import wr3d.career.CareerService;
    import wr3d.combat.BackGroundMmaService;
    import wr3d.combat.FrontGrappleService;
+   import wr3d.combat.LimbDamageService;
    import wr3d.combat.StrikeAndAerialService;
    import wr3d.input.InputService;
    import wr3d.match.MatchService;
@@ -52,6 +53,7 @@ package wr3d.core
       public var frontGrapple:FrontGrappleService;
       public var backGroundMma:BackGroundMmaService;
       public var strikes:StrikeAndAerialService;
+      public var limbDamage:LimbDamageService;
       public var promos:PromoService;
       public var meetings:MeetingService;
 
@@ -113,11 +115,13 @@ package wr3d.core
          this.career = new CareerService(root);
          this.screens = new ScreenService(root);
          this.boot = new BootService(root);
+         this.limbDamage = new LimbDamageService(root);
          register("ai", this.ai);
          register("match", this.match);
          register("career", this.career);
          register("screens", this.screens);
          register("boot", this.boot);
+         register("limbDamage", this.limbDamage);
       }
 
       public function get root():MainTimeline

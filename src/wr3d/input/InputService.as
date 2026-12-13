@@ -651,7 +651,7 @@ package wr3d.input
          }
          if (this._host.pAnim[cyc] == 0 && this._host.pAnimTim[cyc] >= 0 || this._host.pAnim[cyc] == 10 && this._host.pRun[cyc] >= 0 || this._host.pAnim[cyc] >= 96 && this._host.pAnim[cyc] <= 97 && this._host.pDT[cyc] <= 0)
          {
-            if (this._host.pDashState[cyc] <= -1000 && this._host.pDashTim[cyc] > 0 && this._host.pInjured[cyc] == 0)
+            if (this._host.pDashState[cyc] <= -1000 && this._host.pDashTim[cyc] > 0 && this._host.CanWrestlerRun(cyc))
             {
                this._host.angle = Math.abs(this._host.pDashState[cyc]) - 1000;
                this._host.pDashState[cyc] = 0;

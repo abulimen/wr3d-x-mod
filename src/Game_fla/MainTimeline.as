@@ -38,6 +38,7 @@ package Game_fla
    import wr3d.core.ScreenRouter;
    import wr3d.core.DebugLog;
    import wr3d.core.Flare3DForceLink;
+   import wr3d.combat.ILimbDamageService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3098,6 +3099,58 @@ package Game_fla
          this._router = new ScreenRouter(this);
          this._context = new GameContext(this);
          this._router.boot();
+      }
+
+      public function GetLimbDamageService():wr3d.combat.ILimbDamageService
+      {
+         return this._context.limbDamage;
+      }
+
+      public function ResetLimbDamage():void
+      {
+         this._context.limbDamage.resetAll(20);
+      }
+
+      public function CanWrestlerRun(cyc:int):Boolean
+      {
+         return this._context.limbDamage.canRun(cyc);
+      }
+
+      public function HasLegInjury(cyc:int):Boolean
+      {
+         return this._context.limbDamage.hasAnyLegInjury(cyc);
+      }
+
+      public function GetMoveSpeedMult(cyc:int):Number
+      {
+         return this._context.limbDamage.getMoveSpeedMultiplier(cyc);
+      }
+
+      public function GetStrikePowerMult(cyc:int):Number
+      {
+         return this._context.limbDamage.getStrikePowerMultiplier(cyc);
+      }
+
+      public function GetLiftSuccessMult(cyc:int):Number
+      {
+         return this._context.limbDamage.getLiftSuccessMultiplier(cyc);
+      }
+
+      public function ApplyLimbDamage(cyc:int, impactY:Number, pain:Number, isSubmission:Boolean = false):void
+      {
+         var sideHint:int = (this.Rnd(0, 2) - 1);
+         var zone:int = this._context.limbDamage.mapImpactYToZone(impactY, sideHint);
+         // Scale match pain (~100-600) to 0..100 zone HP scale (~2-14 per hit)
+         var scaled:Number = pain / 45.0;
+         if (scaled < 1.5)
+         {
+            scaled = 1.5;
+         }
+         if (scaled > 18)
+         {
+            scaled = 18;
+         }
+         this._context.limbDamage.applyZoneDamage(cyc, zone, scaled, isSubmission);
       }
 
       public function LoadSystem():void

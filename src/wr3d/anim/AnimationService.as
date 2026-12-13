@@ -3272,7 +3272,7 @@ package wr3d.anim
                   this._host.pRightSell[cyc] = 0;
                }
             }
-            if (this._host.pInjured[cyc] != 0)
+            if (this._host.HasLegInjury(cyc))
             {
                this._host.pAnimSeq[cyc][1] = this._host.animID[3] + 59;
                this._host.pAnimSeq[cyc][2] = this._host.animID[3] + 57;
@@ -3520,7 +3520,7 @@ package wr3d.anim
             {
                this._host.speeder *= this._host.GetAnalog(this._host.pGamepad[cyc]);
             }
-            if (this._host.pDizzy[cyc] > 0 || this._host.pBlind[cyc] > 0 || this._host.pInjured[cyc] != 0 || this._host.screen == 60)
+            if (this._host.pDizzy[cyc] > 0 || this._host.pBlind[cyc] > 0 || !this._host.CanWrestlerRun(cyc) || this._host.screen == 60)
             {
                this._host.pAccel[cyc] = 0.5;
             }
@@ -3528,7 +3528,7 @@ package wr3d.anim
             {
                this._host.pAccel[cyc] = 0.5;
             }
-            this._host.speeder *= this._host.pAccel[cyc];
+            this._host.speeder *= this._host.pAccel[cyc] * this._host.GetMoveSpeedMult(cyc);
             if (this._host.pAccel[cyc] < 1)
             {
                this._host.pAccel[cyc] += 0.1;
@@ -3575,7 +3575,7 @@ package wr3d.anim
                this._host.pTA[cyc] = this._host.angle;
             }
             this._host.w = this._host.pHolding[cyc];
-            if (this._host.pRun[cyc] < 0 || this._host.pRun[cyc] > 0 && this._host.pDizzy[cyc] <= 0 && this._host.pBlind[cyc] <= 0 && this._host.pInjured[cyc] == 0)
+            if (this._host.pRun[cyc] < 0 || this._host.pRun[cyc] > 0 && this._host.pDizzy[cyc] <= 0 && this._host.pBlind[cyc] <= 0 && this._host.CanWrestlerRun(cyc))
             {
                this._host.pRunUp[cyc] += 2;
                if (this._host.AngleDistance(this._host.angle, this._host.pA[cyc]) > 135)

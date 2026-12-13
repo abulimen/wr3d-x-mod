@@ -349,8 +349,6 @@ package wr3d.combat
                this._host.Pop(0, -1, 1);
                this._host.entScore += this._host.pPop[cyc] * 10;
                this._host.entHardcore += 100;
-               this._host.pHealth[cyc] /= 2;
-               this._host.pHP[cyc] = 0;
                this._host.pHeat[cyc] /= 2;
                if (this._host.no_refs > 0 && cyc != this._host.no_wrestlers + 1)
                {
@@ -360,19 +358,25 @@ package wr3d.combat
                {
                   bodyPart = this._host.Rnd(1, 3);
                }
+               var injuredZone:int = 1;
                if (bodyPart == 3)
                {
-                  this._host.pInjured[cyc] = this._host.Rnd(1, 4);
+                  injuredZone = this._host.Rnd(0, 1) == 0 ? 0 : (this._host.Rnd(0, 1) == 0 ? 2 : 3);
                }
-               if (bodyPart == 2)
+               else if (bodyPart == 2)
                {
-                  this._host.pInjured[cyc] = this._host.Rnd(4, 8);
+                  injuredZone = this._host.Rnd(0, 1) == 0 ? 1 : (this._host.Rnd(0, 1) == 0 ? 2 : 3);
                }
-               if (bodyPart == 1)
+               else if (bodyPart == 1)
                {
-                  this._host.pInjured[cyc] = 10;
+                  injuredZone = this._host.Rnd(0, 1) == 0 ? 4 : 5;
                }
-               trace("Applying injury of " + this._host.pInjured[cyc]);
+               var shouldKnockdown:Boolean = this._host.GetLimbDamageService().applyZoneInjury(cyc, injuredZone);
+               if (shouldKnockdown)
+               {
+                  this._host.pHP[cyc] = 0;
+               }
+               trace("Applying zone injury " + injuredZone + " (legacy=" + this._host.pInjured[cyc] + ", knockdown=" + shouldKnockdown + ")");
             }
          }
       }
