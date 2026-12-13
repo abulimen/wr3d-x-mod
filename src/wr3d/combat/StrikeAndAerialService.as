@@ -335,14 +335,36 @@ package wr3d.combat
       {
          if (cyc > 0)
          {
+            if (bodyPart == 0)
+            {
+               bodyPart = this._host.Rnd(1, 3);
+            }
+            var injuredZone:int = 1;
+            if (bodyPart == 3)
+            {
+               injuredZone = this._host.Rnd(0, 1) == 0 ? 0 : (this._host.Rnd(0, 1) == 0 ? 2 : 3);
+            }
+            else if (bodyPart == 2)
+            {
+               injuredZone = this._host.Rnd(0, 1) == 0 ? 1 : (this._host.Rnd(0, 1) == 0 ? 2 : 3);
+            }
+            else if (bodyPart == 1)
+            {
+               injuredZone = this._host.Rnd(0, 1) == 0 ? 4 : 5;
+            }
             this._host.chance = this._host.pStat[cyc][6] * 5;
             if (risk < 0)
             {
                this._host.chance *= 10;
                risk = 0;
             }
+            var riskMult:Number = this._host.GetLimbDamageService().getInjuryRiskMultiplier(cyc, injuredZone);
+            if (riskMult > 1.0)
+            {
+               this._host.chance /= riskMult;
+            }
             this._host.randy = this._host.Rnd(0, this._host.chance);
-            if (this._host.randy <= risk && this._host.pInjured[cyc] == 0)
+            if (this._host.randy <= risk && !this._host.GetLimbDamageService().isZoneInjured(cyc, injuredZone))
             {
                this._host.ProduceSound(this._host.sBend, this._host.pX[cyc], this._host.pZ[cyc], 1);
                this._host.AgonyVoice(cyc, this._host.Rnd(2, 3), 1);
@@ -353,23 +375,6 @@ package wr3d.combat
                if (this._host.no_refs > 0 && cyc != this._host.no_wrestlers + 1)
                {
                   this._host.pReaction[this._host.no_wrestlers + 1] = -48;
-               }
-               if (bodyPart == 0)
-               {
-                  bodyPart = this._host.Rnd(1, 3);
-               }
-               var injuredZone:int = 1;
-               if (bodyPart == 3)
-               {
-                  injuredZone = this._host.Rnd(0, 1) == 0 ? 0 : (this._host.Rnd(0, 1) == 0 ? 2 : 3);
-               }
-               else if (bodyPart == 2)
-               {
-                  injuredZone = this._host.Rnd(0, 1) == 0 ? 1 : (this._host.Rnd(0, 1) == 0 ? 2 : 3);
-               }
-               else if (bodyPart == 1)
-               {
-                  injuredZone = this._host.Rnd(0, 1) == 0 ? 4 : 5;
                }
                var shouldKnockdown:Boolean = this._host.GetLimbDamageService().applyZoneInjury(cyc, injuredZone);
                if (shouldKnockdown)
@@ -7908,6 +7913,7 @@ package wr3d.combat
          this._host.factor = this._host.pHealth[cyc] / (this._host.optLength * 5000) * 100;
          this._host.factor = (250 - this._host.factor) / 5;
          newDT = pain / 100 * this._host.factor;
+         newDT = int(newDT * this._host.GetLimbDamageService().getStunDurationMultiplier(cyc));
          return int(newDT * (0.75 + Math.random() * 0.5));
       }
 

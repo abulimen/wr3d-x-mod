@@ -23157,6 +23157,13 @@ package wr3d.combat
                }
             }
             this._host.pHealth[v] -= power + this._host.Rnd(0, power);
+            var subZone:int = this._host.GetLimbDamageService().mapSubmissionAnimToZone(this._host.pAnim[cyc]);
+            var subDmg:Number = power * 0.08;
+            if (subDmg < 0.4)
+            {
+               subDmg = 0.4;
+            }
+            this._host.GetLimbDamageService().applyZoneDamage(v, subZone, subDmg, true);
             this._host.entScore += 1 + this._host.Rnd(0, power);
             if (this._host.matchState > 0 && this._host.matchSubs > 0 && this._host.matchPins == 0)
             {
@@ -23193,7 +23200,12 @@ package wr3d.combat
             this._host.pHeat[cyc] += 1;
             this._host.pHeat[v] = this._host.pHeat[v] - 1;
             this._host.chance = (50 + this._host.pHealth[v] / 50) * (50 + this._host.pStat[v][6] / 2);
-            if (this._host.pInjured[v] > 0 || this._host.pHealth[v] <= 0 && this._host.matchSubs > 0 && this._host.matchPins == 0)
+            var tapMult:Number = this._host.GetLimbDamageService().getSubmissionTapOutMultiplier(v, subZone);
+            if (tapMult > 1.0)
+            {
+               this._host.chance /= tapMult;
+            }
+            if (this._host.pHealth[v] <= 0 && this._host.matchSubs > 0 && this._host.matchPins == 0)
             {
                this._host.chance /= 2;
             }
@@ -23211,7 +23223,8 @@ package wr3d.combat
                this._host.pHealth[v] /= 2;
                this._host.pHeat[v] /= 2;
                this._host.pDT[v] = this._host.GetDT(v, 500);
-               this._host.RiskInjury(v, 0, 10);
+               var subBodyPart:int = (subZone == 4 || subZone == 5) ? 1 : (subZone == 0 ? 3 : 2);
+               this._host.RiskInjury(v, subBodyPart, 10);
                this._host.pTapping[v] = 1;
                this._host.pBrows[v] = 1;
                this._host.pBlinkTim[v] = 20;

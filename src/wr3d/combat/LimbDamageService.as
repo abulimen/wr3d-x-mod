@@ -371,6 +371,174 @@ package wr3d.combat
       }
 
       /**
+       * Probabilistic injury risk multiplier: Green=1.0x, Yellow=1.5x, Orange=2.2x, Red/0%=3.2x.
+       * A green limb can still suffer a freak injury; a red limb is more likely, but never guaranteed.
+       */
+      public function getInjuryRiskMultiplier(cyc:int, zone:int):Number
+      {
+         if (cyc <= 0 || zone < 0 || zone >= ZONE_COUNT)
+         {
+            return 1.0;
+         }
+         this.ensureWrestler(cyc);
+         var hp:Number = Number(this._zoneHp[cyc][zone]);
+         if (hp >= 70)
+         {
+            return 1.0;
+         }
+         if (hp >= 40)
+         {
+            return 1.5;
+         }
+         if (hp >= 15)
+         {
+            return 2.2;
+         }
+         return 3.2;
+      }
+
+      /**
+       * Per-tick chance (0..0.03) of randomly stumbling/falling while running when legs are yellow -> red.
+       */
+      public function getRunStumbleChance(cyc:int):Number
+      {
+         if (cyc <= 0)
+         {
+            return 0;
+         }
+         var legIntegrity:Number = (this.effectiveZoneIntegrity(cyc, ZONE_LEFT_LEG) + this.effectiveZoneIntegrity(cyc, ZONE_RIGHT_LEG)) * 0.5;
+         if (legIntegrity >= 0.70)
+         {
+            return 0;
+         }
+         var damageRatio:Number = (0.70 - legIntegrity) / 0.70;
+         return damageRatio * 0.025;
+      }
+
+      /**
+       * Chance (0..0.18) of slipping/falling when climbing turnbuckles/cages due to bad back/legs.
+       */
+      public function getClimbFallChance(cyc:int):Number
+      {
+         if (cyc <= 0)
+         {
+            return 0;
+         }
+         var torsoIntegrity:Number = this.effectiveZoneIntegrity(cyc, ZONE_TORSO);
+         var legIntegrity:Number = (this.effectiveZoneIntegrity(cyc, ZONE_LEFT_LEG) + this.effectiveZoneIntegrity(cyc, ZONE_RIGHT_LEG)) * 0.5;
+         var combined:Number = torsoIntegrity * 0.65 + legIntegrity * 0.35;
+         if (combined >= 0.70)
+         {
+            return 0;
+         }
+         return ((0.70 - combined) / 0.70) * 0.18;
+      }
+
+      /**
+       * Chance (0..0.32) of buckling/failing when lifting an opponent or carrying heavy furniture due to bad back/legs.
+       */
+      public function getLiftFailChance(cyc:int):Number
+      {
+         if (cyc <= 0)
+         {
+            return 0;
+         }
+         var torsoIntegrity:Number = this.effectiveZoneIntegrity(cyc, ZONE_TORSO);
+         var legIntegrity:Number = (this.effectiveZoneIntegrity(cyc, ZONE_LEFT_LEG) + this.effectiveZoneIntegrity(cyc, ZONE_RIGHT_LEG)) * 0.5;
+         var combined:Number = torsoIntegrity * 0.60 + legIntegrity * 0.40;
+         if (combined >= 0.70)
+         {
+            return 0;
+         }
+         return ((0.70 - combined) / 0.70) * 0.32;
+      }
+
+      /**
+       * Stun/groggy duration multiplier (1.0x healthy -> up to 1.45x on severely damaged head).
+       */
+      public function getStunDurationMultiplier(cyc:int):Number
+      {
+         if (cyc <= 0)
+         {
+            return 1.0;
+         }
+         var headIntegrity:Number = this.effectiveZoneIntegrity(cyc, ZONE_HEAD);
+         return 1.0 + (1.0 - headIntegrity) * 0.45;
+      }
+
+      /**
+       * Reversal sharpness multiplier (1.0x healthy -> down to 0.72x on severely damaged head).
+       */
+      public function getHeadReversalMultiplier(cyc:int):Number
+      {
+         if (cyc <= 0)
+         {
+            return 1.0;
+         }
+         var headIntegrity:Number = this.effectiveZoneIntegrity(cyc, ZONE_HEAD);
+         return 0.72 + headIntegrity * 0.28;
+      }
+
+      /**
+       * Tap-out odds multiplier when a submission targets a weakened or formally injured body zone.
+       * Green=1.0x, Yellow=1.35x, Orange=1.75x, Red=2.25x, Formally Injured=3.0x.
+       */
+      public function getSubmissionTapOutMultiplier(cyc:int, zone:int):Number
+      {
+         if (cyc <= 0 || zone < 0 || zone >= ZONE_COUNT)
+         {
+            return 1.0;
+         }
+         this.ensureWrestler(cyc);
+         if (this._zoneInjured[cyc][zone])
+         {
+            return Number(this._zoneTape[cyc][zone]) > 0 ? 1.85 : 3.0;
+         }
+         var hp:Number = Number(this._zoneHp[cyc][zone]);
+         if (hp >= 70)
+         {
+            return 1.0;
+         }
+         if (hp >= 40)
+         {
+            return 1.35;
+         }
+         if (hp > 15)
+         {
+            return 1.75;
+         }
+         return 2.25;
+      }
+
+      /**
+       * Maps WR3D submission animation IDs to the anatomical zone they target.
+       * Leg locks (Figure-4, Sharpshooter, Ankle Lock, Single-Leg Crab) -> LEG
+       * Arm locks (Armbar, Kimura, Fujiwara, Crossface Arm) -> ARM
+       * Back/Torso holds (Boston Crab, Bearhug, Camel Clutch, Abdominal Stretch) -> TORSO
+       * Chokes/Headlocks (Sleeper, Guillotine, Triangle, Cobra Clutch) -> HEAD
+       */
+      public function mapSubmissionAnimToZone(animId:int):int
+      {
+         // Ground leg submissions (ankle lock, figure-4, sharpshooter, STF leg, knee bar)
+         if (animId == 350 || animId == 351 || animId == 352 || animId == 353 || animId == 355 || animId == 357 || animId == 364 || animId == 365)
+         {
+            return (animId % 2 == 0) ? ZONE_LEFT_LEG : ZONE_RIGHT_LEG;
+         }
+         // Arm submissions (armbar, kimura, hammerlock, wristlock, chickenwing)
+         if (animId == 213 || animId == 240 || animId == 320 || animId == 325 || animId == 356 || animId == 358 || animId == 359 || animId == 366 || animId == 367)
+         {
+            return (animId % 2 == 0) ? ZONE_LEFT_ARM : ZONE_RIGHT_ARM;
+         }
+         // Back/Torso submissions (bearhug, boston crab, camel clutch, torture rack, abdominal stretch)
+         if (animId == 216 || animId == 217 || animId == 218 || animId == 219 || animId == 321 || animId == 354 || animId == 360 || animId == 361)
+         {
+            return ZONE_TORSO;
+         }
+         // Default head/neck chokes & holds (sleeper, guillotine, headlock, dragon sleeper)
+         return ZONE_HEAD;
+      }
+
+      /**
        * Returns HUD severity level: 0=green (>=70), 1=yellow (40..69), 2=orange (15..39), 3=red (<15 or injured).
        */
       public function getZoneSeverity(cyc:int, zone:int):int

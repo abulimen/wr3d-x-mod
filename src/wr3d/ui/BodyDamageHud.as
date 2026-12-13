@@ -19,6 +19,7 @@ package wr3d.ui
       private static const COLOR_GREEN:uint = 0x2ECC71;
       private static const COLOR_YELLOW:uint = 0xF1C40F;
       private static const COLOR_ORANGE:uint = 0xE67E22;
+      private static const COLOR_RED_SOLID:uint = 0xE74C3C;
       private static const COLOR_RED_BRIGHT:uint = 0xFF2A2A;
       private static const COLOR_RED_DARK:uint = 0x8E1010;
       private static const COLOR_TAPE_OUTLINE:uint = 0x00E5FF;
@@ -48,9 +49,13 @@ package wr3d.ui
 
       private function colorForSeverity(severity:int, injured:Boolean):uint
       {
-         if (injured || severity >= 3)
+         if (injured)
          {
             return ((this._pulseTick >> 2) & 1) == 0 ? COLOR_RED_BRIGHT : COLOR_RED_DARK;
+         }
+         if (severity >= 3)
+         {
+            return COLOR_RED_SOLID;
          }
          if (severity == 2)
          {

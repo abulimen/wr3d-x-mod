@@ -18,3 +18,11 @@
   - `PhysicsService.as` scales strike power by arm integrity and routes impact damage to the matching body zone via `impactY`.
   - `MatchService.UpdateHealthMeter()` renders the 6-zone silhouette HUD + injured-limb callout (`L-ARM INJ`, `R-LEG INJ`, etc.) + dynamic Green→Yellow→Orange→Red health bar ramp.
 - Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
+
+## Stage 1.5 — Probabilistic Injury Risk, Gradual Limb Degradation & Targeted Submissions
+- Updated `BodyDamageHud.as`: damaged (`0%`/`<15%`) zones show **solid red**; **flashing red** is reserved strictly for formally injured zones.
+- Added 5 new TDD tests (`tests/LimbDamageServiceTest.as` -> 13/13 PASS):
+  - Probabilistic injury scaling (`Green 1.0x -> Yellow 1.5x -> Orange 2.2x -> Red 3.2x`, never guaranteed at 0%, green can still suffer freak injury).
+  - Gradual per-zone degradation: legs (run stumble chance + speed), back/torso (climb slip + lift failure), arms (strike power + breakout), head (stun duration + reversal sharpness).
+  - Targeted submission damage & tap-out scaling (`BackGroundMmaService.HoldEffects`: 1.0x green -> 1.35x yellow -> 1.75x orange -> 2.25x red -> 3.0x formally injured).
+- Compiled cleanly with `mxmlc -strict=true` and deployed to Bottles.

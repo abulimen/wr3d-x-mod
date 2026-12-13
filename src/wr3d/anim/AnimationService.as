@@ -3578,6 +3578,14 @@ package wr3d.anim
             if (this._host.pRun[cyc] < 0 || this._host.pRun[cyc] > 0 && this._host.pDizzy[cyc] <= 0 && this._host.pBlind[cyc] <= 0 && this._host.CanWrestlerRun(cyc))
             {
                this._host.pRunUp[cyc] += 2;
+               if (this._host.pRun[cyc] > 0 && this._host.pRunUp[cyc] > 12 && Math.random() < this._host.GetLimbDamageService().getRunStumbleChance(cyc))
+               {
+                  this._host.pRun[cyc] = 0;
+                  this._host.pHP[cyc] = 0;
+                  this._host.PainSound(cyc, 0.5);
+                  this._host.ChangeAnim(cyc, 50);
+                  return;
+               }
                if (this._host.AngleDistance(this._host.angle, this._host.pA[cyc]) > 135)
                {
                   this._host.pAccel[cyc] = 0.5;
@@ -5596,6 +5604,13 @@ package wr3d.anim
             if (this._host.animTim == 1)
             {
                this._host.RopeSound(cyc, 0.1);
+               if (Math.random() < this._host.GetLimbDamageService().getClimbFallChance(cyc))
+               {
+                  this._host.pHP[cyc] = 0;
+                  this._host.PainSound(cyc, 0.6);
+                  this._host.ChangeAnim(cyc, 50);
+                  return;
+               }
             }
             if (this._host.animTim < this._host.s)
             {

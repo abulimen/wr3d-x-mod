@@ -165,5 +165,90 @@ package
          svc.applyZoneInjury(1, LimbDamageService.ZONE_LEFT_ARM);
          this.assertEqual(svc.getInjuredSummaryLabel(1), "L-ARM", "shows injured zone label");
       }
+
+      public function testInjuryRiskScalesGraduallyWithoutGuaranteeingAtZero():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LimbDamageService = new LimbDamageService(host);
+         svc.resetWrestler(1);
+
+         var greenRisk:Number = svc.getInjuryRiskMultiplier(1, LimbDamageService.ZONE_LEFT_LEG);
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_LEFT_LEG, 45, false); // 55% yellow
+         var yellowRisk:Number = svc.getInjuryRiskMultiplier(1, LimbDamageService.ZONE_LEFT_LEG);
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_LEFT_LEG, 30, false); // 25% orange
+         var orangeRisk:Number = svc.getInjuryRiskMultiplier(1, LimbDamageService.ZONE_LEFT_LEG);
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_LEFT_LEG, 25, false); // 0% red
+         var redRisk:Number = svc.getInjuryRiskMultiplier(1, LimbDamageService.ZONE_LEFT_LEG);
+
+         this.assertEqual(svc.isZoneInjured(1, LimbDamageService.ZONE_LEFT_LEG), false, "hitting 0% must NOT auto-injure");
+         this.assertEqual(greenRisk, 1.0, "green zone has 1.0x baseline injury risk");
+         this.assertTrue(yellowRisk > greenRisk, "yellow increases injury risk");
+         this.assertTrue(orangeRisk > yellowRisk, "orange increases injury risk further");
+         this.assertTrue(redRisk > orangeRisk, "red has highest injury risk");
+         this.assertTrue(redRisk <= 4.0, "red injury risk stays realistic, not guaranteed");
+      }
+
+      public function testLegDamageGraduallyIncreasesRunStumbleChance():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LimbDamageService = new LimbDamageService(host);
+         svc.resetWrestler(1);
+
+         this.assertEqual(svc.getRunStumbleChance(1), 0, "green legs never randomly stumble");
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_LEFT_LEG, 45, false);
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_RIGHT_LEG, 45, false);
+         var yellowStumble:Number = svc.getRunStumbleChance(1);
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_LEFT_LEG, 55, false);
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_RIGHT_LEG, 55, false);
+         var redStumble:Number = svc.getRunStumbleChance(1);
+
+         this.assertTrue(yellowStumble > 0, "yellow legs have non-zero stumble chance");
+         this.assertTrue(redStumble > yellowStumble, "red legs stumble more often than yellow");
+      }
+
+      public function testBackDamageIncreasesClimbAndLiftFailChances():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LimbDamageService = new LimbDamageService(host);
+         svc.resetWrestler(1);
+
+         this.assertEqual(svc.getClimbFallChance(1), 0, "healthy back does not slip climbing");
+         this.assertEqual(svc.getLiftFailChance(1), 0, "healthy back does not fail lifts");
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_TORSO, 85, false); // 15% red/orange
+         this.assertTrue(svc.getClimbFallChance(1) > 0, "damaged back increases climb slip chance");
+         this.assertTrue(svc.getLiftFailChance(1) > 0, "damaged back increases lift/carry fail chance");
+      }
+
+      public function testHeadDamageIncreasesStunAndLowersReversalSharpness():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LimbDamageService = new LimbDamageService(host);
+         svc.resetWrestler(1);
+
+         this.assertEqual(svc.getStunDurationMultiplier(1), 1.0, "healthy head 1.0x stun");
+         this.assertEqual(svc.getHeadReversalMultiplier(1), 1.0, "healthy head 1.0x reversal");
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_HEAD, 85, false);
+         this.assertTrue(svc.getStunDurationMultiplier(1) > 1.2, "damaged head lengthens stun");
+         this.assertTrue(svc.getHeadReversalMultiplier(1) < 0.9, "damaged head lowers reversal sharpness");
+      }
+
+      public function testSubmissionTargetsZoneAndScalesTapOutChance():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LimbDamageService = new LimbDamageService(host);
+         svc.resetWrestler(1);
+
+         var greenTap:Number = svc.getSubmissionTapOutMultiplier(1, LimbDamageService.ZONE_LEFT_LEG);
+         this.assertEqual(greenTap, 1.0, "healthy zone has 1.0x tap-out odds");
+
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_LEFT_LEG, 85, true);
+         var redTap:Number = svc.getSubmissionTapOutMultiplier(1, LimbDamageService.ZONE_LEFT_LEG);
+         this.assertTrue(redTap >= 1.8, "weakened leg strongly boosts leg-submission tap-out odds");
+
+         svc.applyZoneInjury(1, LimbDamageService.ZONE_LEFT_LEG);
+         var injuredTap:Number = svc.getSubmissionTapOutMultiplier(1, LimbDamageService.ZONE_LEFT_LEG);
+         this.assertTrue(injuredTap > redTap, "formally injured limb boosts tap-out odds even higher");
+         this.assertEqual(svc.getSubmissionTapOutMultiplier(1, LimbDamageService.ZONE_HEAD), 1.0, "unrelated zone stays 1.0x");
+      }
    }
 }

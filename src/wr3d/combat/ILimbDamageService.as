@@ -20,6 +20,14 @@ package wr3d.combat
       function getLiftSuccessMultiplier(cyc:int):Number;
       function getStrikePowerMultiplier(cyc:int):Number;
       function getSubmissionBreakoutMultiplier(cyc:int):Number;
+      function getInjuryRiskMultiplier(cyc:int, zone:int):Number;
+      function getRunStumbleChance(cyc:int):Number;
+      function getClimbFallChance(cyc:int):Number;
+      function getLiftFailChance(cyc:int):Number;
+      function getStunDurationMultiplier(cyc:int):Number;
+      function getHeadReversalMultiplier(cyc:int):Number;
+      function getSubmissionTapOutMultiplier(cyc:int, zone:int):Number;
+      function mapSubmissionAnimToZone(animId:int):int;
       function getZoneSeverity(cyc:int, zone:int):int;
       function getInjuredSummaryLabel(cyc:int):String;
    }
