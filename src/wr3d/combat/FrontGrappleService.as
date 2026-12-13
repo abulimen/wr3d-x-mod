@@ -26701,7 +26701,7 @@ package wr3d.combat
                this._host.pBreathe[cyc] = this._host.Rnd(10, 20);
                this._host.pStretched[this._host.v] = 3;
                this._host.pStretched[cyc] = this._host.pStretched[this._host.v];
-               this._host.pStretchTim[thirs.v] = 0;
+               this._host.pStretchTim[this._host.v] = 0;
                this._host.pReleaseAnim[cyc] = 402;
                this._host.pReleaseAnim[this._host.v] = 91;
             }

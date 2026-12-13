@@ -93,10 +93,10 @@ package flare.physics.test
          {
             return numContacts;
          }
-         SAT3D.axis.copyFrom(flare.physics.§test:BoxBox§.axis);
+         SAT3D.axis.copyFrom(BoxBox.axis);
          SAT3D.collider0 = collider0;
          SAT3D.collider1 = collider1;
-         SAT3D.depth = flare.physics.§test:BoxBox§.depth;
+         SAT3D.depth = BoxBox.depth;
          return SAT3D.generateContacts(contacs,numContacts);
       }
       
@@ -105,9 +105,9 @@ package flare.physics.test
          box0 = b0 as BoxCollider;
          box1 = b1 as BoxCollider;
          depth = 1000000;
-         flare.physics.§test:BoxBox§.axis.x = 0;
-         flare.physics.§test:BoxBox§.axis.y = 0;
-         flare.physics.§test:BoxBox§.axis.z = 0;
+         BoxBox.axis.x = 0;
+         BoxBox.axis.y = 0;
+         BoxBox.axis.z = 0;
          aX0x = box0.axisX.x;
          aX0y = box0.axisX.y;
          aX0z = box0.axisX.z;
@@ -274,20 +274,20 @@ package flare.physics.test
          }
          if(dmax < dmin)
          {
-            if(dmax < flare.physics.§test:BoxBox§.depth - EPSILON)
+            if(dmax < BoxBox.depth - EPSILON)
             {
                depth = dmax;
-               flare.physics.§test:BoxBox§.axis.x = tx;
-               flare.physics.§test:BoxBox§.axis.y = ty;
-               flare.physics.§test:BoxBox§.axis.z = tz;
+               BoxBox.axis.x = tx;
+               BoxBox.axis.y = ty;
+               BoxBox.axis.z = tz;
             }
          }
-         else if(dmin < flare.physics.§test:BoxBox§.depth - EPSILON)
+         else if(dmin < BoxBox.depth - EPSILON)
          {
             depth = dmin;
-            flare.physics.§test:BoxBox§.axis.x = -tx;
-            flare.physics.§test:BoxBox§.axis.y = -ty;
-            flare.physics.§test:BoxBox§.axis.z = -tz;
+            BoxBox.axis.x = -tx;
+            BoxBox.axis.y = -ty;
+            BoxBox.axis.z = -tz;
          }
          return false;
       }

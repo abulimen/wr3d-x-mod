@@ -208,7 +208,7 @@ package wr3d.match
          this._host.matchHi = 0;
          this._host.matchCounter = 0;
          this._host.matchWinner = 0;
-         matchScorer = 0;
+         this._host.matchScorer = 0;
          this._host.matchLoser = 0;
          this._host.matchWinStyle = 0;
          this._host.matchBellTim = 0;
@@ -1924,7 +1924,7 @@ package wr3d.match
                this._host.lightSetting = this._host.charLight[this._host.char];
                this._host.titanSetting = this._host.charTitan[this._host.char];
             }
-            if (this._host.titanSetting > 0 && arenaShape > 0)
+            if (this._host.titanSetting > 0 && this._host.arenaShape > 0)
             {
                this._host.arenaTitan = this._host.titanSetting;
                if (this._host.videoTitan.indexOf(this._host.arenaTitan) !== -1)
@@ -2657,7 +2657,7 @@ package wr3d.match
                }
                if (this._host.cClick > 0 && this._host.gSkip.alpha >= 0.05)
                {
-                  if (this._host.GetDistance(mouseX, mouseY, this._host.gSkip.x, this._host.gSkip.y) < 30 * this._host.resX)
+                  if (this._host.GetDistance(this._host.mouseX, this._host.mouseY, this._host.gSkip.x, this._host.gSkip.y) < 30 * this._host.resX)
                   {
                      this._host.gSkip.alpha = 0;
                      this._host.cSkip = 1;
@@ -2778,9 +2778,9 @@ package wr3d.match
                }
                if (this._host.matchTeams == 1 && this._host.teamSize[2] == 0)
                {
-                  if (matchScorer > 0 && this._host.pTeam[matchScorer] == 1)
+                  if (this._host.matchScorer > 0 && this._host.pTeam[this._host.matchScorer] == 1)
                   {
-                     this._host.EndMatch(matchScorer);
+                     this._host.EndMatch(this._host.matchScorer);
                   }
                   else
                   {
@@ -2789,9 +2789,9 @@ package wr3d.match
                }
                if (this._host.matchTeams == 1 && this._host.teamSize[1] == 0)
                {
-                  if (matchScorer > 0 && this._host.pTeam[matchScorer] == 2)
+                  if (this._host.matchScorer > 0 && this._host.pTeam[this._host.matchScorer] == 2)
                   {
-                     this._host.EndMatch(matchScorer);
+                     this._host.EndMatch(this._host.matchScorer);
                   }
                   else
                   {
@@ -3627,6 +3627,7 @@ package wr3d.match
                }
             }
          }
+         return newbie;
       }
 
       public function FallsCount(cyc:int):int
@@ -3668,7 +3669,7 @@ package wr3d.match
          }
          if (cyc > 0)
          {
-            matchScorer = cyc;
+            this._host.matchScorer = cyc;
          }
          this._host.char = this._host.pChar[cyc];
          action = 0;
@@ -4283,7 +4284,7 @@ package wr3d.match
          this._host.matchHi = 0;
          this._host.matchCounter = 0;
          this._host.matchWinner = 0;
-         matchScorer = 0;
+         this._host.matchScorer = 0;
          this._host.matchLoser = 0;
          this._host.matchWinStyle = 0;
          this._host.matchState = 1;

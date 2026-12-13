@@ -7077,7 +7077,7 @@ package wr3d.narrative
             {
                this._host.MakeSpeech(this._host.negVisitor, this._host.matchPlayer, 1, 0);
                this._host.promoLineA = "Sorry, " + this._host.charName[this._host.gamChar] + ", but it seems the ring";
-               this._host.promoLineB = "hasn\'t arrived in " + this._host.fedCity[this._host.fed][arenaBackground] + " on time!";
+               this._host.promoLineB = "hasn\'t arrived in " + this._host.fedCity[this._host.fed][this._host.arenaBackground] + " on time!";
             }
             if (this._host.negStage == 0 && this._host.promoPage == 2 && this._host.promoTim > 0)
             {
@@ -7098,9 +7098,9 @@ package wr3d.narrative
                this._host.promoLineB = "but you just have to turn them to your advantage.";
                if (this._host.promoReact == 0)
                {
-                  arenaRing = 0;
+                  this._host.arenaRing = 0;
                   this._host.gamArena[4] = 0;
-                  arenaSetup = 1;
+                  this._host.arenaSetup = 1;
                   this._host.promoReact = 1;
                }
             }
@@ -7153,7 +7153,7 @@ package wr3d.narrative
                {
                   this._host.arenaRopes = 0;
                   this._host.gamArena[5] = 0;
-                  arenaSetup = 1;
+                  this._host.arenaSetup = 1;
                   this._host.promoReact = 1;
                }
             }
@@ -7366,7 +7366,7 @@ package wr3d.narrative
                this._host.promoLineB = "just have to keep you out of places like this!";
                if (this._host.promoReact == 0)
                {
-                  if (gamSegments < this._host.no_segments)
+                  if (this._host.gamSegments < this._host.no_segments)
                   {
                      this._host.gamSchedule[this._host.gamDate] = 0;
                   }
@@ -9487,7 +9487,7 @@ package wr3d.narrative
                   {
                      this._host.MakeSpeech(this._host.matchPlayer, this._host.negVisitor, 2, 0);
                      this._host.promoLineA = "Listen, " + this._host.charName[this._host.negChar] + ", how would you feel about";
-                     this._host.promoLineB = "wrestling me on the " + this._host.DescribeDate(negDate, -1) + "?";
+                     this._host.promoLineB = "wrestling me on the " + this._host.DescribeDate(this._host.negDate, -1) + "?";
                   }
                   if (this._host.TitleHolder(this._host.negChar) > 0 && this._host.charFed[this._host.negChar] == this._host.charFed[this._host.gamChar])
                   {
@@ -9609,12 +9609,12 @@ package wr3d.narrative
             }
             if (this._host.negVerdict == 10 && this._host.promoPage == 1 && this._host.promoTim > 0)
             {
-               this._host.promoLineA = "You\'re already fighting " + this._host.charName[this._host.gamOpponent[negDate]] + " on the";
-               this._host.promoLineB = this._host.DescribeDate(negDate, -1) + "! Pick another date.";
+               this._host.promoLineA = "You\'re already fighting " + this._host.charName[this._host.gamOpponent[this._host.negDate]] + " on the";
+               this._host.promoLineB = this._host.DescribeDate(this._host.negDate, -1) + "! Pick another date.";
             }
             if (this._host.negVerdict == 11 && this._host.promoPage == 1 && this._host.promoTim > 0)
             {
-               this._host.promoLineA = "Sorry, I\'m busy on the " + this._host.DescribeDate(negDate, -1) + ".";
+               this._host.promoLineA = "Sorry, I\'m busy on the " + this._host.DescribeDate(this._host.negDate, -1) + ".";
                this._host.promoLineB = "It would have to happen on another date.";
             }
             if (this._host.negVerdict == 12 && this._host.promoPage == 1 && this._host.promoTim > 0)
@@ -9631,7 +9631,7 @@ package wr3d.narrative
             }
             if (this._host.negVerdict == 14 && this._host.promoPage == 1 && this._host.promoTim > 0)
             {
-               this._host.promoLineA = "It\'s a bit early to be talking about " + this._host.textMonth[this._host.GetMonth(negDate)] + "!";
+               this._host.promoLineA = "It\'s a bit early to be talking about " + this._host.textMonth[this._host.GetMonth(this._host.negDate)] + "!";
                this._host.promoLineB = "Perhaps you should focus on the near future.";
             }
             if (this._host.negVerdict == 15 && this._host.promoPage == 1 && this._host.promoTim > 0)
@@ -9658,12 +9658,12 @@ package wr3d.narrative
             }
             if (this._host.negVerdict == 22 && this._host.promoPage == 1 && this._host.promoTim > 0)
             {
-               this._host.promoLineA = "No, I\'m not interested in \'" + this._host.textMatch[negMatch] + "\' rules!";
+               this._host.promoLineA = "No, I\'m not interested in \'" + this._host.textMatch[this._host.negMatch] + "\' rules!";
                this._host.promoLineB = "Can\'t we just have a normal contest?";
             }
             if (this._host.negVerdict == 23 && this._host.promoPage == 1 && this._host.promoTim > 0)
             {
-               this._host.promoLineA = "No, I don\'t want that \'" + this._host.textGimmick[negGimmick] + "\' stipulation!";
+               this._host.promoLineA = "No, I don\'t want that \'" + this._host.textGimmick[this._host.negGimmick] + "\' stipulation!";
                this._host.promoLineB = "Can\'t we just have a normal contest?";
             }
             if (this._host.negVerdict == 31 && this._host.promoPage == 1 && this._host.promoTim > 0)
@@ -9733,7 +9733,7 @@ package wr3d.narrative
             {
                this._host.MakeSpeech(this._host.negVisitor, this._host.matchPlayer, 3, 0);
                this._host.promoLineA = "Then it\'s a date! You better be ready by the";
-               this._host.promoLineB = this._host.DescribeDate(negDate, -1) + " - because I certainly will.";
+               this._host.promoLineB = this._host.DescribeDate(this._host.negDate, -1) + " - because I certainly will.";
             }
             if (this._host.promoPage > 1 && this._host.promoTim > 10)
             {
@@ -9756,27 +9756,27 @@ package wr3d.narrative
          {
             this._host.negVerdict = 7;
          }
-         if (negMatch != 2 && this._host.Rnd(0, 2) == 0)
+         if (this._host.negMatch != 2 && this._host.Rnd(0, 2) == 0)
          {
             this._host.negVerdict = 22;
          }
-         if (negGimmick > 0 && this._host.Rnd(0, 2) == 0)
+         if (this._host.negGimmick > 0 && this._host.Rnd(0, 2) == 0)
          {
             this._host.negVerdict = 23;
          }
-         if (negDate == this._host.gamDate && this._host.Rnd(0, 1) == 0)
+         if (this._host.negDate == this._host.gamDate && this._host.Rnd(0, 1) == 0)
          {
             this._host.negVerdict = 17;
          }
-         if (negDate == this._host.gamDate + 1 && this._host.Rnd(0, 2) == 0)
+         if (this._host.negDate == this._host.gamDate + 1 && this._host.Rnd(0, 2) == 0)
          {
             this._host.negVerdict = 18;
          }
-         if (negDate > this._host.gamDate + 4 && this._host.Rnd(0, 1) == 0)
+         if (this._host.negDate > this._host.gamDate + 4 && this._host.Rnd(0, 1) == 0)
          {
             this._host.negVerdict = 14;
          }
-         if (this._host.gamOpponent[negDate] > 0)
+         if (this._host.gamOpponent[this._host.negDate] > 0)
          {
             this._host.negVerdict = 10;
          }
@@ -9798,11 +9798,11 @@ package wr3d.narrative
                }
             }
          }
-         if (this._host.charInjuryTime[this._host.gamChar] > 0 && negDate <= this._host.gamDate + this._host.charInjuryTime[this._host.gamChar])
+         if (this._host.charInjuryTime[this._host.gamChar] > 0 && this._host.negDate <= this._host.gamDate + this._host.charInjuryTime[this._host.gamChar])
          {
             this._host.negVerdict = 15;
          }
-         if (this._host.charInjuryTime[this._host.negChar] > 0 && negDate <= this._host.gamDate + this._host.charInjuryTime[this._host.negChar])
+         if (this._host.charInjuryTime[this._host.negChar] > 0 && this._host.negDate <= this._host.gamDate + this._host.charInjuryTime[this._host.negChar])
          {
             this._host.negVerdict = 16;
          }

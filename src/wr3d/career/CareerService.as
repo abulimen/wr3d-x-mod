@@ -21,7 +21,7 @@ package wr3d.career
       public function GenerateCareer():void
       {
          trace("Generating career " + this._host.gamMode);
-         gamActive = 1;
+         this._host.gamActive = 1;
          this._host.gamChar = this._host.editChar;
          if (this._host.gamMode == 2)
          {
@@ -731,7 +731,7 @@ package wr3d.career
                }
             }
          }
-         if (gimmick >= 31 && gimmick <= 32 && optLighting == 0)
+         if (gimmick >= 31 && gimmick <= 32 && this._host.optLighting == 0)
          {
             gimmick = 0;
          }
@@ -1375,6 +1375,7 @@ package wr3d.career
          {
             return int(wins / matches * 100);
          }
+         return 0;
       }
 
       public function OpponentHistory(char:int):int
@@ -9837,7 +9838,7 @@ package wr3d.career
                      }
                      if (this._host.screen == 21)
                      {
-                        for (this._host.cyc = 1; this._host.cyc <= no_portraits; this._host.UpdateProfilePortrait(this._host.cyc, this._host.eChar[this._host.foc][this._host.cyc]), ++this._host.cyc)
+                        for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; this._host.UpdateProfilePortrait(this._host.cyc, this._host.eChar[this._host.foc][this._host.cyc]), ++this._host.cyc)
                         {
                         }
                      }

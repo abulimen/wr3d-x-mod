@@ -165,14 +165,18 @@ package flare.loaders
                v0 = sIdx[index++] * surf.sizePerVertex;
                v1 = sIdx[index++] * surf.sizePerVertex;
                v2 = sIdx[index++] * surf.sizePerVertex;
-               for(e = 0; e < surf.sizePerVertex; var _loc18_:*,cVtx[_loc18_ = cLen++] = sVtx[e + v0],e++)
+               var _loc18_:* = undefined;
+               for(e = 0; e < surf.sizePerVertex; e++)
                {
+                  cVtx[_loc18_ = cLen++] = sVtx[e + v0];
                }
-               for(e = 0; e < surf.sizePerVertex; cVtx[_loc18_ = cLen++] = sVtx[e + v1],e++)
+               for(e = 0; e < surf.sizePerVertex; e++)
                {
+                  cVtx[_loc18_ = cLen++] = sVtx[e + v1];
                }
-               for(e = 0; e < surf.sizePerVertex; cVtx[_loc18_ = cLen++] = sVtx[e + v2],e++)
+               for(e = 0; e < surf.sizePerVertex; e++)
                {
+                  cVtx[_loc18_ = cLen++] = sVtx[e + v2];
                }
                cIdx[cCnt] = cCnt++;
                cIdx[cCnt] = cCnt++;

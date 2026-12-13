@@ -55,15 +55,16 @@ echo "  assets swc: $ASSETS_SWC"
 echo "  source:     $SRC_DIR"
 
 "$MXMLC" \
+  -load-config= \
   -strict=true \
   -static-link-runtime-shared-libraries=true \
   -swf-version=27 \
   -default-frame-rate=30 \
-  -default-size=800,480 \
+  -default-size 800 480 \
   -default-background-color=0x000000 \
-  -source-path+="$SRC_DIR" \
-  -external-library-path+="$AIR_SWC" \
-  -include-libraries+="$ASSETS_SWC" \
+  -source-path="$SRC_DIR" \
+  -external-library-path="$AIR_SWC" \
+  -include-libraries="$ASSETS_SWC" \
   -output="$OUT_SWF" \
   "$SRC_DIR/Game_fla/MainTimeline.as"
 

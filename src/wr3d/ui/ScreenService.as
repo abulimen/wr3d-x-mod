@@ -2695,17 +2695,17 @@ package wr3d.ui
          }
          if (includePortrait > 0)
          {
-            no_portraits = 1;
+            this._host.no_portraits = 1;
             this._host.pChar[1] = char;
             this._host.pChar[2] = this._host.pChar[1];
             if (this._host.screen == 21)
             {
-               no_portraits = 2;
+               this._host.no_portraits = 2;
             }
             for (this._host.cyc = 0; this._host.cyc <= this._host.no_builds; this._host.pMould[this._host.cyc] = 0, ++this._host.cyc)
             {
             }
-            for (this._host.cyc = 1; this._host.cyc <= no_portraits; this._host.LoadPlayer(this._host.cyc), ++this._host.cyc)
+            for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; this._host.LoadPlayer(this._host.cyc), ++this._host.cyc)
             {
             }
          }
@@ -2723,7 +2723,7 @@ package wr3d.ui
       {
          var statClip:MovieClip = null;
          var cyc:int = 0;
-         if (char > 0 && char != null)
+         if (char > 0)
          {
             if (this._host.screen != 11 && this._host.gFed[0] != null)
             {
@@ -3658,7 +3658,7 @@ package wr3d.ui
             }
             this._host.DisplayText(1, "v" + this._host.gamVersion, 568 * this._host.resX, 267 * this._host.resY, 1, this._host.fontComic, 14, 1, 11184810, 3355443, 75);
             this._host.gameVer = new GameVer();
-            var defaultVer:String = String(gameVer.getVer());
+            var defaultVer:String = String(this._host.gameVer.getVer());
             this._host.DisplayText(1, defaultVer, 510 * this._host.resX, 30 * this._host.resY, 1, this._host.fontComic, 14, 1, 11184810, 3355443, 75);
             if (this._host.gotim < 0)
             {
@@ -5087,7 +5087,7 @@ package wr3d.ui
             if (this._host.foc > 0 && this._host.foc != this._host.oldFoc)
             {
                this._host.UpdateProfilePortrait(1, this._host.fedRoster[this._host.fed][this._host.foc]);
-               if (no_portraits > 1)
+               if (this._host.no_portraits > 1)
                {
                   this._host.UpdateProfilePortrait(2, this._host.pChar[2]);
                }
@@ -5229,7 +5229,7 @@ package wr3d.ui
                this._host.setChildIndex(this._host.textOutline[this._host.menuTitleID[this._host.moveFoc]], this._host.numChildren - 1);
                this._host.setChildIndex(this._host.textMessage[this._host.menuTitleID[this._host.moveFoc]], this._host.numChildren - 1);
             }
-            for (this._host.cyc = 1; this._host.cyc <= no_portraits; ++this._host.cyc)
+            for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; ++this._host.cyc)
             {
                if (this._host.pAnim[this._host.cyc] != 0)
                {
@@ -5274,7 +5274,7 @@ package wr3d.ui
             if (this._host.screen != 11 || this._host.go != 0)
             {
                this._host.arena.dispose();
-               for (this._host.cyc = 1; this._host.cyc <= no_portraits; this._host.pModel[this._host.cyc].dispose(), ++this._host.cyc)
+               for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; this._host.pModel[this._host.cyc].dispose(), ++this._host.cyc)
                {
                }
                this._host.scene.freeMemory();
@@ -6863,7 +6863,7 @@ package wr3d.ui
             }
             this._host.ResetText();
             this._host.NewsCycle();
-            for (this._host.cyc = 1; this._host.cyc <= no_portraits; ++this._host.cyc)
+            for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; ++this._host.cyc)
             {
                this._host.pAnimFrame[this._host.cyc] = this._host.eAnim[this._host.foc][this._host.cyc];
                this._host.pTransition[this._host.cyc] = 1;
@@ -6914,7 +6914,7 @@ package wr3d.ui
                this._host.pZ[1] += 2;
                this._host.pZ[2] -= 2;
             }
-            for (this._host.cyc = 1; this._host.cyc <= no_portraits; this._host.RenderPlayer(this._host.cyc, 0), ++this._host.cyc)
+            for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; this._host.RenderPlayer(this._host.cyc, 0), ++this._host.cyc)
             {
             }
             this._host.gotim += 1;
@@ -6925,7 +6925,7 @@ package wr3d.ui
             if (this._host.go != 0)
             {
                this._host.arena.dispose();
-               for (this._host.cyc = 1; this._host.cyc <= no_portraits; this._host.pModel[this._host.cyc].dispose(), ++this._host.cyc)
+               for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; this._host.pModel[this._host.cyc].dispose(), ++this._host.cyc)
                {
                }
                this._host.scene.freeMemory();
@@ -7072,7 +7072,7 @@ package wr3d.ui
                            if (this._host.gamMode == 1 && this._host.date >= this._host.gamDate && this._host.gamSchedule[this._host.date] <= 2 && this._host.gamOpponent[this._host.date] == 0)
                            {
                               this._host.sProceed.play();
-                              negDate = this._host.date;
+                              this._host.negDate = this._host.date;
                               this._host.screen = 11;
                               this._host.screenAgenda = 8;
                               this._host.editChar = this._host.gamChar;
@@ -7101,14 +7101,14 @@ package wr3d.ui
                   {
                      if (this._host.flashTim < 10)
                      {
-                        gWarning.visible = true;
+                        this._host.gWarning.visible = true;
                      }
                      else
                      {
-                        gWarning.visible = false;
+                        this._host.gWarning.visible = false;
                      }
-                     gWarning.x = this._host.gMonth[this._host.month].x + this._host.weekClip.x * this._host.resX - 25 * this._host.resX;
-                     gWarning.y = this._host.gMonth[this._host.month].y - 13 * this._host.resY;
+                     this._host.gWarning.x = this._host.gMonth[this._host.month].x + this._host.weekClip.x * this._host.resX - 25 * this._host.resX;
+                     this._host.gWarning.y = this._host.gMonth[this._host.month].y - 13 * this._host.resY;
                   }
                   if (this._host.date == this._host.focDate || this._host.date == this._host.gamDate)
                   {
@@ -7497,14 +7497,14 @@ package wr3d.ui
             if (this._host.gamMode == 1 && this._host.focChar > 0 && this._host.focChar != this._host.oldFoc)
             {
                this._host.UpdateProfilePortrait(1, this._host.focChar);
-               if (no_portraits > 1)
+               if (this._host.no_portraits > 1)
                {
                   this._host.UpdateProfilePortrait(2, this._host.pChar[2]);
                }
                this._host.UpdateProfile(this._host.focChar);
             }
             this._host.oldFoc = this._host.focChar;
-            for (this._host.cyc = 1; this._host.cyc <= no_portraits; ++this._host.cyc)
+            for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; ++this._host.cyc)
             {
                if (this._host.pAnim[this._host.cyc] != 0)
                {
@@ -7547,7 +7547,7 @@ package wr3d.ui
             if (this._host.screen != 20)
             {
                this._host.arena.dispose();
-               for (this._host.cyc = 1; this._host.cyc <= no_portraits; this._host.pModel[this._host.cyc].dispose(), ++this._host.cyc)
+               for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; this._host.pModel[this._host.cyc].dispose(), ++this._host.cyc)
                {
                }
                this._host.scene.freeMemory();
@@ -7570,7 +7570,7 @@ package wr3d.ui
                {
                   this._host.removeChild(this._host.gRatings);
                }
-               this._host.removeChild(gWarning);
+               this._host.removeChild(this._host.gWarning);
                this._host.removeChild(this._host.gFed[0]);
                this._host.removeChild(this._host.gProfile);
                if (this._host.gamMode == 1)
@@ -11638,12 +11638,12 @@ package wr3d.ui
                         this._host.negChanged = 1;
                         if (this._host.cMouseX < contractX + this._host.gContractPage.Date.x)
                         {
-                           --negDate;
+                           --this._host.negDate;
                            this._host.negChangeTim = -5;
                         }
                         else
                         {
-                           negDate += 1;
+                           this._host.negDate += 1;
                            this._host.negChangeTim = 5;
                         }
                      }
@@ -11656,12 +11656,12 @@ package wr3d.ui
                         this._host.negChanged = 1;
                         if (this._host.cMouseX < contractX + this._host.gContractPage.Match.x)
                         {
-                           --negMatch;
+                           --this._host.negMatch;
                            this._host.negChangeTim = -5;
                         }
                         else
                         {
-                           negMatch += 1;
+                           this._host.negMatch += 1;
                            this._host.negChangeTim = 5;
                         }
                      }
@@ -11677,22 +11677,22 @@ package wr3d.ui
                         {
                            if (this._host.cMouseX < contractX + this._host.gContractPage.Gimmick.x)
                            {
-                              --negGimmick;
+                              --this._host.negGimmick;
                            }
                            else
                            {
-                              negGimmick += 1;
+                              this._host.negGimmick += 1;
                            }
-                           if (negGimmick < 0)
+                           if (this._host.negGimmick < 0)
                            {
-                              negGimmick = this._host.no_gimmicks;
+                              this._host.negGimmick = this._host.no_gimmicks;
                            }
-                           if (negGimmick > this._host.no_gimmicks)
+                           if (this._host.negGimmick > this._host.no_gimmicks)
                            {
-                              negGimmick = 0;
+                              this._host.negGimmick = 0;
                            }
                         }
-                        while (this._host.GimmickCompatible(negGimmick, this._host.charFed[this._host.gamChar]) == 0);
+                        while (this._host.GimmickCompatible(this._host.negGimmick, this._host.charFed[this._host.gamChar]) == 0);
 
                      }
                   }
@@ -11708,33 +11708,33 @@ package wr3d.ui
                      }
                   }
                }
-               if (negDate < this._host.gamDate)
+               if (this._host.negDate < this._host.gamDate)
                {
-                  negDate = this._host.gamDate;
+                  this._host.negDate = this._host.gamDate;
                }
-               if (negDate < 1)
+               if (this._host.negDate < 1)
                {
-                  negDate = 1;
+                  this._host.negDate = 1;
                }
-               if (negDate > 48)
+               if (this._host.negDate > 48)
                {
-                  negDate = 48;
+                  this._host.negDate = 48;
                }
-               if (negMatch < 1)
+               if (this._host.negMatch < 1)
                {
-                  negMatch = this._host.no_matches;
+                  this._host.negMatch = this._host.no_matches;
                }
-               if (negMatch > this._host.no_matches)
+               if (this._host.negMatch > this._host.no_matches)
                {
-                  negMatch = 1;
+                  this._host.negMatch = 1;
                }
-               this._host.gContractPage.Date.text = this._host.DescribeDate(negDate, -1);
+               this._host.gContractPage.Date.text = this._host.DescribeDate(this._host.negDate, -1);
                this._host.DisplayContractVariable(1, this._host.gContractPage.Date, -107);
-               this._host.gContractPage.Match.text = this._host.textMatch[negMatch];
+               this._host.gContractPage.Match.text = this._host.textMatch[this._host.negMatch];
                this._host.DisplayContractVariable(2, this._host.gContractPage.Match, -62);
-               if (negGimmick > 0)
+               if (this._host.negGimmick > 0)
                {
-                  this._host.gContractPage.Gimmick.text = this._host.textGimmick[negGimmick];
+                  this._host.gContractPage.Gimmick.text = this._host.textGimmick[this._host.negGimmick];
                }
                else
                {
@@ -11846,14 +11846,14 @@ package wr3d.ui
             {
                if (this._host.go > 0)
                {
-                  if (this._host.gamSchedule[negDate] == 0)
+                  if (this._host.gamSchedule[this._host.negDate] == 0)
                   {
-                     this._host.gamSchedule[negDate] = 2;
+                     this._host.gamSchedule[this._host.negDate] = 2;
                   }
-                  this._host.gamOpponent[negDate] = this._host.negChar;
-                  this._host.gamMatch[negDate] = negMatch;
-                  this._host.gamMatchSize[negDate] = 0;
-                  this._host.gamGimmick[negDate] = negGimmick;
+                  this._host.gamOpponent[this._host.negDate] = this._host.negChar;
+                  this._host.gamMatch[this._host.negDate] = this._host.negMatch;
+                  this._host.gamMatchSize[this._host.negDate] = 0;
+                  this._host.gamGimmick[this._host.negDate] = this._host.negGimmick;
                   this._host.gamSaved = 0;
                }
                this._host.gamNegotiated[this._host.negChar] = 1;

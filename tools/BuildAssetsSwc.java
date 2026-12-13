@@ -35,6 +35,30 @@ public class BuildAssetsSwc {
     private static final String DEFAULT_INPUT_SWF = "/home/x/Projects/WR3D X MOD/Game (Copy).swf";
     private static final String DEFAULT_OUTPUT_SWC = "/home/x/Projects/WR3D X MOD/wr3d-as3-repo/libs/Game_assets.swc";
 
+    private static void topoVisit(
+            Tag t,
+            SWF swf,
+            Map<Integer, Tag> charIdToTag,
+            Set<Tag> visited,
+            Set<Tag> visiting,
+            List<Tag> out) {
+        if (visited.contains(t) || visiting.contains(t)) {
+            return;
+        }
+        visiting.add(t);
+        Set<Integer> needed = new LinkedHashSet<>();
+        t.getNeededCharacters(needed, swf);
+        for (Integer depId : needed) {
+            Tag dep = charIdToTag.get(depId);
+            if (dep != null && dep != t) {
+                topoVisit(dep, swf, charIdToTag, visited, visiting, out);
+            }
+        }
+        visiting.remove(t);
+        visited.add(t);
+        out.add(t);
+    }
+
     private static String toDottedClassName(ScriptPack pack) {
         String pkg = pack.getPathPackage().toRawString();
         String name = pack.getPathScriptName();
@@ -190,6 +214,71 @@ public class BuildAssetsSwc {
             swf.removeTag(emptyTag);
         }
 
+        // 4b. Reorder CharacterTags topologically so every referenced character (e.g. DefineShape 977)
+        //     is defined BEFORE any DefineSprite (e.g. DefineSprite 551) that places it.
+        //     Apache Flex mxmlc's SWF TagDecoder requires strict backward-only character references.
+        List<Tag> origTags = new ArrayList<>();
+        for (Tag t : swf.getTags()) {
+            origTags.add(t);
+        }
+        Map<Integer, Tag> charIdToTag = new HashMap<>();
+        List<Tag> headerTags = new ArrayList<>();
+        List<Tag> charTags = new ArrayList<>();
+        List<Tag> trailerTags = new ArrayList<>();
+        for (Tag t : origTags) {
+            if (t instanceof CharacterTag) {
+                charIdToTag.put(((CharacterTag) t).getCharacterId(), t);
+                charTags.add(t);
+            } else if (t instanceof com.jpexs.decompiler.flash.tags.FileAttributesTag
+                    || t instanceof com.jpexs.decompiler.flash.tags.MetadataTag
+                    || t instanceof com.jpexs.decompiler.flash.tags.SetBackgroundColorTag
+                    || t instanceof com.jpexs.decompiler.flash.tags.ScriptLimitsTag
+                    || t instanceof com.jpexs.decompiler.flash.tags.ProductInfoTag) {
+                headerTags.add(t);
+            } else if (t instanceof ABCContainerTag
+                    || t instanceof SymbolClassTag
+                    || t instanceof com.jpexs.decompiler.flash.tags.ShowFrameTag
+                    || t instanceof com.jpexs.decompiler.flash.tags.EndTag) {
+                trailerTags.add(t);
+            } else if (t instanceof com.jpexs.decompiler.flash.tags.base.CharacterIdTag) {
+                // Keep font/text modifier tags (CSMTextSettings, DefineFontAlignZones, DefineFontName)
+                charTags.add(t);
+            }
+            // Drop timeline-only tags (PlaceObject, RemoveObject, FrameLabel) from library SWC
+        }
+
+        // DFS topological sort of charTags by getNeededCharacters
+        List<Tag> sortedCharTags = new ArrayList<>();
+        Set<Tag> visited = new HashSet<>();
+        Set<Tag> visiting = new HashSet<>();
+        for (Tag t : charTags) {
+            topoVisit(t, swf, charIdToTag, visited, visiting, sortedCharTags);
+        }
+
+        // Rebuild SWF tag list: headerTags -> sortedCharTags -> DoABC2 -> SymbolClass -> 1 ShowFrame -> EndTag
+        for (Tag t : origTags) {
+            swf.removeTag(t);
+        }
+        for (Tag t : headerTags) {
+            swf.addTag(t);
+        }
+        for (Tag t : sortedCharTags) {
+            swf.addTag(t);
+        }
+        for (Tag t : trailerTags) {
+            if (t instanceof ABCContainerTag) {
+                swf.addTag(t);
+            }
+        }
+        for (Tag t : trailerTags) {
+            if (t instanceof SymbolClassTag) {
+                swf.addTag(t);
+            }
+        }
+        swf.addTag(new com.jpexs.decompiler.flash.tags.ShowFrameTag(swf));
+        swf.addTag(new com.jpexs.decompiler.flash.tags.EndTag(swf));
+        swf.frameCount = 1;
+
         System.out.println("ABC script filtering complete:");
         System.out.println("  Scripts before : " + totalScriptsBefore);
         System.out.println("  Scripts kept   : " + totalScriptsKept);
@@ -207,16 +296,84 @@ public class BuildAssetsSwc {
             System.out.println("  WARNING: " + missingFromAbc.size() + " SymbolClass entries had no ABC script: " + missingFromAbc);
         }
 
-        // 5. Export SWC using JPEXS SwfToSwcExporter
+        // 5. Export SWC using JPEXS SwfToSwcExporter (must be uncompressed FWS for Apache Flex mxmlc)
+        swf.compression = com.jpexs.decompiler.flash.SWFCompression.NONE;
         if (outputSwc.getParentFile() != null) {
             outputSwc.getParentFile().mkdirs();
         }
         System.out.println("Exporting SWC to: " + outputSwc.getAbsolutePath());
         SwfToSwcExporter exporter = new SwfToSwcExporter();
         exporter.exportSwf(swf, outputSwc, false);
+        stripCatalogSelfDeps(outputSwc);
 
         System.out.println("SWC built successfully: " + outputSwc.getAbsolutePath()
                 + " (" + outputSwc.length() + " bytes)");
         System.out.println("BUILD_ASSETS_SWC_SUCCESS");
+    }
+
+    private static void stripCatalogSelfDeps(File swcFile) throws Exception {
+        byte[] catalogBytes = null;
+        byte[] libraryBytes = null;
+        try (java.util.zip.ZipInputStream zis = new java.util.zip.ZipInputStream(new FileInputStream(swcFile))) {
+            java.util.zip.ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int r;
+                while ((r = zis.read(buf)) != -1) {
+                    baos.write(buf, 0, r);
+                }
+                if ("catalog.xml".equals(entry.getName())) {
+                    catalogBytes = baos.toByteArray();
+                } else if ("library.swf".equals(entry.getName())) {
+                    libraryBytes = baos.toByteArray();
+                }
+            }
+        }
+        if (catalogBytes == null || libraryBytes == null) {
+            return;
+        }
+        javax.xml.parsers.DocumentBuilderFactory dbf = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+        dbf.setNamespaceAware(true);
+        org.w3c.dom.Document doc = dbf.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(catalogBytes));
+        org.w3c.dom.NodeList scripts = doc.getElementsByTagNameNS("*", "script");
+        int removed = 0;
+        for (int i = 0; i < scripts.getLength(); i++) {
+            org.w3c.dom.Element script = (org.w3c.dom.Element) scripts.item(i);
+            Set<String> defs = new HashSet<>();
+            org.w3c.dom.NodeList defNodes = script.getElementsByTagNameNS("*", "def");
+            for (int j = 0; j < defNodes.getLength(); j++) {
+                defs.add(((org.w3c.dom.Element) defNodes.item(j)).getAttribute("id"));
+            }
+            org.w3c.dom.NodeList depNodes = script.getElementsByTagNameNS("*", "dep");
+            List<org.w3c.dom.Node> toRemove = new ArrayList<>();
+            for (int j = 0; j < depNodes.getLength(); j++) {
+                org.w3c.dom.Element dep = (org.w3c.dom.Element) depNodes.item(j);
+                if (defs.contains(dep.getAttribute("id"))) {
+                    toRemove.add(dep);
+                }
+            }
+            for (org.w3c.dom.Node n : toRemove) {
+                n.getParentNode().removeChild(n);
+                removed++;
+            }
+        }
+        java.io.ByteArrayOutputStream xmlOut = new java.io.ByteArrayOutputStream();
+        javax.xml.transform.TransformerFactory.newInstance().newTransformer().transform(
+                new javax.xml.transform.dom.DOMSource(doc),
+                new javax.xml.transform.stream.StreamResult(xmlOut));
+        File tmp = new File(swcFile.getAbsolutePath() + ".tmp");
+        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(tmp))) {
+            zos.putNextEntry(new java.util.zip.ZipEntry("catalog.xml"));
+            zos.write(xmlOut.toByteArray());
+            zos.closeEntry();
+            zos.putNextEntry(new java.util.zip.ZipEntry("library.swf"));
+            zos.write(libraryBytes);
+            zos.closeEntry();
+        }
+        if (!tmp.renameTo(swcFile)) {
+            java.nio.file.Files.move(tmp.toPath(), swcFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+        System.out.println("Stripped " + removed + " self-dependencies from catalog.xml");
     }
 }

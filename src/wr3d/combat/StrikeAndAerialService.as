@@ -12941,7 +12941,7 @@ package wr3d.combat
             {
                this._host.pAnimFrame[cyc] = this._host.animID[15] + 178;
                this._host.pTransition[cyc] = 6;
-               this._host.pOffsetTY[cyc] = r5;
+               this._host.pOffsetTY[cyc] = this._host.r5;
             }
             if (this._host.animTim >= 18 && this._host.animTim < 1000)
             {

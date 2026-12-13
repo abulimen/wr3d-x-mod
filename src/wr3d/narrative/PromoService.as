@@ -4070,12 +4070,12 @@ package wr3d.narrative
                   this._host.promoLineA = "It must eat you up that I have full control over my";
                   this._host.promoLineB = "career whereas you\'re just a puppet on a string?";
                }
-               if (this._host.promoTopic == 2 && gamMasterMode == 1)
+               if (this._host.promoTopic == 2 && this._host.gamMasterMode == 1)
                {
                   this._host.promoLineA = "I\'m getting paid just for showing up, whereas";
                   this._host.promoLineB = "you won\'t be getting paid at all after you lose!";
                }
-               if (this._host.promoTopic == 2 && gamMasterMode == 2)
+               if (this._host.promoTopic == 2 && this._host.gamMasterMode == 2)
                {
                   this._host.promoLineA = "I could stay home and still earn more than you!";
                   this._host.promoLineB = "It\'s not about working hard, it\'s about working smart.";
@@ -4114,12 +4114,12 @@ package wr3d.narrative
                   this._host.promoLineA = "Well, at least I have control over my own career -";
                   this._host.promoLineB = "and I\'m about to assert control over yours as well!";
                }
-               if (this._host.promoTopic == 2 && gamMasterMode == 1)
+               if (this._host.promoTopic == 2 && this._host.gamMasterMode == 1)
                {
                   this._host.promoLineA = "Hey, I\'m getting paid just for showing up.";
                   this._host.promoLineB = "Getting to kick your ass is just a bonus!";
                }
-               if (this._host.promoTopic == 2 && gamMasterMode == 2)
+               if (this._host.promoTopic == 2 && this._host.gamMasterMode == 2)
                {
                   this._host.promoLineA = "Listen, I get paid whether I\'m here or not - but";
                   this._host.promoLineB = "you\'re about to find out why I love my work!";
@@ -6613,15 +6613,15 @@ package wr3d.narrative
             {
                if (this._host.negVerdict == 0 && this._host.promoTim > 10)
                {
-                  if (this._host.cClick > 0 && this._host.Reached(mouseX, this._host.screenWidth / 2, 200 * this._host.resX))
+                  if (this._host.cClick > 0 && this._host.Reached(this._host.mouseX, this._host.screenWidth / 2, 200 * this._host.resX))
                   {
-                     if (this._host.Reached(mouseY, this._host.promoY - 16 * this._host.resY, 23 * this._host.resY))
+                     if (this._host.Reached(this._host.mouseY, this._host.promoY - 16 * this._host.resY, 23 * this._host.resY))
                      {
                         this._host.sBrowse.play();
                         this._host.negVerdict = 1;
                         this._host.promoTim = 1;
                      }
-                     if (this._host.Reached(mouseY, this._host.promoY + 16 * this._host.resY, 23 * this._host.resY))
+                     if (this._host.Reached(this._host.mouseY, this._host.promoY + 16 * this._host.resY, 23 * this._host.resY))
                      {
                         this._host.sBrowse.play();
                         this._host.negVerdict = -1;
@@ -6722,7 +6722,7 @@ package wr3d.narrative
             }
             if (this._host.screen == 50 && this._host.promoPage == 1 && this._host.promoTim == 0)
             {
-               for (role = 1; role <= 4; this._host.promoChar[role] = this._host.pChar[this._host.promoActor[role]], ++role)
+               for (var role:int = 1; role <= 4; this._host.promoChar[role] = this._host.pChar[this._host.promoActor[role]], ++role)
                {
                }
             }
