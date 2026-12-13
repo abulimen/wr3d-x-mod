@@ -35,3 +35,12 @@
   - Adversarial pre-commit feints in `TacticalAI.AI` cancel strike windups into grapples to punish premature reversal mashing.
   - Body-part-aware limb targeting inspects the player's 6-zone `LimbDamageService` state and hunts weakened, injured, or taped limbs — amplified for **Heels** (`+0.28`) and **Feud/Enemy rivals** (`+0.24`).
 - Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
+
+## Stage 2.5 Complete — SmartAIService (All 6 AI Upgrades), Ground-Release Physics & Smart Referees
+- Implemented `wr3d.ai.ISmartAIService` & `wr3d.ai.SmartAIService` with 8 TDD tests (`27/27` total PASS):
+  - Ground-Release Physics (ALL difficulties): releasing a downed/dragged opponent on the mat keeps them down (`pAnim = 50`, `pDT >= 40`) for immediate pins/submissions; standing them up and releasing leaves them groggy and schedules a 3–5s delayed collapse if weak (`<30%` HP) or leg-injured.
+  - Referee Sprint-to-Pin vs. Corrupt Feud-Ref (ALL difficulties): impartial refs sprint (`pRun = 1`) to count pins; feuding refs deliberately walk slowly (`pRun = 0`).
+  - Wrestling Style Personalities & Tag/Multi-Man pin-save sprints (`Average+` / `optLevel >= 2`).
+  - Rope-Break drag-to-center, Count-out timing, Finisher setup & Anti-Special defense, Ref-aware DQ cheating & Ladder/Cage safety (`Hard+` / `optLevel >= 3`).
+  - Stamina rest-hold breathers (`Very Hard+` / `optLevel >= 4`).
+- Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.

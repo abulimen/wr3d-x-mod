@@ -40,6 +40,7 @@ package Game_fla
    import wr3d.core.Flare3DForceLink;
    import wr3d.combat.ILimbDamageService;
    import wr3d.ai.IImmuneRepertoireService;
+   import wr3d.ai.ISmartAIService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3115,6 +3116,16 @@ package Game_fla
       public function ResetImmuneAI():void
       {
          this._context.immuneAI.resetMatch();
+      }
+
+      public function GetSmartAI():wr3d.ai.ISmartAIService
+      {
+         return this._context.smartAI;
+      }
+
+      public function ResetSmartAI():void
+      {
+         this._context.smartAI.resetMatch();
       }
 
       public function ResetLimbDamage():void

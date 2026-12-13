@@ -1,0 +1,225 @@
+// @require src/wr3d/combat/LimbDamageService.as
+// @require src/wr3d/ai/SmartAIService.as
+package
+{
+   public class SmartAIServiceTest
+   {
+      private function assertTrue(cond:Boolean, msg:String):void
+      {
+         if (!cond)
+         {
+            throw new Error("Assertion failed: " + msg);
+         }
+      }
+
+      private function assertEqual(actual:*, expected:*, msg:String):void
+      {
+         if (actual !== expected)
+         {
+            throw new Error("Assertion failed (" + msg + "): expected " + expected + ", got " + actual);
+         }
+      }
+
+      private function makeHost(optLevel:int):Object
+      {
+         var h:Object = {};
+         h.optLevel = optLevel;
+         h.optLength = 2;
+         h.ringSize = 100;
+         h.ringGround = 0;
+         h.matchDQs = 1;
+         h.matchCountOuts = 1;
+         h.no_wrestlers = 2;
+         h.no_refs = 1;
+         h.pChar = [0, 10, 20, 30];
+         h.pRole = [0, 1, 1, 3]; // 3 = referee
+         h.pTeam = [0, 1, 2, 0];
+         h.pActive = [0, 1, 1, 1];
+         h.pHealth = [0, 10000, 10000, 10000];
+         h.pHP = [0, 100, 100, 100];
+         h.pDT = [0, 0, 0, 0];
+         h.pDizzy = [0, 0, 0, 0];
+         h.pSpecial = [0, 0, 0, 0];
+         h.pBreathe = [0, 10, 10, 10];
+         h.pOutCount = [0, 0, 0, 0];
+         h.pX = [0, 0, 0, 0];
+         h.pZ = [0, 0, 0, 0];
+         h.pAnim = [0, 0, 0, 0];
+         h.pPinning = [0, 0, 0, 0];
+         h.pGrappling = [0, 0, 0, 0];
+         h.pControl = [0, 1, 0, 0];
+         h.charHeel = [];
+         h.charHeel[10] = 0;
+         h.charHeel[20] = 1; // heel AI
+         h.charHeel[30] = 0;
+         h.charRelationship = [];
+         h.charRelationship[10] = [0, 0, 0, 0, 0, 0, 0];
+         h.charRelationship[20] = [0, 0, 0, 0, 0, 0, 0];
+         h.charRelationship[30] = [0, 0, 0, 0, 0, 0, 0];
+         // pStat: [0, Pop, Str, Skill, Agi, Sta, Tough]
+         h.pStat = [
+            [],
+            [0, 80, 75, 75, 75, 75, 75],
+            [0, 80, 92, 65, 55, 75, 85], // powerhouse
+            [0, 50, 50, 50, 70, 70, 50]
+         ];
+         h.Rnd = function(lo:int, hi:int):int { return lo; };
+         var limbSvc:LimbDamageService = new LimbDamageService(h);
+         limbSvc.resetAll(6);
+         h._limbSvc = limbSvc;
+         h.GetLimbDamageService = function():Object { return h._limbSvc; };
+         return h;
+      }
+
+      public function testClassifiesWrestlingArchetypesFromStats():void
+      {
+         var host:Object = this.makeHost(2);
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Wrestler 2 has Str=92 -> POWERHOUSE
+         this.assertEqual(svc.getStyleArchetype(2), SmartAIService.STYLE_POWERHOUSE, "high Strength -> POWERHOUSE");
+
+         // High Agility -> HIGH_FLYER
+         host.pStat[2] = [0, 80, 62, 72, 95, 80, 70];
+         this.assertEqual(svc.getStyleArchetype(2), SmartAIService.STYLE_HIGH_FLYER, "high Agility -> HIGH_FLYER");
+
+         // High Skill -> TECHNICIAN
+         host.pStat[2] = [0, 80, 70, 94, 72, 80, 75];
+         this.assertEqual(svc.getStyleArchetype(2), SmartAIService.STYLE_TECHNICIAN, "high Skill -> TECHNICIAN");
+
+         // Balanced gritty stats -> BRAWLER
+         host.pStat[2] = [0, 75, 78, 70, 68, 75, 82];
+         this.assertEqual(svc.getStyleArchetype(2), SmartAIService.STYLE_BRAWLER, "balanced tough -> BRAWLER");
+      }
+
+      public function testRopeBreakDragToCenterAndHeelCountOutIQ():void
+      {
+         var host:Object = this.makeHost(3); // Hard
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Victim near ring edge (x=88, ringSize=100) -> must drag toward center before pin
+         host.pX[1] = 88;
+         host.pZ[1] = 10;
+         this.assertEqual(svc.shouldDragAwayFromRopes(2, 1), true, "detects victim near ropes on Hard+");
+
+         // Victim in center (x=15, z=10) -> safe to pin immediately
+         host.pX[1] = 15;
+         host.pZ[1] = 10;
+         this.assertEqual(svc.shouldDragAwayFromRopes(2, 1), false, "no drag needed in ring center");
+
+         // Count-out IQ: Heel stalls until 7, Face returns at 4
+         host.pOutCount[2] = 5;
+         this.assertEqual(svc.shouldReturnToRingForCountOut(2), false, "Heel stalls outside at count 5");
+         host.pOutCount[2] = 7;
+         this.assertEqual(svc.shouldReturnToRingForCountOut(2), true, "Heel slides back in at count 7");
+
+         host.charHeel[20] = 0; // Face
+         host.pOutCount[2] = 4;
+         this.assertEqual(svc.shouldReturnToRingForCountOut(2), true, "Face returns early at count 4");
+      }
+
+      public function testFinisherSetupAndAntiSpecialDefense():void
+      {
+         var host:Object = this.makeHost(3);
+         var svc:SmartAIService = new SmartAIService(host);
+
+         host.pSpecial[2] = 100;
+         this.assertEqual(svc.shouldSetupFinisher(2, 1), true, "AI sets up finisher when Special is full");
+         host.pSpecial[2] = 0;
+
+         host.pSpecial[1] = 100;
+         this.assertEqual(svc.shouldPlayDefensivelyAgainstSpecial(2, 1), true, "AI plays defensively when player has Special");
+      }
+
+      public function testRefereeAwareDQCheatingAndLadderSafety():void
+      {
+         var host:Object = this.makeHost(3);
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Ref awake (pDT=0) in DQ match -> Heel does NOT cheat in front of ref
+         host.pDT[3] = 0;
+         this.assertEqual(svc.canHeelCheatSafely(2), false, "Heel hides weapon when ref is watching");
+
+         // Ref knocked down (pDT=60) -> Heel cheats safely!
+         host.pDT[3] = 60;
+         this.assertEqual(svc.canHeelCheatSafely(2), true, "Heel uses weapon while ref is down");
+
+         // Ladder/Cage safety: opponent standing close -> don't climb yet
+         host.pX[2] = 0; host.pZ[2] = 0;
+         host.pX[1] = 20; host.pZ[1] = 0;
+         host.pDT[1] = 0;
+         this.assertEqual(svc.isSafeToClimbObject(2, 1), false, "don't climb while opponent stands right next to you");
+
+         // Opponent knocked down -> safe to climb!
+         host.pDT[1] = 45;
+         this.assertEqual(svc.isSafeToClimbObject(2, 1), true, "safe to climb once opponent is down");
+      }
+
+      public function testStaminaRestHoldGatedToVeryHardAndLegendary():void
+      {
+         var host:Object = this.makeHost(4); // Very Hard (optLevel 4)
+         var svc:SmartAIService = new SmartAIService(host);
+         host.pBreathe[2] = 28; // gassed
+         this.assertEqual(svc.shouldTakeStaminaBreather(2), true, "gassed AI takes breather/rest-hold on Very Hard+");
+
+         host.optLevel = 2; // Average
+         this.assertEqual(svc.shouldTakeStaminaBreather(2), false, "disabled on lower difficulties");
+      }
+
+      public function testGroundReleaseKeepsDownedOpponentOnMat():void
+      {
+         var host:Object = this.makeHost(2);
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Victim was knocked down/out on ground (pDT=40) and released on ground
+         host.pDT[1] = 40;
+         var keepDown:Boolean = svc.handleGroundRelease(1, true);
+         this.assertEqual(keepDown, true, "downed victim released on ground MUST stay down on mat");
+         this.assertTrue(host.pDT[1] >= 35, "victim keeps enough downtime for immediate pin");
+      }
+
+      public function testStandUpReleaseStunsAndSchedulesCollapseForWeakOrLegInjured():void
+      {
+         var host:Object = this.makeHost(2);
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Healthy wrestler stood up and released -> brief stun, no collapse scheduled
+         svc.handleStandUpRelease(1);
+         this.assertTrue(host.pDizzy[1] >= 30, "standing release leaves opponent stunned/groggy");
+         this.assertEqual(svc.hasPendingCollapse(1), false, "healthy legs do not collapse");
+
+         // Leg-injured or very weak wrestler stood up and released -> delayed collapse scheduled (3-5s = 45-75 ticks)
+         host._limbSvc.applyZoneInjury(1, LimbDamageService.ZONE_LEFT_LEG);
+         host.pHealth[1] = 1500;
+         svc.handleStandUpRelease(1);
+         this.assertEqual(svc.hasPendingCollapse(1), true, "weak/leg-injured wrestler has delayed collapse scheduled");
+
+         // Tick down 80 frames -> should trigger collapse once
+         var collapsed:Boolean = false;
+         for (var t:int = 0; t < 80; t++)
+         {
+            if (svc.tickPendingCollapse(1))
+            {
+               collapsed = true;
+               break;
+            }
+         }
+         this.assertEqual(collapsed, true, "weak/leg-injured wrestler collapses within 3-5 seconds");
+      }
+
+      public function testRefereeSprintsToPinUnlessFeudingWithPinner():void
+      {
+         var host:Object = this.makeHost(2);
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Impartial ref sprints to pin
+         this.assertEqual(svc.shouldRefSprintToPin(3, 1), true, "impartial ref sprints to make the pin");
+         this.assertEqual(svc.isCorruptRefAgainst(3, 1), false, "impartial ref is not corrupt");
+
+         // Ref has a feud with pinner (char 30 hates char 10) -> corrupt ref walks slowly!
+         host.charRelationship[30][4] = 10;
+         this.assertEqual(svc.isCorruptRefAgainst(3, 1), true, "feuding ref detected as corrupt");
+         this.assertEqual(svc.shouldRefSprintToPin(3, 1), false, "corrupt ref refuses to sprint for hated pinner");
+      }
+   }
+}

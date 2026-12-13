@@ -224,6 +224,18 @@ package wr3d.ai
                   {
                      this._host.pPin[cyc] = this._host.v;
                      this._host.pAgenda[cyc] = 1;
+                     var pinnerCyc:int = this._host.pPinner[this._host.v];
+                     if (pinnerCyc > 0)
+                     {
+                        if (this._host.GetSmartAI().shouldRefSprintToPin(cyc, pinnerCyc))
+                        {
+                           this._host.pRun[cyc] = 1;
+                        }
+                        else
+                        {
+                           this._host.pRun[cyc] = 0;
+                        }
+                     }
                   }
                }
             }
@@ -995,6 +1007,40 @@ package wr3d.ai
             }
          }
          this._host.v = this._host.pFoc[cyc];
+         // Smart AI (All/Average+/Hard+/VeryHard+):
+         // - Tag/Multi-man pin-save sprint
+         // - Ref-aware DQ weapon drop for Heels
+         // - Rope-break drag-to-center guidance when grappling a downed foe near ropes
+         // - Count-out IQ & Anti-Special defense
+         if (this._host.v > 0 && this._host.pControl[cyc] == 0 && this._host.pRole[cyc] == 1 && this._host.matchState > 0)
+         {
+            // #3 Tag/Multi-man: sprint immediately to break up opponent pins
+            if (int(this._host.optLevel) >= 2 && this._host.pPinning[this._host.v] > 0 && this._host.pTeam[this._host.v] != this._host.pTeam[cyc])
+            {
+               this._host.pRun[cyc] = 1;
+            }
+            // #5 Ref-aware DQ cheating: drop weapon immediately if ref is awake in a DQ match
+            if (int(this._host.optLevel) >= 3 && this._host.pHolding[cyc] > 0 && this._host.matchDQs > 0 && !this._host.GetSmartAI().canHeelCheatSafely(cyc))
+            {
+               this._host.DropWeapon(cyc, 0);
+            }
+            // #2 Rope-break IQ: if dragging/grappling a downed foe near the ropes, steer toward ring center (0, 0)
+            if (this._host.pGrappling[cyc] == this._host.v && this._host.GetSmartAI().shouldDragAwayFromRopes(cyc, this._host.v))
+            {
+               this._host.pTX[cyc] = 0;
+               this._host.pTZ[cyc] = 0;
+            }
+            // #4 Anti-Special defense: back off/block while opponent's Special bar is active
+            if (this._host.GetSmartAI().shouldPlayDefensivelyAgainstSpecial(cyc, this._host.v))
+            {
+               this._host.pRun[cyc] = 0;
+            }
+            // #6 Stamina breather on Very Hard / Legendary: avoid sprinting when gassed
+            if (this._host.GetSmartAI().shouldTakeStaminaBreather(cyc))
+            {
+               this._host.pRun[cyc] = 0;
+            }
+         }
          // Legendary-tier (optLevel >= 6) adversarial pre-commit feint to bait reversal mashing
          if (this._host.v > 0 && this._host.GetImmuneAI().isEnabled() && this._host.pControl[cyc] == 0 && this._host.pControl[this._host.v] > 0)
          {
@@ -1242,6 +1288,39 @@ package wr3d.ai
                                  }
                                  if (this._host.randy >= 7 && this._host.randy <= 10 && this._host.dir > 0 && this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0)
                                  {
+                                    this._host.pGrapple[cyc] = this._host.v;
+                                 }
+                              }
+                              // #1 Wrestling Style Personalities (Average+ / optLevel >= 2) & #4 Finisher Setup (Hard+)
+                              if (int(this._host.optLevel) >= 2 && this._host.pControl[cyc] == 0 && this._host.pRole[cyc] == 1)
+                              {
+                                 var style:int = this._host.GetSmartAI().getStyleArchetype(cyc);
+                                 if (this._host.GetSmartAI().shouldSetupFinisher(cyc, this._host.v) && this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0)
+                                 {
+                                    // Finisher setup: prioritize grapple/finisher over random jabs
+                                    if (Math.random() < 0.70)
+                                    {
+                                       this._host.pAttack[cyc] = 0;
+                                       this._host.pGrapple[cyc] = this._host.v;
+                                    }
+                                 }
+                                 else if (style == 2 && Math.random() < 0.35)
+                                 {
+                                    // Powerhouse: favor heavy strikes or power grapples
+                                    if (this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0 && Math.random() < 0.60)
+                                    {
+                                       this._host.pAttack[cyc] = 0;
+                                       this._host.pGrapple[cyc] = this._host.v;
+                                    }
+                                    else
+                                    {
+                                       this._host.pAttack[cyc] = 3;
+                                    }
+                                 }
+                                 else if (style == 3 && this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0 && Math.random() < 0.40)
+                                 {
+                                    // Technician: favor technical grapples & submissions
+                                    this._host.pAttack[cyc] = 0;
                                     this._host.pGrapple[cyc] = this._host.v;
                                  }
                               }

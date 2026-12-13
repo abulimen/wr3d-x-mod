@@ -27,6 +27,12 @@ Build in **3 clean stages** using **TDD (Red-Green-Refactor)**, **Karpathy guide
 
 ---
 
+## Stage 2.5: Full AI Intelligence Expansion, Ground-Release Physics & Smart Referees [complete]
+**Goal:** Add all 6 AI upgrades across appropriate difficulty tiers + realistic ground-release/drag-to-pin physics + sprinting/corrupt referees.
+- [x] **2.5.1** TDD + implemented `wr3d.ai.SmartAIService` (`tests/SmartAIServiceTest.as` — 8/8 PASS, 27/27 total).
+- [x] **2.5.2** Wired into `GameContext`, `MainTimeline`, `TacticalAI`, `BackGroundMmaService` (ground-release stays down; stand-up release stuns + 3–5s collapse), `AnimationService` (delayed collapse tick), and `MatchService`.
+- [x] **2.5.3** Ran full 27-test TDD suite, compiled with `mxmlc -strict=true`, deployed to Bottles.
+
 ## Stage 3: Real WWE Match Pacing ("Work vs. Shoot") + Live Crowd Control [pending]
 **Goal:** Transform matches from 30-second finisher spam into dramatic 5-phase WWE storytelling, with live crowd-driven AI audibles.
 - [ ] **3.1** TDD + implement `wr3d.match.MatchPsychologyService` (`pacingPhase` 0..4, `kayfabeIntegrity`, `shootHeat`, cold-finisher adrenaline kickout, "Sell" bonus).

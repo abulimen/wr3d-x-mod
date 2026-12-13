@@ -23314,7 +23314,22 @@ package wr3d.combat
          else
          {
             this._host.ProduceSound(this._host.sFall, this._host.pX[cyc], this._host.pZ[cyc], 0.35);
-            this._host.ChangeAnim(v, this._host.pReleaseAnim[v]);
+            var wasGroundHold:Boolean = (this._host.pReleaseAnim[v] == 50 || this._host.pReleaseAnim[v] == 51 || (this._host.pAnim[cyc] >= 300 && this._host.pAnim[cyc] < 400));
+            var targetReleaseAnim:int = this._host.pReleaseAnim[v];
+            if (abort > 0)
+            {
+               if (wasGroundHold && this._host.GetSmartAI().handleGroundRelease(v, true))
+               {
+                  // Keep downed/dragged victim on the mat instead of snapping them up to standing
+                  targetReleaseAnim = 50;
+               }
+               else if (!wasGroundHold && targetReleaseAnim == 0)
+               {
+                  // Standing release leaves victim groggy and schedules 3-5s collapse if weak/leg-injured
+                  this._host.GetSmartAI().handleStandUpRelease(v);
+               }
+            }
+            this._host.ChangeAnim(v, targetReleaseAnim);
             this._host.pTravelA[v] = this._host.pA[v];
             this._host.pTravel[v] = 0;
             this._host.ChangeAnim(cyc, this._host.pReleaseAnim[cyc]);

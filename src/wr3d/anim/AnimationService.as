@@ -3272,6 +3272,13 @@ package wr3d.anim
                   this._host.pRightSell[cyc] = 0;
                }
             }
+            if (this._host.pAnim[cyc] == 0 && this._host.GetSmartAI().tickPendingCollapse(cyc))
+            {
+               this._host.pHP[cyc] = 0;
+               this._host.PainSound(cyc, 0.4);
+               this._host.ChangeAnim(cyc, 50);
+               return;
+            }
             if (this._host.HasLegInjury(cyc))
             {
                this._host.pAnimSeq[cyc][1] = this._host.animID[3] + 59;

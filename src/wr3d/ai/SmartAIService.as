@@ -1,0 +1,332 @@
+package wr3d.ai
+{
+   import wr3d.combat.ILimbDamageService;
+   import wr3d.combat.LimbDamageService;
+
+   /**
+    * Cross-difficulty Smart AI, Ground-Release Physics, and Referee Intelligence service.
+    *
+    * Difficulty gating:
+    * - ALL difficulties: Ground-release stays down, Stand-up stagger & delayed collapse,
+    *   Referee sprint-to-pin vs. Corrupt Feud-Ref slow walk.
+    * - Average+ (optLevel >= 2): Wrestling Style Personalities + Tag-Team/Multi-Man saves.
+    * - Hard+ (optLevel >= 3): Rope-break drag-to-center, Count-out IQ, Finisher setup &
+    *   Anti-Special defense, Ref-aware DQ cheating, Ladder/Cage safety.
+    * - Very Hard+ (optLevel >= 4): Stamina management & rest-hold breathers.
+    */
+   public class SmartAIService implements ISmartAIService
+   {
+      public static const STYLE_BRAWLER:int = 0;
+      public static const STYLE_HIGH_FLYER:int = 1;
+      public static const STYLE_POWERHOUSE:int = 2;
+      public static const STYLE_TECHNICIAN:int = 3;
+
+      private var _host:Object;
+      // Per-wrestler delayed collapse countdown in frames (45..75 ticks = 3..5s at 15fps)
+      private var _collapseTimer:Array;
+
+      public function SmartAIService(host:Object)
+      {
+         this._host = host;
+         this.resetMatch();
+      }
+
+      public function resetMatch():void
+      {
+         this._collapseTimer = [];
+      }
+
+      private function isHeel(cyc:int):Boolean
+      {
+         if (this._host.pChar == null || this._host.charHeel == null)
+         {
+            return false;
+         }
+         var c:int = int(this._host.pChar[cyc]);
+         return c > 0 && int(this._host.charHeel[c]) > 0;
+      }
+
+      private function hasFeud(cycA:int, cycB:int):Boolean
+      {
+         if (this._host.pChar == null || this._host.charRelationship == null)
+         {
+            return false;
+         }
+         var cA:int = int(this._host.pChar[cycA]);
+         var cB:int = int(this._host.pChar[cycB]);
+         if (cA <= 0 || cB <= 0)
+         {
+            return false;
+         }
+         var relA:Array = this._host.charRelationship[cA];
+         var relB:Array = this._host.charRelationship[cB];
+         if (relA != null && (int(relA[4]) == cB || int(relA[6]) == cB))
+         {
+            return true;
+         }
+         if (relB != null && (int(relB[4]) == cA || int(relB[6]) == cA))
+         {
+            return true;
+         }
+         return false;
+      }
+
+      /**
+       * #1 Wrestling Style Personalities (Average+ / optLevel >= 2).
+       * Reads Strength (pStat[2]), Skill (pStat[3]), Agility (pStat[4]).
+       */
+      public function getStyleArchetype(cyc:int):int
+      {
+         if (cyc <= 0 || this._host.pStat == null || this._host.pStat[cyc] == null)
+         {
+            return STYLE_BRAWLER;
+         }
+         var str:Number = Number(this._host.pStat[cyc][2]);
+         var skl:Number = Number(this._host.pStat[cyc][3]);
+         var agi:Number = Number(this._host.pStat[cyc][4]);
+
+         if (agi >= 85 && agi >= str + 8 && agi >= skl)
+         {
+            return STYLE_HIGH_FLYER;
+         }
+         if (str >= 85 && str >= agi + 10 && str >= skl + 5)
+         {
+            return STYLE_POWERHOUSE;
+         }
+         if (skl >= 85 && skl >= str + 5 && skl >= agi + 5)
+         {
+            return STYLE_TECHNICIAN;
+         }
+         return STYLE_BRAWLER;
+      }
+
+      /**
+       * #2 Ring & Rope-Break IQ (Hard+ / optLevel >= 3).
+       * True if downed victim is near the ring ropes so AI should drag them to center before pinning/submitting.
+       */
+      public function shouldDragAwayFromRopes(aiCyc:int, victimCyc:int):Boolean
+      {
+         if (int(this._host.optLevel) < 3 || aiCyc <= 0 || victimCyc <= 0)
+         {
+            return false;
+         }
+         var ringEdge:Number = this._host.ringSize > 0 ? Number(this._host.ringSize) : 100;
+         var vx:Number = Math.abs(Number(this._host.pX[victimCyc]));
+         var vz:Number = Math.abs(Number(this._host.pZ[victimCyc]));
+         var dangerDist:Number = ringEdge * 0.72;
+         return (vx >= dangerDist || vz >= dangerDist);
+      }
+
+      /**
+       * #2 Count-out timing IQ (Hard+ / optLevel >= 3):
+       * Heels stall outside until count 7; Faces return early at count 4.
+       */
+      public function shouldReturnToRingForCountOut(aiCyc:int):Boolean
+      {
+         if (aiCyc <= 0)
+         {
+            return true;
+         }
+         var outCount:int = int(this._host.pOutCount[aiCyc]);
+         if (int(this._host.optLevel) < 3)
+         {
+            return outCount >= 5;
+         }
+         if (this.isHeel(aiCyc))
+         {
+            return outCount >= 7;
+         }
+         return outCount >= 4;
+      }
+
+      /**
+       * #4 Finisher Setup IQ (Hard+ / optLevel >= 3).
+       */
+      public function shouldSetupFinisher(aiCyc:int, victimCyc:int):Boolean
+      {
+         if (int(this._host.optLevel) < 3 || aiCyc <= 0 || victimCyc <= 0)
+         {
+            return false;
+         }
+         return Number(this._host.pSpecial[aiCyc]) > 0;
+      }
+
+      /**
+       * #4 Anti-Special Defense IQ (Hard+ / optLevel >= 3).
+       */
+      public function shouldPlayDefensivelyAgainstSpecial(aiCyc:int, opponentCyc:int):Boolean
+      {
+         if (int(this._host.optLevel) < 3 || aiCyc <= 0 || opponentCyc <= 0)
+         {
+            return false;
+         }
+         return Number(this._host.pSpecial[opponentCyc]) > 0 && Number(this._host.pSpecial[aiCyc]) <= 0;
+      }
+
+      /**
+       * #5 Referee-Aware DQ Cheating (Hard+ / optLevel >= 3).
+       * In DQ matches, Heels only use weapons when the referee is knocked down (or no ref exists).
+       */
+      public function canHeelCheatSafely(aiCyc:int):Boolean
+      {
+         if (int(this._host.optLevel) < 3 || aiCyc <= 0)
+         {
+            return false;
+         }
+         if (int(this._host.matchDQs) == 0)
+         {
+            return true;
+         }
+         if (!this.isHeel(aiCyc))
+         {
+            return false;
+         }
+         var noRefs:int = int(this._host.no_refs);
+         if (noRefs <= 0)
+         {
+            return true;
+         }
+         var refCyc:int = int(this._host.no_wrestlers) + 1;
+         var refDown:Boolean = Number(this._host.pDT[refCyc]) > 0 || (int(this._host.pAnim[refCyc]) >= 50 && int(this._host.pAnim[refCyc]) < 100);
+         return refDown;
+      }
+
+      /**
+       * #5 Ladder / Cage Safety IQ (Hard+ / optLevel >= 3).
+       * Refuses to climb while an active opponent is standing close by (< 55 units).
+       */
+      public function isSafeToClimbObject(aiCyc:int, opponentCyc:int):Boolean
+      {
+         if (int(this._host.optLevel) < 3 || aiCyc <= 0 || opponentCyc <= 0)
+         {
+            return true;
+         }
+         if (Number(this._host.pDT[opponentCyc]) > 10)
+         {
+            return true;
+         }
+         var dx:Number = Number(this._host.pX[aiCyc]) - Number(this._host.pX[opponentCyc]);
+         var dz:Number = Number(this._host.pZ[aiCyc]) - Number(this._host.pZ[opponentCyc]);
+         var dist:Number = Math.sqrt(dx * dx + dz * dz);
+         return dist >= 55;
+      }
+
+      /**
+       * #6 Stamina Management & Rest-Holds (Very Hard / Legendary: optLevel >= 4).
+       */
+      public function shouldTakeStaminaBreather(aiCyc:int):Boolean
+      {
+         if (int(this._host.optLevel) < 4 || aiCyc <= 0)
+         {
+            return false;
+         }
+         return Number(this._host.pBreathe[aiCyc]) >= 24 && Number(this._host.pSpecial[aiCyc]) <= 0;
+      }
+
+      /**
+       * Ground-Release Physics (ALL difficulties):
+       * If a downed/KO'd victim is released while still on the ground (e.g. after dragging away from ropes),
+       * keep them down on the mat with sufficient pDT so the attacker can immediately pin or submit them.
+       */
+      public function handleGroundRelease(victimCyc:int, wasDownOnMat:Boolean):Boolean
+      {
+         if (victimCyc <= 0 || !wasDownOnMat)
+         {
+            return false;
+         }
+         var optLen:Number = this._host.optLength > 0 ? Number(this._host.optLength) : 2;
+         var hpRatio:Number = Number(this._host.pHealth[victimCyc]) / (optLen * 5000);
+         if (Number(this._host.pDT[victimCyc]) > 0 || hpRatio < 0.35 || Number(this._host.pHP[victimCyc]) <= 0)
+         {
+            if (Number(this._host.pDT[victimCyc]) < 40)
+            {
+               this._host.pDT[victimCyc] = 40;
+            }
+            this._host.pHP[victimCyc] = 0;
+            return true;
+         }
+         return false;
+      }
+
+      /**
+       * Stand-Up Release Physics (ALL difficulties):
+       * Releasing a wrestler after standing them up leaves them stunned/groggy.
+       * If they are very weak (<30% HP) or have damaged/injured legs, schedules a collapse in 3-5 seconds (45-75 ticks).
+       */
+      public function handleStandUpRelease(victimCyc:int):void
+      {
+         if (victimCyc <= 0)
+         {
+            return;
+         }
+         if (Number(this._host.pDizzy[victimCyc]) < 35)
+         {
+            this._host.pDizzy[victimCyc] = 35;
+         }
+         var optLen:Number = this._host.optLength > 0 ? Number(this._host.optLength) : 2;
+         var hpRatio:Number = Number(this._host.pHealth[victimCyc]) / (optLen * 5000);
+         var limbSvc:ILimbDamageService = this._host.GetLimbDamageService() as ILimbDamageService;
+         var legWeak:Boolean = false;
+         if (limbSvc != null)
+         {
+            var minLegHp:Number = Math.min(limbSvc.getZoneHealth(victimCyc, LimbDamageService.ZONE_LEFT_LEG), limbSvc.getZoneHealth(victimCyc, LimbDamageService.ZONE_RIGHT_LEG));
+            legWeak = limbSvc.hasAnyLegInjury(victimCyc) || minLegHp < 40;
+         }
+         if (hpRatio < 0.30 || legWeak)
+         {
+            // Schedule delayed collapse in 45..75 frames (3..5 seconds at 15fps)
+            var delay:int = 45 + int(Math.random() * 31);
+            this._collapseTimer[victimCyc] = delay;
+         }
+      }
+
+      public function hasPendingCollapse(cyc:int):Boolean
+      {
+         return cyc > 0 && int(this._collapseTimer[cyc]) > 0;
+      }
+
+      /**
+       * Ticks a standing wrestler's delayed collapse timer. Returns true on the frame they collapse.
+       */
+      public function tickPendingCollapse(cyc:int):Boolean
+      {
+         if (cyc <= 0 || int(this._collapseTimer[cyc]) <= 0)
+         {
+            return false;
+         }
+         this._collapseTimer[cyc] = int(this._collapseTimer[cyc]) - 1;
+         if (int(this._collapseTimer[cyc]) <= 0)
+         {
+            this._collapseTimer[cyc] = 0;
+            return true;
+         }
+         return false;
+      }
+
+      /**
+       * Referee Corrupt-Feud Check (ALL difficulties):
+       * True if the referee has a personal feud/enemy relationship with the wrestler making the pin.
+       */
+      public function isCorruptRefAgainst(refCyc:int, pinnerCyc:int):Boolean
+      {
+         if (refCyc <= 0 || pinnerCyc <= 0)
+         {
+            return false;
+         }
+         return this.hasFeud(refCyc, pinnerCyc);
+      }
+
+      /**
+       * Referee Sprint-to-Pin (ALL difficulties):
+       * Referees immediately sprint to count a pin UNLESS they have a feud with the pinner (corrupt slow-walk).
+       */
+      public function shouldRefSprintToPin(refCyc:int, pinnerCyc:int):Boolean
+      {
+         if (refCyc <= 0 || pinnerCyc <= 0)
+         {
+            return false;
+         }
+         return !this.isCorruptRefAgainst(refCyc, pinnerCyc);
+      }
+   }
+}
