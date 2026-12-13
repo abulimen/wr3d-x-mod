@@ -44,6 +44,7 @@ package Game_fla
    import wr3d.physics.IWeightPhysicsService;
    import wr3d.match.IMatchPsychologyService;
    import wr3d.combat.ISignatureFinisherService;
+   import wr3d.physics.IProceduralRagdollService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3154,6 +3155,16 @@ package Game_fla
       public function ResetSignatureFinisher():void
       {
          this._context.sigFin.resetMatch();
+      }
+
+      public function GetRagdoll():wr3d.physics.IProceduralRagdollService
+      {
+         return this._context.ragdoll;
+      }
+
+      public function ResetRagdoll():void
+      {
+         this._context.ragdoll.resetMatch();
       }
 
       public function ResetLimbDamage():void

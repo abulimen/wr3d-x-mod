@@ -6,6 +6,7 @@ package wr3d.match
    import flash.display.MovieClip;
    import flash.events.Event;
    import wr3d.ui.BodyDamageHud;
+   import wr3d.ui.Wwe2kHud;
 
    /**
     * Concrete match rules, referee, card/segment, ratings, cast, and meter subsystem for WR3D.
@@ -149,6 +150,7 @@ package wr3d.match
          this._host.ResetSmartAI();
          this._host.ResetMatchPsychology();
          this._host.ResetSignatureFinisher();
+         this._host.ResetRagdoll();
          if (this._host.gamMode == 1 && this._host.gamSchedule[this._host.gamDate] >= 4 && this._host.gamSchedule[this._host.gamDate] <= 6)
          {
             this._host.fed = 0;
@@ -2596,6 +2598,9 @@ package wr3d.match
             for (cyc = 1; cyc <= this._host.no_wrestlers; cyc++)
             {
                this._host.GetSignatureFinisher().tickWrestler(cyc);
+               this._host.GetLimbDamageService().tickHighlights(cyc);
+               this._host.GetRagdoll().stepWrestler(cyc);
+               this._host.GetRagdoll().applyToModel(cyc);
             }
          }
          if (this._host.matchEnterTim > 0)
@@ -7154,16 +7159,22 @@ package wr3d.match
          {
             this._host.ChangeColour(meterClip.HealthMeter, 1.25, 0.15, 0.1);
          }
-         var hud:BodyDamageHud = this._bodyHuds[id] as BodyDamageHud;
+         var hud:Wwe2kHud = this._bodyHuds[id] as Wwe2kHud;
          if (hud == null || hud.parent != meterClip)
          {
-            hud = new BodyDamageHud();
-            hud.x = (id == 1) ? 2 : 126;
-            hud.y = 26;
+            // Hide legacy flat meter elements so the modern WWE 2K HUD card renders cleanly
+            for (var ci:int = 0; ci < meterClip.numChildren; ci++)
+            {
+               meterClip.getChildAt(ci).visible = false;
+            }
+            hud = new Wwe2kHud();
+            hud.x = (id == 1) ? -8 : -24;
+            hud.y = 4;
             meterClip.addChild(hud);
             this._bodyHuds[id] = hud;
          }
-         hud.update(this._host.GetLimbDamageService(), cyc);
+         var wName:String = (this._host.pChar[cyc] > 0 && this._host.charName[this._host.pChar[cyc]] != null) ? this._host.charName[this._host.pChar[cyc]] : "";
+         hud.update(wName, hpRatio, this._host.GetLimbDamageService(), this._host.GetSignatureFinisher(), cyc);
          if (this._host.pShowHeat[cyc] < this._host.pHeat[cyc])
          {
             this._host.pShowHeat[cyc] += 10;

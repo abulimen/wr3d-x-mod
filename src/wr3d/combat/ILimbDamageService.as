@@ -30,5 +30,7 @@ package wr3d.combat
       function mapSubmissionAnimToZone(animId:int):int;
       function getZoneSeverity(cyc:int, zone:int):int;
       function getInjuredSummaryLabel(cyc:int):String;
+      function isZoneHighlighted(cyc:int, zone:int):Boolean;
+      function tickHighlights(cyc:int):void;
    }
 }

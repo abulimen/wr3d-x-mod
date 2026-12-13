@@ -39,6 +39,7 @@ package wr3d.combat
       private var _zoneHp:Array;
       private var _zoneInjured:Array;
       private var _zoneTape:Array;
+      private var _zoneHighlight:Array;
 
       public function LimbDamageService(host:Object)
       {
@@ -46,6 +47,7 @@ package wr3d.combat
          this._zoneHp = [];
          this._zoneInjured = [];
          this._zoneTape = [];
+         this._zoneHighlight = [];
       }
 
       private function ensureWrestler(cyc:int):void
@@ -65,6 +67,7 @@ package wr3d.combat
          this._zoneHp = [];
          this._zoneInjured = [];
          this._zoneTape = [];
+         this._zoneHighlight = [];
          for (var i:int = 1; i <= maxWrestlers; i++)
          {
             this.resetWrestler(i);
@@ -80,6 +83,7 @@ package wr3d.combat
          this._zoneHp[cyc] = [100, 100, 100, 100, 100, 100];
          this._zoneInjured[cyc] = [false, false, false, false, false, false];
          this._zoneTape[cyc] = [0, 0, 0, 0, 0, 0];
+         this._zoneHighlight[cyc] = [0, 0, 0, 0, 0, 0];
       }
 
       public function getZoneHealth(cyc:int, zone:int):Number
@@ -191,6 +195,11 @@ package wr3d.combat
             hp = 0;
          }
          this._zoneHp[cyc][zone] = hp;
+         // Highlight this body part on the HUD while taking a hit or locked in a submission
+         if (this._zoneHighlight[cyc] != null)
+         {
+            this._zoneHighlight[cyc][zone] = isSubmission ? 8 : 14;
+         }
       }
 
       /**
@@ -584,6 +593,32 @@ package wr3d.combat
             }
          }
          return parts.join(" ");
+      }
+
+      public function isZoneHighlighted(cyc:int, zone:int):Boolean
+      {
+         if (cyc <= 0 || zone < 0 || zone >= ZONE_COUNT)
+         {
+            return false;
+         }
+         this.ensureWrestler(cyc);
+         return int(this._zoneHighlight[cyc][zone]) > 0;
+      }
+
+      public function tickHighlights(cyc:int):void
+      {
+         if (cyc <= 0)
+         {
+            return;
+         }
+         this.ensureWrestler(cyc);
+         for (var z:int = 0; z < ZONE_COUNT; z++)
+         {
+            if (int(this._zoneHighlight[cyc][z]) > 0)
+            {
+               this._zoneHighlight[cyc][z] = int(this._zoneHighlight[cyc][z]) - 1;
+            }
+         }
       }
    }
 }

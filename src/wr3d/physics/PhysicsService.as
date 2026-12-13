@@ -5048,13 +5048,27 @@ package wr3d.physics
                   if (Math.random() < kdChance)
                   {
                      this._host.pHP[this._host.v] = 0;
+                     this._host.GetRagdoll().applyKnockdownBounce(this._host.v, 1.15);
                   }
-                  else if (this._host.pHP[this._host.v] < 25)
+                  else
                   {
-                     // Big, tough, fresh opponent shrugs off the strike and stays on their feet
-                     this._host.pHP[this._host.v] = 25;
+                     // Big/tough opponent doesn't fall, but gets noticeably rocked & pushed back (more than a regular punch!)
+                     if (this._host.pHP[this._host.v] < 25)
+                     {
+                        this._host.pHP[this._host.v] = 25;
+                     }
+                     this._host.HitReaction(this._host.v, 18);
+                     this._host.pTravel[this._host.v] = 1.6;
+                     this._host.pTravelA[this._host.v] = this._host.pA[cyc];
+                     var hitZone:int = this._host.GetLimbDamageService().mapImpactYToZone(impactY, 0);
+                     this._host.GetRagdoll().applyImpactImpulse(this._host.v, hitZone, 1.4, 1);
                   }
                   this._host.pRun[this._host.v] = 0;
+               }
+               else
+               {
+                  var stdZone:int = this._host.GetLimbDamageService().mapImpactYToZone(impactY, 0);
+                  this._host.GetRagdoll().applyImpactImpulse(this._host.v, stdZone, 0.85, 1);
                }
                if (this._host.pAnim[cyc] >= 1080 && this._host.pAnim[cyc] < 1090 && this._host.Rnd(0, 6) == 0)
                {
@@ -5426,11 +5440,22 @@ package wr3d.physics
                            if (this._host.viable >= 3)
                            {
                               this._host.GroundReaction(this._host.v, this._host.contact);
+                              this._host.GetRagdoll().applyKnockdownBounce(this._host.v, 0.7);
                            }
                            else
                            {
-                              this._host.pHP[this._host.v] = 0;
-                              this._host.ChangeAnim(this._host.v, 50);
+                              // Basic strike on someone trying to stand up shouldn't flatten them unless very weak (<30% HP)
+                              if (this._host.pHealth[this._host.v] < this._host.optLength * 1500)
+                              {
+                                 this._host.pHP[this._host.v] = 0;
+                                 this._host.ChangeAnim(this._host.v, 50);
+                                 this._host.GetRagdoll().applyKnockdownBounce(this._host.v, 0.85);
+                              }
+                              else
+                              {
+                                 this._host.HitReaction(this._host.v, 12);
+                                 this._host.GetRagdoll().applyImpactImpulse(this._host.v, 1, 0.8, 1);
+                              }
                            }
                            if (weapon > 0)
                            {
@@ -6272,6 +6297,7 @@ package wr3d.physics
                   if (Math.random() < this._host.GetWeightPhysics().getStrikeKnockdownChance(cyc, this._host.v, this._host.pAnim[cyc], true))
                   {
                      this._host.pHP[this._host.v] = 0;
+                     this._host.GetRagdoll().applyKnockdownBounce(this._host.v, 1.45);
                   }
                   this._host.pDT[this._host.v] = this._host.GetDT(this._host.v, pain);
                   this._host.pHeat[cyc] += pain / 10;

@@ -250,5 +250,23 @@ package
          this.assertTrue(injuredTap > redTap, "formally injured limb boosts tap-out odds even higher");
          this.assertEqual(svc.getSubmissionTapOutMultiplier(1, LimbDamageService.ZONE_HEAD), 1.0, "unrelated zone stays 1.0x");
       }
+
+      public function testActiveHitAndSubmissionHighlightDecaysOverTicks():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LimbDamageService = new LimbDamageService(host);
+         svc.resetWrestler(1);
+
+         this.assertEqual(svc.isZoneHighlighted(1, LimbDamageService.ZONE_HEAD), false, "not highlighted initially");
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_HEAD, 12, false);
+         this.assertEqual(svc.isZoneHighlighted(1, LimbDamageService.ZONE_HEAD), true, "highlighted immediately after taking hit");
+         this.assertEqual(svc.isZoneHighlighted(1, LimbDamageService.ZONE_LEFT_LEG), false, "other zones not highlighted");
+
+         for (var t:int = 0; t < 20; t++)
+         {
+            svc.tickHighlights(1);
+         }
+         this.assertEqual(svc.isZoneHighlighted(1, LimbDamageService.ZONE_HEAD), false, "highlight clears after decay ticks");
+      }
    }
 }

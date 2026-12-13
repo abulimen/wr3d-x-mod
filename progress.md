@@ -75,3 +75,12 @@
   - Added new **Moves → `Signature & Finisher`** editor page (`screenPage == 158`) in `ScreenService.as` letting you choose `Grapple` or `Attack` for both Signature and Finisher + pick the move (persisted in `WR3D_SigFin` SharedObject).
   - Criteria: Signature Mode unlocks at `>= 750` Momentum (75%) and awards `+1` Finisher slot on hit (`1.35×` damage); Finisher Mode stores up to `3` Finishers (earned via Signature or `1000` Momentum) and deals `1.65×` damage on hit.
 - Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
+
+## Stage 4 Complete — WWE 2K Lifebar HUD, 3 Gameplay Polish Tweaks & Hybrid Procedural Ragdoll
+- Implemented `wr3d.ui.Wwe2kHud` (dark beveled WWE 2K card, bold uppercase name, top-left red injury debuff squares, recoverable-damage trail + Green→Yellow→Orange→Red health bar, hexagonal Special/Signature badge, Momentum bar, 3 slanted yellow Finisher slots, and integrated 6-zone anatomical silhouette with live white-gold hit/submission highlighting).
+- Implemented `wr3d.physics.IProceduralRagdollService` & `wr3d.physics.ProceduralRagdollService` (Option A: Hybrid Procedural Ragdoll — spring-damper recoil/bounce directly on Flare3D `Pivot3D` limbs).
+- Applied all 3 gameplay polish tweaks:
+  - Resisted running/big strikes on big/tough opponents now deliver a heavy stagger + knockback (`HitReaction(v, 18)` + pushback) instead of shrugging it off.
+  - Crawling floor grapple input preserved in `InputService.TranslateInput` with full diving leg-takedown animation (`ChangeAnim(cyc, 1104)` + `SellFrontFall(focTgt)`).
+  - Basic ground strikes no longer auto-flatten rising opponents with `>= 30%` health (flinch/stagger instead).
+- Verified `47/47` TDD tests passing, zero `mxmlc -strict=true` errors, deployed to Bottles.
