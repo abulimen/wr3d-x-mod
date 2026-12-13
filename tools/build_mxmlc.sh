@@ -57,10 +57,12 @@ echo "  source:     $SRC_DIR"
 "$MXMLC" \
   -load-config= \
   -strict=true \
+  -use-direct-blit=true \
+  -use-network=false \
   -static-link-runtime-shared-libraries=true \
   -swf-version=27 \
-  -default-frame-rate=30 \
-  -default-size 800 480 \
+  -default-frame-rate=15 \
+  -default-size 600 400 \
   -default-background-color=0x000000 \
   -source-path="$SRC_DIR" \
   -external-library-path="$AIR_SWC" \
