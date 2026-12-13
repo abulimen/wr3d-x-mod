@@ -5029,7 +5029,16 @@ package wr3d.physics
                this._host.pHP[this._host.v] -= pain / 50 * (150 - this._host.pStat[this._host.v][6]);
                if (this._host.pRunUp[this._host.v] > 0 || this._host.pAnim[cyc] == 99 || this._host.pAnim[cyc] == 1081 || this._host.pAnim[cyc] >= 1100 && this._host.pAnim[cyc] < 1200)
                {
-                  this._host.pHP[this._host.v] = 0;
+                  var kdChance:Number = this._host.GetWeightPhysics().getStrikeKnockdownChance(cyc, this._host.v, this._host.pAnim[cyc], false);
+                  if (Math.random() < kdChance)
+                  {
+                     this._host.pHP[this._host.v] = 0;
+                  }
+                  else if (this._host.pHP[this._host.v] < 25)
+                  {
+                     // Big, tough, fresh opponent shrugs off the strike and stays on their feet
+                     this._host.pHP[this._host.v] = 25;
+                  }
                   this._host.pRun[this._host.v] = 0;
                }
                if (this._host.pAnim[cyc] >= 1080 && this._host.pAnim[cyc] < 1090 && this._host.Rnd(0, 6) == 0)
@@ -6241,8 +6250,14 @@ package wr3d.physics
                   {
                      pain /= 2;
                   }
+                  // Tall & heavy wrestlers deal massive bonus damage on top-rope diving attacks
+                  pain *= this._host.GetWeightPhysics().getAerialDamageMultiplier(cyc);
                   this._host.pHealth[this._host.v] -= pain;
                   this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
+                  if (Math.random() < this._host.GetWeightPhysics().getStrikeKnockdownChance(cyc, this._host.v, this._host.pAnim[cyc], true))
+                  {
+                     this._host.pHP[this._host.v] = 0;
+                  }
                   this._host.pDT[this._host.v] = this._host.GetDT(this._host.v, pain);
                   this._host.pHeat[cyc] += pain / 10;
                   this._host.pHeat[this._host.v] -= pain / 10;

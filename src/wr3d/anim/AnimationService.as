@@ -5606,12 +5606,13 @@ package wr3d.anim
             this._host.pExcusedPlays[cyc] = 1;
             this._host.pExcusedItems[cyc] = 1;
             this._host.animTim = this._host.pAnimTim[cyc];
-            this._host.pTransition[cyc] = 5;
-            this._host.s = 4;
+            this._host.pTransition[cyc] = Math.round(5 * this._host.GetWeightPhysics().getClimbSlowdownMultiplier(cyc));
+            this._host.s = Math.round(4 * this._host.GetWeightPhysics().getClimbSlowdownMultiplier(cyc));
             if (this._host.animTim == 1)
             {
                this._host.RopeSound(cyc, 0.1);
-               if (Math.random() < this._host.GetLimbDamageService().getClimbFallChance(cyc))
+               var climbSlip:Number = this._host.GetLimbDamageService().getClimbFallChance(cyc) + this._host.GetWeightPhysics().getSpringboardFailChance(cyc) * 0.5;
+               if (Math.random() < climbSlip)
                {
                   this._host.pHP[cyc] = 0;
                   this._host.PainSound(cyc, 0.6);

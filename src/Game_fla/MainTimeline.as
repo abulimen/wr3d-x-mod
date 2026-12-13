@@ -41,6 +41,7 @@ package Game_fla
    import wr3d.combat.ILimbDamageService;
    import wr3d.ai.IImmuneRepertoireService;
    import wr3d.ai.ISmartAIService;
+   import wr3d.physics.IWeightPhysicsService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3126,6 +3127,11 @@ package Game_fla
       public function ResetSmartAI():void
       {
          this._context.smartAI.resetMatch();
+      }
+
+      public function GetWeightPhysics():wr3d.physics.IWeightPhysicsService
+      {
+         return this._context.weightPhysics;
       }
 
       public function ResetLimbDamage():void

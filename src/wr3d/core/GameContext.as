@@ -20,6 +20,7 @@ package wr3d.core
    import wr3d.narrative.PromoService;
    import wr3d.persistence.SaveManager;
    import wr3d.physics.PhysicsService;
+   import wr3d.physics.WeightPhysicsService;
    import wr3d.platform.PlatformServices;
    import wr3d.render.RenderService;
    import wr3d.ui.ScreenService;
@@ -49,6 +50,7 @@ package wr3d.core
       // Batch 3
       public var arena:ArenaService;
       public var physics:PhysicsService;
+      public var weightPhysics:WeightPhysicsService;
       public var anim:AnimationService;
 
       // Batch 4
@@ -122,9 +124,11 @@ package wr3d.core
          this.limbDamage = new LimbDamageService(root);
          this.immuneAI = new ImmuneRepertoireService(root);
          this.smartAI = new SmartAIService(root);
+         this.weightPhysics = new WeightPhysicsService(root);
          register("ai", this.ai);
          register("immuneAI", this.immuneAI);
          register("smartAI", this.smartAI);
+         register("weightPhysics", this.weightPhysics);
          register("match", this.match);
          register("career", this.career);
          register("screens", this.screens);

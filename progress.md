@@ -52,3 +52,12 @@
   - Active Mid-Air Counters (`SmartAIService.evaluateMidAirCounter` + `PhysicsService.FindFlyingImpacts`): Big Attack (`contact=23`) and Grapple (`contact=22`) give `82%` mid-air counter chance vs flying grapples & flying attacks (grapple-catch blocked on dropkicks `1304, 1305`).
   - Ground-to-Standing Leg Takedown for both Player & AI on ALL difficulties (`InputService.TranslateInput` + `TacticalAI.as`).
 - Compiled cleanly with `mxmlc -strict=true` and deployed to Bottles.
+
+## Stage 2.7 — Height + Body-Build Weight & Momentum Physics
+- Implemented `wr3d.physics.IWeightPhysicsService` & `wr3d.physics.WeightPhysicsService` with 5 TDD tests (`35/35` total PASS):
+  - Combines BOTH height (`pScale`) and body build (`charBuild`) into `getWrestlerMass(cyc)`.
+  - Fresh bigger/tougher opponents resist knockdowns from smaller attackers' big/running strikes (`PhysicsService.FindImpacts`), staying standing unless weakened.
+  - Flying attacks (and especially flying dropkicks `1304, 1305`) have much higher knockdown odds (`PhysicsService.FindFlyingImpacts`).
+  - Smaller wrestlers struggle to lift/carry bigger opponents unless they have high Strength (`FrontGrappleService.RiskReversal`).
+  - Bigger (tall + heavy) wrestlers climb slower, botch springboards more often (`AnimationService.ClimbingAnims`), and deal massive bonus damage (`1.25x–1.55x`) when landing top-rope dives (`PhysicsService.FindFlyingImpacts`).
+- Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
