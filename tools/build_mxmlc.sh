@@ -60,7 +60,7 @@ echo "  source:     $SRC_DIR"
   -use-direct-blit=true \
   -use-network=false \
   -static-link-runtime-shared-libraries=true \
-  -swf-version=27 \
+  -swf-version=34 \
   -default-frame-rate=15 \
   -default-size 600 400 \
   -default-background-color=0x000000 \
