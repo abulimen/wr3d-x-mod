@@ -39,6 +39,7 @@ package Game_fla
    import wr3d.core.DebugLog;
    import wr3d.core.Flare3DForceLink;
    import wr3d.combat.ILimbDamageService;
+   import wr3d.ai.IImmuneRepertoireService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3104,6 +3105,16 @@ package Game_fla
       public function GetLimbDamageService():wr3d.combat.ILimbDamageService
       {
          return this._context.limbDamage;
+      }
+
+      public function GetImmuneAI():wr3d.ai.IImmuneRepertoireService
+      {
+         return this._context.immuneAI;
+      }
+
+      public function ResetImmuneAI():void
+      {
+         this._context.immuneAI.resetMatch();
       }
 
       public function ResetLimbDamage():void

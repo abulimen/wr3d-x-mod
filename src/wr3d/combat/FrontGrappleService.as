@@ -38483,7 +38483,7 @@ package wr3d.combat
                {
                   this._host.pAgenda[cyc] = 0;
                }
-               this._host.intensity = 250 - this._host.optLevel * 50;
+               this._host.intensity = 250 - Math.min(this._host.optLevel, 5) * 50;
                if (this._host.intensity < 50 || this._host.matchRated > 0 || this._host.gamMode > 0 && this._host.gamSchedule[this._host.gamDate] == 4)
                {
                   this._host.intensity = 50;
@@ -38924,6 +38924,11 @@ package wr3d.combat
             if (headRev > 0)
             {
                this._host.chance /= headRev;
+            }
+            if (this._host.pControl[cyc] > 0 && this._host.pControl[v] == 0)
+            {
+               this._host.GetImmuneAI().recordPlayerAttack(cyc, v, 2, 0);
+               this._host.chance *= this._host.GetImmuneAI().getReversalChanceMultiplier(cyc, v);
             }
             if (this._host.pRunUp[cyc] != 0 || this._host.pRunUp[v] != 0)
             {

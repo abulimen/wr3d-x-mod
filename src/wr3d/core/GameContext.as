@@ -1,6 +1,7 @@
 package wr3d.core
 {
    import Game_fla.MainTimeline;
+   import wr3d.ai.ImmuneRepertoireService;
    import wr3d.ai.TacticalAI;
    import wr3d.anim.AnimationService;
    import wr3d.arena.ArenaService;
@@ -59,6 +60,7 @@ package wr3d.core
 
       // Batch 5
       public var ai:TacticalAI;
+      public var immuneAI:ImmuneRepertoireService;
       public var match:MatchService;
       public var career:CareerService;
       public var screens:ScreenService;
@@ -116,7 +118,9 @@ package wr3d.core
          this.screens = new ScreenService(root);
          this.boot = new BootService(root);
          this.limbDamage = new LimbDamageService(root);
+         this.immuneAI = new ImmuneRepertoireService(root);
          register("ai", this.ai);
+         register("immuneAI", this.immuneAI);
          register("match", this.match);
          register("career", this.career);
          register("screens", this.screens);

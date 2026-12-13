@@ -3753,7 +3753,7 @@ package wr3d.ui
             this._host.optTagControl = this._host.BrowseOption(this._host.optTagControl, this._host.n, 1, 5, 0, 1, 1);
             this._host.menuVariable[this._host.n] = this._host.textTagControl[this._host.optTagControl];
             this._host.n = 3;
-            this._host.optLevel = this._host.BrowseOption(this._host.optLevel, this._host.n, 1, 3, 0, 5, 0);
+            this._host.optLevel = this._host.BrowseOption(this._host.optLevel, this._host.n, 1, 3, 0, 6, 0);
             this._host.menuVariable[this._host.n] = this._host.textLevel[this._host.optLevel];
             this._host.n = 4;
             this._host.optLength = this._host.BrowseOption(this._host.optLength, this._host.n, 1, 3, 1, 3, 0);

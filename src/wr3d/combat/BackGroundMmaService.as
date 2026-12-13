@@ -10765,7 +10765,7 @@ package wr3d.combat
             }
             if (this._host.pControl[cyc] == 0)
             {
-               this._host.intensity = 150 - this._host.optLevel * 30;
+               this._host.intensity = 150 - Math.min(this._host.optLevel, 5) * 30;
                if (this._host.intensity < 30 || this._host.matchRated > 0 || this._host.gamMode > 0 && this._host.gamSchedule[this._host.gamDate] == 4)
                {
                   this._host.intensity = 30;

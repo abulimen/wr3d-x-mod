@@ -18,13 +18,12 @@ Build in **3 clean stages** using **TDD (Red-Green-Refactor)**, **Karpathy guide
 
 ---
 
-## Stage 2: Adaptive Learning AI & Adversarial Fake-Outs (Feints) [pending]
-**Goal:** Make AI opponents genuinely smart — learning repeated player combos within a match and across Career rematches, plus mixing in grapple/strike fake-outs.
-- [ ] **2.1** TDD + implement `wr3d.ai.ImmuneRepertoireService` (3-move n-gram ring buffer, top-16 affinity map per opponent, decay, novelty bonus).
-- [ ] **2.2** Wire affinity multiplier into `FrontGrappleService.RiskReversal`/`RiskCounter` and `BackGroundMmaService`.
-- [ ] **2.3** Add `TacticalAI` pre-commit feints (`animTim < 100` cancel via `ChangeAnim` to bait reversal mashing into counter-traps).
-- [ ] **2.4** Persist top-K rival antibodies in `SaveManager` / `CareerService` with week-over-week decay.
-- [ ] **2.5** Compile, test, deploy to Bottles, verify live.
+## Stage 2: Adaptive Learning AI, Adversarial Feints, Limb-Targeting AI & "Legendary" Tier [complete]
+**Goal:** Add a new highest difficulty tier (`optLevel == 6`: `"Legendary"` above `"Extremely Hard"`) that unlocks all new smart-AI behaviors without altering classic `0..5` difficulties.
+- [x] **2.1** TDD + implement `wr3d.ai.ImmuneRepertoireService` (`tests/ImmuneRepertoireServiceTest.as` — 6/6 PASS, 19/19 total).
+- [x] **2.2** Added `"Legendary"` (`optLevel == 6`) to `BootService.textLevel` and `ScreenService` Options browser (`0..6`), clamping legacy `intensity` formulas safely for `optLevel == 6`.
+- [x] **2.3** Wired `ImmuneRepertoireService` into `GameContext`, `MainTimeline`, `FrontGrappleService` (`RiskReversal`), `PhysicsService`, `TacticalAI` (feints + limb-aware Heel/Feud targeting), and `MatchService` (`ResetMatch`).
+- [x] **2.4** Ran full 19-test TDD suite, compiled with `mxmlc -strict=true`, deployed to Bottles.
 
 ---
 

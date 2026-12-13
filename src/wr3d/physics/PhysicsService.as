@@ -5021,6 +5021,10 @@ package wr3d.physics
                pain *= this._host.GetStrikePowerMult(cyc);
                this._host.pHealth[this._host.v] -= pain;
                this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
+               if (this._host.pControl[cyc] > 0 && this._host.pControl[this._host.v] == 0)
+               {
+                  this._host.GetImmuneAI().recordPlayerAttack(cyc, this._host.v, 1, 0);
+               }
                this._host.pDT[this._host.v] = this._host.GetDT(this._host.v, pain);
                this._host.pHP[this._host.v] -= pain / 50 * (150 - this._host.pStat[this._host.v][6]);
                if (this._host.pRunUp[this._host.v] > 0 || this._host.pAnim[cyc] == 99 || this._host.pAnim[cyc] == 1081 || this._host.pAnim[cyc] >= 1100 && this._host.pAnim[cyc] < 1200)

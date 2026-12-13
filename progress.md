@@ -26,3 +26,12 @@
   - Gradual per-zone degradation: legs (run stumble chance + speed), back/torso (climb slip + lift failure), arms (strike power + breakout), head (stun duration + reversal sharpness).
   - Targeted submission damage & tap-out scaling (`BackGroundMmaService.HoldEffects`: 1.0x green -> 1.35x yellow -> 1.75x orange -> 2.25x red -> 3.0x formally injured).
 - Compiled cleanly with `mxmlc -strict=true` and deployed to Bottles.
+
+## Stage 2 Complete — "Legendary" Difficulty Tier, Adaptive Learning AI, Feints & Heel/Feud Limb Targeting
+- Added new highest difficulty tier `optLevel == 6` (`"Legendary"`, right above `"Extremely Hard"`) in `BootService.textLevel` and `ScreenService` Options menu (`0..6`).
+- Implemented `wr3d.ai.IImmuneRepertoireService` & `wr3d.ai.ImmuneRepertoireService` with 6 TDD tests (`19/19` total PASS):
+  - Strictly gated to `optLevel >= 6` so classic difficulties `0..5` stay untouched.
+  - Learns repeated player attack sequences (capped top-16 n-gram antibodies) to boost AI reversals (floored at `0.55x`), while rewarding fresh combos (`1.12x` novelty bonus).
+  - Adversarial pre-commit feints in `TacticalAI.AI` cancel strike windups into grapples to punish premature reversal mashing.
+  - Body-part-aware limb targeting inspects the player's 6-zone `LimbDamageService` state and hunts weakened, injured, or taped limbs — amplified for **Heels** (`+0.28`) and **Feud/Enemy rivals** (`+0.24`).
+- Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.

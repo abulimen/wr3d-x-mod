@@ -145,6 +145,7 @@ package wr3d.match
       public function ResetMatch():void
       {
          this._host.ResetLimbDamage();
+         this._host.ResetImmuneAI();
          if (this._host.gamMode == 1 && this._host.gamSchedule[this._host.gamDate] >= 4 && this._host.gamSchedule[this._host.gamDate] <= 6)
          {
             this._host.fed = 0;

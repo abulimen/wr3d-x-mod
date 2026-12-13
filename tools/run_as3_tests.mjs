@@ -48,8 +48,9 @@ function transpileAS3(source) {
   code = code.replace(/^\s*(?:public|private|protected|internal)\s+(?:var|const)\s+(\w+)\s*(?::\s*[\w.<>*]+)?/gm, '   $1');
   // Convert local `var x:Type` and `const x:Type`
   code = code.replace(/\b(var|const)\s+(\w+)\s*:\s*[\w.<>*]+/g, '$1 $2');
-  // Convert AS3 `int(expr)` cast to `Math.trunc(expr)`
+  // Convert AS3 `int(expr)` cast to `Math.trunc(expr)` and strip `as TypeName` casts
   code = code.replace(/\bint\s*\(/g, 'Math.trunc(');
+  code = code.replace(/\s+as\s+[A-Z]\w*/g, '');
   // Auto-qualify static constants referenced bare inside the same class (AS3 implicit class scope)
   if (className) {
     const staticConsts = [...code.matchAll(/\bstatic\s+(\w+)\s*=/g)].map((m) => m[1]);
@@ -94,9 +95,14 @@ const sandbox = {
 };
 vm.createContext(sandbox);
 
+const loadedFiles = new Set();
+
 // Helper to load an AS3 source file into the VM sandbox
 function loadAS3(filePath) {
   const full = path.isAbsolute(filePath) ? filePath : path.join(repoDir, filePath);
+  if (loadedFiles.has(full)) {
+    return null;
+  }
   if (!fs.existsSync(full)) {
     throw new Error(`Missing AS3 file: ${full}`);
   }
@@ -105,6 +111,7 @@ function loadAS3(filePath) {
   vm.runInContext(`${code}\n${className ? `globalThis.${className} = ${className};` : ''}`, sandbox, {
     filename: full,
   });
+  loadedFiles.add(full);
   return className;
 }
 

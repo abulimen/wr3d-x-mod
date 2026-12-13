@@ -366,7 +366,7 @@ package wr3d.core
          {
             this._host.textControl[1] = "Keyboard";
          }
-         this._host.textLevel = new Array("Very Easy", "Easy", "Average", "Hard", "Very Hard", "Extremely Hard");
+         this._host.textLevel = new Array("Very Easy", "Easy", "Average", "Hard", "Very Hard", "Extremely Hard", "Legendary");
          this._host.textLength = new Array("", "Short", "Normal", "Long");
          this._host.textPresence = new Array("Never", "Only Small Matches", "Always");
          this._host.textTagControl = new Array("Whole Team", "Specific Wrestler");

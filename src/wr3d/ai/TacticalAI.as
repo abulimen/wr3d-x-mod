@@ -995,6 +995,21 @@ package wr3d.ai
             }
          }
          this._host.v = this._host.pFoc[cyc];
+         // Legendary-tier (optLevel >= 6) adversarial pre-commit feint to bait reversal mashing
+         if (this._host.v > 0 && this._host.GetImmuneAI().isEnabled() && this._host.pControl[cyc] == 0 && this._host.pControl[this._host.v] > 0)
+         {
+            if (this._host.pAnim[cyc] >= 1001 && this._host.pAnim[cyc] <= 1049 && this._host.pAnimTim[cyc] >= 2 && this._host.pAnimTim[cyc] <= 4)
+            {
+               if (this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.pX[this._host.v], this._host.pZ[this._host.v]) < 35)
+               {
+                  if (Math.random() < this._host.GetImmuneAI().getFeintProbability(cyc, this._host.v) * 0.25)
+                  {
+                     this._host.ChangeAnim(cyc, 0);
+                     this._host.pGrapple[cyc] = this._host.v;
+                  }
+               }
+            }
+         }
          if (this._host.v > 0 && this._host.pPickUp[cyc] >= 0 && this._host.gamTutorial == 0)
          {
             this._host.viable = this._host.AttackViable(this._host.v);
@@ -1228,6 +1243,38 @@ package wr3d.ai
                                  if (this._host.randy >= 7 && this._host.randy <= 10 && this._host.dir > 0 && this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0)
                                  {
                                     this._host.pGrapple[cyc] = this._host.v;
+                                 }
+                              }
+                              // Legendary-tier (optLevel >= 6) body-part-aware limb targeting (amplified for Heels & Feuds)
+                              if (this._host.GetImmuneAI().isEnabled() && this._host.pControl[cyc] == 0)
+                              {
+                                 var tgtZone:int = this._host.GetImmuneAI().chooseTargetLimb(cyc, this._host.v);
+                                 if (tgtZone >= 0 && Math.random() < this._host.GetImmuneAI().getLimbTargetingAggression(cyc, this._host.v))
+                                 {
+                                    if (tgtZone == 4 || tgtZone == 5)
+                                    {
+                                       if (this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0 && Math.random() < 0.55)
+                                       {
+                                          this._host.pAttack[cyc] = 0;
+                                          this._host.pGrapple[cyc] = this._host.v;
+                                       }
+                                       else
+                                       {
+                                          this._host.pAttack[cyc] = 2;
+                                       }
+                                    }
+                                    else if (tgtZone == 0)
+                                    {
+                                       this._host.pAttack[cyc] = (Math.random() < 0.65) ? 1 : 3;
+                                    }
+                                    else
+                                    {
+                                       if (this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0)
+                                       {
+                                          this._host.pAttack[cyc] = 0;
+                                          this._host.pGrapple[cyc] = this._host.v;
+                                       }
+                                    }
                                  }
                               }
                               if (this._host.matchCountOuts == 3 && this._host.pGround[cyc] == this._host.ringGround)
