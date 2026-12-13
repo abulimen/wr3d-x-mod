@@ -160,9 +160,14 @@ def main() -> int:
     if bad_gotos:
         errors.append(f"MainTimeline.as still has {len(bad_gotos)} unqualified scene gotoAndStop calls")
 
-    router_gos = re.findall(r'this\._router\.go\("([^"]+)"\)', mt_text)
+    router_search_text = mt_text
+    _src_root = Path(__file__).resolve().parents[1] / "src"
+    for extra in (_src_root / "wr3d" / "ui" / "ScreenService.as", _src_root / "wr3d" / "core" / "BootService.as"):
+        if extra.exists():
+            router_search_text += "\n" + extra.read_text(encoding="utf-8")
+    router_gos = re.findall(r'(?:this|this\._host)\._router\.go\("([^"]+)"\)', router_search_text)
     if len(router_gos) < 52:
-        errors.append(f"Expected >=52 this._router.go(...) calls, found {len(router_gos)}")
+        errors.append(f"Expected >=52 _router.go(...) calls across MainTimeline/ScreenService/BootService, found {len(router_gos)}")
 
     # 3. addFrameScript
     if "addFrameScript(" in mt_text:

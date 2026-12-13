@@ -1,0 +1,105 @@
+package wr3d.career
+{
+   /**
+    * Career, booking, contracts, news, calendar, TV charts, and finances subsystem contract for WR3D.
+    */
+   public interface ICareerService
+   {
+      function GenerateCareer():void;
+      function StartBookingCareer(fed:int):void;
+      function GetRealHour():int;
+      function GetWeekDay():int;
+      function GetRealDay():int;
+      function GetRealWeek():int;
+      function GetRealMonth():int;
+      function GetRealYear():int;
+      function CareerAge(char:int):int;
+      function GetDate(month:int, week:int):int;
+      function GetMonth(date:int):int;
+      function GetWeek(date:int):int;
+      function DescribeDate(date:int, detail:int):String;
+      function ResetSchedule(startDate:int):void;
+      function ResetDate(date:int):*;
+      function AdjustSchedule():void;
+      function BookDate(date:int):void;
+      function AssignMatch(date:int):int;
+      function AssignGimmick(date:int, match:int):int;
+      function AssignOpponent(char:int, date:int, task:int):int;
+      function AssignPartner(char:int, task:int):int;
+      function AssignReferee():int;
+      function CastMatch(star:int, opponent:int):void;
+      function TitleHolder(char:int):int;
+      function DescribeTitle(char:int):String;
+      function TitleMatch(char:int, opponent:int):int;
+      function NextFreeDate(date:int):int;
+      function LastResult():int;
+      function MatchRecord(task:int):int;
+      function OpponentHistory(char:int):int;
+      function LastOpponent():int;
+      function RemoveOpponent(char:int):void;
+      function FindStreak():int;
+      function BookInterpromotional():void;
+      function RiskMatch(char:int, opponent:int, date:int, risk:int):void;
+      function UpdateTVListings():void;
+      function RankTVShows():void;
+      function FindBestChar(promotion:int, category:int):int;
+      function ChangeWeight(char:int, changer:int):void;
+      function GenerateRosters():void;
+      function MoveChar(char:int, newFed:int):void;
+      function FindTopFed():int;
+      function FindWorstFed():int;
+      function UpdateFedProfile(cyc:int):void;
+      function FedAverage(cyc:int, stat:int):int;
+      function CountRatio(cyc:int, allegiance:int):int;
+      function CountGender(cyc:int, gender:int):int;
+      function CountWages(cyc:int):int;
+      function ResetRelationship(char:int, v:int):void;
+      function FormTeam(char:int, v:int):void;
+      function BecomeFriends(char:int, v:int, real:int):void;
+      function BecomeEnemies(char:int, v:int, real:int):void;
+      function ConsistentRelationships(char:int, real:int):void;
+      function FindFriendship(char:int, v:int, real:int):int;
+      function FindRivalry(char:int, v:int, real:int):int;
+      function FindCorruption(ref:int, cyc:int, v:int):int;
+      function GimmickCompatible(gimmick:int, fed:int):int;
+      function CareerMissions():void;
+      function BookingMissions():void;
+      function FindContractOffers():void;
+      function ContractContext():void;
+      function PrepareContract():void;
+      function ContractScripts():void;
+      function StatAverage(char:int, bias:int):int;
+      function PhysicalAverage(char:int):int;
+      function CalculateWorth(char:int):int;
+      function ContractFilter(sum:int, contractLength:int, promotion:int):int;
+      function ClauseEntitled(char:int, clause:int, promotion:int):int;
+      function ClauseFilter(char:int, sum:int, clauseA:int, clauseB:int, clauseC:int, promotion:int):int;
+      function GetContractVerdict(char:int):void;
+      function PushLuck(decrement:int):void;
+      function DealChanged():int;
+      function GenerateContract(char:int):void;
+      function FindContractMeetings():void;
+      function BookingContractContext():void;
+      function PrepareBookingContract():void;
+      function BookingContractScripts():void;
+      function SaleMeeting():void;
+      function GetBookingContractVerdict(char:int):void;
+      function AdvanceDate():void;
+      function FindWeeklyNews():void;
+      function FindMatchNews():void;
+      function AddEvent(char:int, newsEvent:int):void;
+      function UnreportEvent(char:int):void;
+      function NewsCycle():void;
+      function UpdateArticle():void;
+      function ResetOldStats(char:int):void;
+      function ResetNewStats(char:int):void;
+      function CheckStatLimits(char:int):void;
+      function ApplyInjury(char:int, limb:int, degree:int):*;
+      function FindUnderdog(cyc:int, v:int):int;
+      function FindSquash():int;
+      function WinEffects(char:int, win:int):void;
+      function TradeReactions(char:int):void;
+      function CalculateFinances():void;
+      function UpdateFinances():void;
+   }
+}

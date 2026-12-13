@@ -1,28 +1,30 @@
 package wr3d.core
 {
    import Game_fla.MainTimeline;
+   import wr3d.ai.TacticalAI;
    import wr3d.anim.AnimationService;
    import wr3d.arena.ArenaService;
    import wr3d.assets.CharacterGenerator;
    import wr3d.assets.CostumeService;
    import wr3d.audio.AudioEngine;
+   import wr3d.career.CareerService;
    import wr3d.combat.BackGroundMmaService;
    import wr3d.combat.FrontGrappleService;
    import wr3d.combat.StrikeAndAerialService;
    import wr3d.input.InputService;
+   import wr3d.match.MatchService;
    import wr3d.narrative.MeetingService;
    import wr3d.narrative.PromoService;
    import wr3d.persistence.SaveManager;
    import wr3d.physics.PhysicsService;
    import wr3d.platform.PlatformServices;
    import wr3d.render.RenderService;
+   import wr3d.ui.ScreenService;
    import wr3d.ui.TextFormatter;
 
    /**
     * Composition root and typed service registry for WR3D Option A.
-    *
-    * Phase B waves attach extracted SOLID subsystems here so MainTimeline
-    * shrinks incrementally from 182k LOC down to a thin bootstrapper.
+    * Wires all 19 SOLID domain services extracted from MainTimeline.as (772/772 methods).
     */
    public class GameContext
    {
@@ -52,6 +54,13 @@ package wr3d.core
       public var strikes:StrikeAndAerialService;
       public var promos:PromoService;
       public var meetings:MeetingService;
+
+      // Batch 5
+      public var ai:TacticalAI;
+      public var match:MatchService;
+      public var career:CareerService;
+      public var screens:ScreenService;
+      public var boot:BootService;
 
       public function GameContext(root:MainTimeline)
       {
@@ -97,6 +106,18 @@ package wr3d.core
          register("strikes", this.strikes);
          register("promos", this.promos);
          register("meetings", this.meetings);
+
+         // Batch 5
+         this.ai = new TacticalAI(root);
+         this.match = new MatchService(root);
+         this.career = new CareerService(root);
+         this.screens = new ScreenService(root);
+         this.boot = new BootService(root);
+         register("ai", this.ai);
+         register("match", this.match);
+         register("career", this.career);
+         register("screens", this.screens);
+         register("boot", this.boot);
       }
 
       public function get root():MainTimeline
