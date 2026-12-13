@@ -931,7 +931,7 @@ package flare.loaders
          var byteCode:ByteArray = null;
          var param:FLSLParam = null;
          var sampler:FLSLSampler = null;
-         filter = new (getDefinitionByName(item["class"]) as Class)();
+         filter = new (getDefinitionByName(item.attribute("class")) as Class)();
          try
          {
             if(item.@byteCode != undefined)
