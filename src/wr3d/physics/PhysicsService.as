@@ -2246,7 +2246,7 @@ package wr3d.physics
                            }
                         }
                      }
-                     if (this._host.pGround[cyc] == this._host.arenaGround && this._host.ApronViable(this._host.n, tempX, tempZ) && this._host.EntryBlock(cyc) <= 1)
+                     if ((this._host.pGround[cyc] == this._host.arenaGround || (this._host.matchPreset == 26 && this._host.pGround[cyc] == 25)) && this._host.ApronViable(this._host.n, tempX, tempZ) && this._host.EntryBlock(cyc) <= 1)
                      {
                         if (this._host.InsideRing(tempX, tempZ, 0) == 0)
                         {

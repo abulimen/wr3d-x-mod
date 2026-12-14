@@ -8590,7 +8590,7 @@ package wr3d.anim
             }
             if (this._host.plat == 0 && this._host.animTim < this._host.s * 6)
             {
-               if (this._host.animTim < this._host.s * 2 && this._host.pGround[cyc] == this._host.arenaGround)
+               if (this._host.animTim < this._host.s * 2 && (this._host.pGround[cyc] == this._host.arenaGround || (this._host.matchPreset == 26 && this._host.pGround[cyc] == 25)))
                {
                   this._host.Advance(cyc, this._host.pTravelA[cyc], this._host.pTravel[cyc] / 4);
                }
@@ -8697,7 +8697,7 @@ package wr3d.anim
             }
             else
             {
-               if (this._host.animTim < this._host.s && this._host.pGround[cyc] == this._host.arenaGround)
+               if (this._host.animTim < this._host.s && (this._host.pGround[cyc] == this._host.arenaGround || (this._host.matchPreset == 26 && this._host.pGround[cyc] == 25)))
                {
                   this._host.Advance(cyc, this._host.pTravelA[cyc], this._host.pTravel[cyc] / 4);
                }

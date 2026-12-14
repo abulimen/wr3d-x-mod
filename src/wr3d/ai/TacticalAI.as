@@ -919,7 +919,7 @@ package wr3d.ai
             this._host.chance = 100;
             if (this._host.pRole[cyc] == 3 && this._host.matchState > 0 && this._host.matchRules >= 2)
             {
-               if (this._host.pGround[cyc] == this._host.arenaGround)
+               if (this._host.pGround[cyc] == this._host.arenaGround || (this._host.matchPreset == 26 && this._host.pGround[cyc] == 25))
                {
                   this._host.chance /= 4;
                }
@@ -1586,7 +1586,7 @@ package wr3d.ai
                }
             }
          }
-         if (this._host.pGround[cyc] == this._host.arenaGround)
+         if (this._host.pGround[cyc] == this._host.arenaGround || (this._host.matchPreset == 26 && this._host.pGround[cyc] == 25))
          {
             if (this._host.EntryBlock(cyc) > 0)
             {
@@ -1604,7 +1604,7 @@ package wr3d.ai
          this._host.pTZ[cyc] = this._host.pGoalZ[cyc];
          if (this._host.ringShape > 0 && this._host.EntryBlock(cyc) > 0)
          {
-            if (this._host.pGround[cyc] == this._host.arenaGround || this._host.pPlatform[cyc] >= 1 && this._host.pPlatform[cyc] <= 28)
+            if (this._host.pGround[cyc] == this._host.arenaGround || (this._host.matchPreset == 26 && this._host.pGround[cyc] == 25) || this._host.pPlatform[cyc] >= 1 && this._host.pPlatform[cyc] <= 28)
             {
                this._host.nearest = this._host.NearestCorner(this._host.pX[cyc], this._host.pZ[cyc]);
                this._host.mag = 1.22;
