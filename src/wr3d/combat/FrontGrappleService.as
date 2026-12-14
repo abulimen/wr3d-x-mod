@@ -38921,7 +38921,6 @@ package wr3d.combat
             this._host.chance *= this._host.SizeDifference(cyc, v);
             this._host.chance *= this._host.GetLiftSuccessMult(cyc);
             this._host.chance *= this._host.GetWeightPhysics().getSizeLiftMultiplier(cyc, v);
-            this._host.chance *= this._host.GetMatchPsychology().getSandbagLiftPenalty(v);
             var headRev:Number = this._host.GetLimbDamageService().getHeadReversalMultiplier(v);
             if (headRev > 0)
             {
