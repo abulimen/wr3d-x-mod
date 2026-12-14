@@ -3276,7 +3276,7 @@ package wr3d.anim
             {
                this._host.pHP[cyc] = 0;
                this._host.PainSound(cyc, 0.4);
-               this._host.ChangeAnim(cyc, 50);
+               this._host.ChangeAnim(cyc, 58);
                return;
             }
             if (this._host.HasLegInjury(cyc))
@@ -3863,6 +3863,48 @@ package wr3d.anim
          if (this._host.pAnim[cyc] >= 40 && this._host.pAnim[cyc] < 50)
          {
             this._host.CageClimbingAnims(cyc);
+         }
+         // Ground-Crawl Reach-Out Lunge (anim 990) -> real paired Drop Toe Hold leg takedown (move 267)
+         if (this._host.pAnim[cyc] == 990)
+         {
+            this._host.animTim = this._host.pAnimTim[cyc];
+            this._host.pTransition[cyc] = 4;
+            if (this._host.animTim <= 3)
+            {
+               this._host.pAnimFrame[cyc] = this._host.animID[6] + 45;
+            }
+            if (this._host.animTim == 2)
+            {
+               this._host.ProduceSound(this._host.sSwing, this._host.pX[cyc], this._host.pZ[cyc], 0.35);
+            }
+            if (this._host.animTim >= 4 && this._host.animTim <= 8)
+            {
+               this._host.pAnimFrame[cyc] = this._host.animID[2] + 107;
+               for (var rTgt:int = 1; rTgt <= this._host.no_plays; rTgt++)
+               {
+                  if (rTgt != cyc && this._host.pActive[rTgt] > 0 && this._host.pTeam[rTgt] != this._host.pTeam[cyc] && this._host.pGrappling[rTgt] == 0 && this._host.pGrappler[rTgt] == 0)
+                  {
+                     if (this._host.GetSmartAI().canPerformGroundLegTakedown(cyc, rTgt))
+                     {
+                        // Lock into REAL paired two-wrestler Drop Toe Hold leg takedown (move 267)!
+                        this._host.pA[cyc] = this._host.LookAngle(this._host.pX[cyc], this._host.pZ[cyc], this._host.pX[rTgt], this._host.pZ[rTgt]);
+                        this._host.pGrappling[cyc] = rTgt;
+                        this._host.pGrappler[rTgt] = cyc;
+                        this._host.ApplyLimbDamageByContact(rTgt, 1, 140, false);
+                        this._host.ExecuteMove(cyc, rTgt, 267, 0);
+                        return;
+                     }
+                  }
+               }
+            }
+            this._host.pTravel[cyc] *= 0.80;
+            this._host.pX[cyc] += this._host.AdvanceX(this._host.pTravelA[cyc], this._host.pTravel[cyc]);
+            this._host.pZ[cyc] += this._host.AdvanceZ(this._host.pTravelA[cyc], this._host.pTravel[cyc]);
+            if (this._host.animTim >= 9)
+            {
+               // Missed reach -> settle back onto the mat crawling
+               this._host.ChangeAnim(cyc, 91);
+            }
          }
          if (this._host.pAnim[cyc] == 50 || this._host.pAnim[cyc] == 51)
          {

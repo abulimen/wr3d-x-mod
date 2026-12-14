@@ -19,6 +19,7 @@ package wr3d.ai
       function shouldRefSprintToPin(refCyc:int, pinnerCyc:int):Boolean;
       function getLegendaryDodgeChance(aiCyc:int, incomingCyc:int):Number;
       function evaluateMidAirCounter(attackerCyc:int, defenderCyc:int, attackerAnim:int, defenderAttackInput:int, defenderGrappleInput:int):int;
+      function canStartGroundReach(groundCyc:int):Boolean;
       function canPerformGroundLegTakedown(groundCyc:int, standingCyc:int):Boolean;
    }
 }

@@ -598,27 +598,20 @@ package wr3d.input
          }
          if (this._host.pGrapple[cyc] > 0)
          {
-            // Ground-to-Standing Leg Takedown (Player & AI, ALL difficulties)
-            var focTgt:int = this._host.pFoc[cyc];
-            if (focTgt > 0 && this._host.pGrappling[cyc] == 0 && this._host.pGrappler[cyc] == 0 && this._host.pGrappling[focTgt] == 0 && this._host.pGrappler[focTgt] == 0)
+            // Ground-Crawl Leg-Reach Lunge (Player & AI, ALL difficulties; ONLY when crawling 90..94, NOT kneeling 96/97)
+            if (this._host.pGrappling[cyc] == 0 && this._host.pGrappler[cyc] == 0 && this._host.GetSmartAI().canStartGroundReach(cyc))
             {
-               if (this._host.GetSmartAI().canPerformGroundLegTakedown(cyc, focTgt))
+               var reachFoc:int = this._host.pFoc[cyc];
+               if (reachFoc > 0 && this._host.pAnim[reachFoc] < 50)
                {
-                  this._host.ProduceSound(this._host.sFall, this._host.pX[focTgt], this._host.pZ[focTgt], 0.6);
-                  this._host.PainSound(focTgt, 0.6);
-                  this._host.Pop(cyc, -1, 0.5);
-                  this._host.pHP[focTgt] = 0;
-                  if (this._host.pDT[focTgt] < 35)
-                  {
-                     this._host.pDT[focTgt] = 35;
-                  }
-                  this._host.ChangeAnim(focTgt, 50);
-                  this._host.GetSellSequence(focTgt, 50);
-                  this._host.ApplyLimbDamage(focTgt, 6, 120, false);
-                  this._host.ChangeAnim(cyc, 0);
-                  this._host.pGrapple[cyc] = 0;
-                  return;
+                  this._host.pA[cyc] = this._host.LookAngle(this._host.pX[cyc], this._host.pZ[cyc], this._host.pX[reachFoc], this._host.pZ[reachFoc]);
+                  this._host.pTA[cyc] = this._host.pA[cyc];
                }
+               this._host.pTravelA[cyc] = this._host.pA[cyc];
+               this._host.pTravel[cyc] = 2.4;
+               this._host.ChangeAnim(cyc, 990);
+               this._host.pGrapple[cyc] = 0;
+               return;
             }
             this._host.pAttackMode[cyc] = 2;
          }

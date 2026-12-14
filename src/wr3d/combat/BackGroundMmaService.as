@@ -15013,11 +15013,10 @@ package wr3d.combat
                {
                   if (this._host.GetSmartAI().handleGroundRelease(v, true))
                   {
-                     // Keep downed/dragged victim on the mat instead of snapping them up to standing
+                     // Keep downed/dragged victim lying flat on the mat (anim 90, NOT recoil anim 50!)
                      this._host.ProduceSound(this._host.sFall, this._host.pX[v], this._host.pZ[v], 0.25);
                      this._host.ChangeAnim(cyc, 0);
-                     this._host.ChangeAnim(v, 50);
-                     this._host.GetSellSequence(v, 50);
+                     this._host.ChangeAnim(v, 90);
                      this._host.pGrappling[cyc] = 0;
                      this._host.pGrappler[v] = 0;
                   }
@@ -23330,8 +23329,8 @@ package wr3d.combat
             {
                if (wasGroundHold && this._host.GetSmartAI().handleGroundRelease(v, true))
                {
-                  // Keep downed/dragged victim on the mat instead of snapping them up to standing
-                  targetReleaseAnim = 50;
+                  // Keep downed/dragged victim lying flat on the mat (anim 90) instead of snapping up
+                  targetReleaseAnim = 90;
                }
                else if (!wasGroundHold && targetReleaseAnim == 0)
                {

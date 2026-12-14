@@ -384,9 +384,23 @@ package wr3d.ai
       }
 
       /**
+       * True ONLY when wrestler is lying or crawling on the mat (pAnim 90..94),
+       * NEVER when kneeling or almost standing (96, 97).
+       */
+      public function canStartGroundReach(groundCyc:int):Boolean
+      {
+         if (groundCyc <= 0)
+         {
+            return false;
+         }
+         var gAnim:int = int(this._host.pAnim[groundCyc]);
+         return (gAnim >= 90 && gAnim <= 94);
+      }
+
+      /**
        * Ground-to-Standing Leg Takedown check (ALL difficulties, Player & AI):
-       * True when groundCyc is lying/crawling on the mat (50, 51, 58, 59) and standingCyc
-       * is standing right in front of them (< 32 units).
+       * True when groundCyc is crawling on the mat (90..94) or actively reaching (990)
+       * and standingCyc is standing right in front of them (< 34 units).
        */
       public function canPerformGroundLegTakedown(groundCyc:int, standingCyc:int):Boolean
       {
@@ -395,8 +409,8 @@ package wr3d.ai
             return false;
          }
          var gAnim:int = int(this._host.pAnim[groundCyc]);
-         var isOnGround:Boolean = (gAnim == 50 || gAnim == 51 || gAnim == 58 || gAnim == 59);
-         if (!isOnGround)
+         var isCrawlingOrReaching:Boolean = (gAnim >= 90 && gAnim <= 94) || gAnim == 990;
+         if (!isCrawlingOrReaching)
          {
             return false;
          }
@@ -407,7 +421,7 @@ package wr3d.ai
          }
          var dx:Number = Number(this._host.pX[groundCyc]) - Number(this._host.pX[standingCyc]);
          var dz:Number = Number(this._host.pZ[groundCyc]) - Number(this._host.pZ[standingCyc]);
-         return Math.sqrt(dx * dx + dz * dz) < 32;
+         return Math.sqrt(dx * dx + dz * dz) < 34;
       }
    }
 }

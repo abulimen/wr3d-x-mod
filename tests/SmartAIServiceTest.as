@@ -264,16 +264,25 @@ package
          var host:Object = this.makeHost(0); // Even Very Easy!
          var svc:SmartAIService = new SmartAIService(host);
 
-         // Wrestler 1 is crawling on ground (anim 58), wrestler 2 standing close (dist 20)
-         host.pAnim[1] = 58;
+         // Wrestler 1 is crawling on ground (anim 93), wrestler 2 standing close (dist 22)
+         host.pAnim[1] = 93;
          host.pAnim[2] = 0;
          host.pX[1] = 0; host.pZ[1] = 0;
-         host.pX[2] = 20; host.pZ[2] = 0;
+         host.pX[2] = 22; host.pZ[2] = 0;
+         this.assertEqual(svc.canStartGroundReach(1), true, "crawling wrestler (93) can lunge-reach for legs");
          this.assertEqual(svc.canPerformGroundLegTakedown(1, 2), true, "crawling wrestler can leg-takedown standing foe");
 
-         // Too far away (dist 60) -> false
+         // Kneeling / almost standing (anim 96, 97) MUST NOT trigger ground-crawl reach!
+         host.pAnim[1] = 96;
+         this.assertEqual(svc.canStartGroundReach(1), false, "kneeling (96) must NOT trigger crawl reach");
+         host.pAnim[1] = 97;
+         this.assertEqual(svc.canStartGroundReach(1), false, "almost standing (97) must NOT trigger crawl reach");
+
+         // Too far away (dist 60) -> can still reach (whiff anim), but cannot connect takedown
+         host.pAnim[1] = 93;
          host.pX[2] = 60;
-         this.assertEqual(svc.canPerformGroundLegTakedown(1, 2), false, "cannot leg-takedown from too far");
+         this.assertEqual(svc.canStartGroundReach(1), true, "can still attempt lunge-reach animation even if foe is far");
+         this.assertEqual(svc.canPerformGroundLegTakedown(1, 2), false, "cannot connect leg-takedown from too far");
       }
    }
 }
