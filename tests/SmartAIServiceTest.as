@@ -283,6 +283,36 @@ package
          host.pX[2] = 60;
          this.assertEqual(svc.canStartGroundReach(1), true, "can still attempt lunge-reach animation even if foe is far");
          this.assertEqual(svc.canPerformGroundLegTakedown(1, 2), false, "cannot connect leg-takedown from too far");
+
+         // Heavily stunned (pDT > 20) or dizzy (pDizzy > 10) -> CANNOT start ground reach!
+         host.pDT[1] = 35;
+         this.assertEqual(svc.canStartGroundReach(1), false, "too stunned (pDT > 20) to reach for legs");
+         host.pDT[1] = 0;
+         host.pDizzy[1] = 20;
+         this.assertEqual(svc.canStartGroundReach(1), false, "too dizzy to reach for legs");
+      }
+
+      public function testGroundReachChoosesMoveByAgilityAndSkill():void
+      {
+         var host:Object = this.makeHost(3);
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // High Skill, low Agility technician -> Ankle Lock Low (454) / Side Leglock (462) / Figure 4 (463)
+         host.pStat[1] = [0, 80, 75, 90, 62, 75, 75];
+         var techMove:int = svc.chooseGroundReachMove(1, 0.2);
+         this.assertTrue(techMove == 454 || techMove == 462 || techMove == 463, "high-skill wrestler turns leg grab into leg submission (" + techMove + ")");
+
+         // Low Agility, low Skill brawler -> Roll-Up Pinfall (270 Small Package), NOT agile Drop Toe Hold
+         host.pStat[1] = [0, 80, 85, 65, 58, 75, 80];
+         var powerMove:int = svc.chooseGroundReachMove(1, 0.4);
+         this.assertEqual(powerMove, 270, "low-agility/low-skill wrestler defaults to roll-up pinfall");
+
+         // High Agility cruiserweight -> Drop Toe Hold (267) or Roll-Up (270)
+         host.pStat[1] = [0, 80, 65, 72, 92, 80, 70];
+         var agileMove:int = svc.chooseGroundReachMove(1, 0.3);
+         this.assertEqual(agileMove, 267, "high-agility wrestler can hit Drop Toe Hold");
+         var agileRollup:int = svc.chooseGroundReachMove(1, 0.8);
+         this.assertEqual(agileRollup, 270, "high-agility wrestler can also hit Roll-Up Pin");
       }
    }
 }

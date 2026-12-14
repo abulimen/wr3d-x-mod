@@ -385,7 +385,7 @@ package wr3d.ai
 
       /**
        * True ONLY when wrestler is lying or crawling on the mat (pAnim 90..94),
-       * NEVER when kneeling or almost standing (96, 97).
+       * NOT kneeling (96, 97), AND NOT too stunned/KO'd (pDT <= 20 and pDizzy <= 10).
        */
       public function canStartGroundReach(groundCyc:int):Boolean
       {
@@ -394,7 +394,64 @@ package wr3d.ai
             return false;
          }
          var gAnim:int = int(this._host.pAnim[groundCyc]);
-         return (gAnim >= 90 && gAnim <= 94);
+         if (gAnim < 90 || gAnim > 94)
+         {
+            return false;
+         }
+         if (this._host.pDT != null && Number(this._host.pDT[groundCyc]) > 20)
+         {
+            return false;
+         }
+         if (this._host.pDizzy != null && Number(this._host.pDizzy[groundCyc]) > 10)
+         {
+            return false;
+         }
+         return true;
+      }
+
+      /**
+       * Selects the realistic follow-up move when a ground-crawl leg reach connects:
+       * - High Skill (>= 80): lying-position Leg Submissions (454 Ankle Lock Low, 462 Side Leglock, 463 Figure 4)
+       *   or Small Package Roll-Up Pinfall (270).
+       * - High Agility (>= 80): Drop Toe Hold (267) or Small Package Roll-Up (270).
+       * - Lower Agility & Skill: predominantly Roll-Up Pinfall (270).
+       */
+      public function chooseGroundReachMove(groundCyc:int, roll:Number = -1):int
+      {
+         var r:Number = roll >= 0 ? roll : Math.random();
+         var skl:Number = 70;
+         var agi:Number = 70;
+         if (groundCyc > 0 && this._host.pStat != null && this._host.pStat[groundCyc] != null)
+         {
+            skl = Number(this._host.pStat[groundCyc][3]);
+            agi = Number(this._host.pStat[groundCyc][4]);
+         }
+         if (skl >= 80)
+         {
+            if (r < 0.22)
+            {
+               return 454; // Ankle Lock (Low)
+            }
+            if (r < 0.44)
+            {
+               return 462; // Side Leglock
+            }
+            if (r < 0.62)
+            {
+               return 463; // Figure 4 Leglock
+            }
+            if (r < 0.85 || agi < 75)
+            {
+               return 270; // Small Package Roll-Up Pin
+            }
+            return 267; // Drop Toe Hold
+         }
+         if (agi >= 80)
+         {
+            return r < 0.55 ? 267 : 270;
+         }
+         // Less agile & less skilled: mostly Roll-Up Pinfalls (270), rare Drop Toe Hold
+         return r < 0.82 ? 270 : 267;
       }
 
       /**

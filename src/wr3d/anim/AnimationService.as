@@ -3886,20 +3886,20 @@ package wr3d.anim
                   {
                      if (this._host.GetSmartAI().canPerformGroundLegTakedown(cyc, rTgt))
                      {
-                        // Lock into REAL paired two-wrestler Drop Toe Hold leg takedown (move 267)!
+                        // Stat-driven follow-up: High Skill -> Leg Submissions (454/462/463), High Agility -> Drop Toe Hold (267), Else -> Roll-Up Pin (270)
+                        var reachMove:int = this._host.GetSmartAI().chooseGroundReachMove(cyc, -1);
                         this._host.pA[cyc] = this._host.LookAngle(this._host.pX[cyc], this._host.pZ[cyc], this._host.pX[rTgt], this._host.pZ[rTgt]);
                         this._host.pGrappling[cyc] = rTgt;
                         this._host.pGrappler[rTgt] = cyc;
-                        this._host.ApplyLimbDamageByContact(rTgt, 1, 140, false);
-                        this._host.ExecuteMove(cyc, rTgt, 267, 0);
+                        this._host.ApplyLimbDamageByContact(rTgt, 1, 120, false);
+                        this._host.ExecuteMove(cyc, rTgt, reachMove, 0);
                         return;
                      }
                   }
                }
             }
-            this._host.pTravel[cyc] *= 0.80;
-            this._host.pX[cyc] += this._host.AdvanceX(this._host.pTravelA[cyc], this._host.pTravel[cyc]);
-            this._host.pZ[cyc] += this._host.AdvanceZ(this._host.pTravelA[cyc], this._host.pTravel[cyc]);
+            // No forward sliding during ground reach (prevents movement-abuse on the mat)
+            this._host.pTravel[cyc] = 0;
             if (this._host.animTim >= 9)
             {
                // Missed reach -> settle back onto the mat crawling

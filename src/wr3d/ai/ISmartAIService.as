@@ -21,5 +21,6 @@ package wr3d.ai
       function evaluateMidAirCounter(attackerCyc:int, defenderCyc:int, attackerAnim:int, defenderAttackInput:int, defenderGrappleInput:int):int;
       function canStartGroundReach(groundCyc:int):Boolean;
       function canPerformGroundLegTakedown(groundCyc:int, standingCyc:int):Boolean;
+      function chooseGroundReachMove(groundCyc:int, roll:Number = -1):int;
    }
 }

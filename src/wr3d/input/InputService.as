@@ -608,7 +608,7 @@ package wr3d.input
                   this._host.pTA[cyc] = this._host.pA[cyc];
                }
                this._host.pTravelA[cyc] = this._host.pA[cyc];
-               this._host.pTravel[cyc] = 2.4;
+               this._host.pTravel[cyc] = 0;
                this._host.ChangeAnim(cyc, 990);
                this._host.pGrapple[cyc] = 0;
                return;
