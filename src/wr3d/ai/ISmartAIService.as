@@ -22,5 +22,11 @@ package wr3d.ai
       function canStartGroundReach(groundCyc:int):Boolean;
       function canPerformGroundLegTakedown(groundCyc:int, standingCyc:int):Boolean;
       function chooseGroundReachMove(groundCyc:int, roll:Number = -1):int;
+      function getEliminationChamberGround(posX:Number, posZ:Number):Number;
+      function chooseLadderMatchAction(aiCyc:int):int;
+      function findBestLadderItem():int;
+      function findClimbingOpponent(aiCyc:int):int;
+      function shouldPrioritizeRopeElimination(aiCyc:int, victimCyc:int):Boolean;
+      function shouldRetreatToCenterInRumble(aiCyc:int):Boolean;
    }
 }

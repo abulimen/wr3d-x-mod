@@ -1317,14 +1317,9 @@ package wr3d.anim
                trace("P" + cyc + " starting at " + this._host.pX[cyc] + " x " + this._host.pZ[cyc]);
             }
          }
-         if (this._host.arenaShape >= 1 && this._host.matchPreset == 26)
-         {
-            this._host.arenaGround = 25;
-         }
-         if (this._host.matchPreset != 26)
-         {
-            this._host.arenaGround = 2;
-         }
+         // Keep arenaGround at real floor height (2) even in Elimination Chamber;
+         // localized steel floor (25) inside the cage is handled per-wrestler in PhysicsService.FixLocation().
+         this._host.arenaGround = 2;
          if (this._host.arenaShape >= 1 && this._host.matchPreset == 26)
          {
             if (cyc == 1)

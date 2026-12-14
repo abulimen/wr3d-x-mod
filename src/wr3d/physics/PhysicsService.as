@@ -2642,10 +2642,19 @@ package wr3d.physics
                   trace("Fixing P" + cyc + " to be inside");
                }
             }
-            else if (this._host.pGround[cyc] > this._host.arenaGround)
+            else
             {
-               this._host.pGround[cyc] = this._host.arenaGround;
-               trace("Fixing P" + cyc + " to be outside");
+               var targetOutsideGround:Number = (this._host.matchPreset == 26)
+                  ? this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc])
+                  : this._host.arenaGround;
+               if (this._host.pGround[cyc] != targetOutsideGround)
+               {
+                  this._host.pGround[cyc] = targetOutsideGround;
+                  if (this._host.pY[cyc] < targetOutsideGround)
+                  {
+                     this._host.pY[cyc] = targetOutsideGround;
+                  }
+               }
             }
          }
       }

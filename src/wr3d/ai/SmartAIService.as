@@ -21,6 +21,12 @@ package wr3d.ai
       public static const STYLE_POWERHOUSE:int = 2;
       public static const STYLE_TECHNICIAN:int = 3;
 
+      public static const LADDER_NONE:int = 0;
+      public static const LADDER_CLEAR_FOE:int = 1;
+      public static const LADDER_CLIMB:int = 2;
+      public static const LADDER_INTERCEPT:int = 3;
+      public static const LADDER_FETCH:int = 4;
+
       private var _host:Object;
       // Per-wrestler delayed collapse countdown in frames (45..75 ticks = 3..5s at 15fps)
       private var _collapseTimer:Array;
@@ -479,6 +485,158 @@ package wr3d.ai
          var dx:Number = Number(this._host.pX[groundCyc]) - Number(this._host.pX[standingCyc]);
          var dz:Number = Number(this._host.pZ[groundCyc]) - Number(this._host.pZ[standingCyc]);
          return Math.sqrt(dx * dx + dz * dz) < 34;
+      }
+
+      /**
+       * Elimination Chamber (matchPreset == 26) localized floor elevation:
+       * - Inside the Chamber steel grating (within 165 units of ring center) -> 25 (steel floor height)
+       * - Outside the Chamber cage (ramp / ringside) -> arenaGround (2, real floor — no walking on air!)
+       */
+      public function getEliminationChamberGround(posX:Number, posZ:Number):Number
+      {
+         var baseFloor:Number = (this._host != null && Number(this._host.arenaGround) > 0) ? Number(this._host.arenaGround) : 2;
+         if (this._host == null || int(this._host.matchPreset) != 26)
+         {
+            return baseFloor;
+         }
+         var chamberRadius:Number = 165;
+         if (Math.abs(posX) <= chamberRadius && Math.abs(posZ) <= chamberRadius)
+         {
+            return 25;
+         }
+         return baseFloor;
+      }
+
+      public function findBestLadderItem():int
+      {
+         if (this._host == null || this._host.iActive == null || this._host.iType == null || this._host.iName == null)
+         {
+            return 0;
+         }
+         var nItems:int = int(this._host.no_items);
+         var bestId:int = 0;
+         var bestDist:Number = 99999;
+         for (var it:int = 1; it <= nItems; it++)
+         {
+            if (int(this._host.iActive[it]) <= 0)
+            {
+               continue;
+            }
+            var nm:String = String(this._host.iName[int(this._host.iType[it])]);
+            if (nm.indexOf("Ladder") >= 0)
+            {
+               var dx:Number = Number(this._host.iX[it]);
+               var dz:Number = Number(this._host.iZ[it]);
+               var d:Number = Math.sqrt(dx * dx + dz * dz);
+               if (d < bestDist)
+               {
+                  bestDist = d;
+                  bestId = it;
+               }
+            }
+         }
+         return bestId;
+      }
+
+      public function findClimbingOpponent(aiCyc:int):int
+      {
+         if (this._host == null || this._host.pPlatform == null)
+         {
+            return 0;
+         }
+         var nPlays:int = int(this._host.no_plays);
+         for (var p:int = 1; p <= nPlays; p++)
+         {
+            if (p != aiCyc && int(this._host.pActive[p]) > 0 && int(this._host.pTeam[p]) != int(this._host.pTeam[aiCyc]))
+            {
+               if (int(this._host.pPlatform[p]) >= 100)
+               {
+                  return p;
+               }
+            }
+         }
+         return 0;
+      }
+
+      /**
+       * Ladder Match (matchPreset == 27) goal-oriented AI state machine:
+       * 1. LADDER_INTERCEPT if any opponent is already climbing a ladder
+       * 2. LADDER_FETCH if no ladder is positioned near ring center (0, 0)
+       * 3. LADDER_CLEAR_FOE if a standing opponent is close to the centered ladder
+       * 4. LADDER_CLIMB when ladder is centered and coast is clear!
+       */
+      public function chooseLadderMatchAction(aiCyc:int):int
+      {
+         if (this._host == null || int(this._host.matchPreset) != 27 || aiCyc <= 0)
+         {
+            return LADDER_NONE;
+         }
+         if (this.findClimbingOpponent(aiCyc) > 0)
+         {
+            return LADDER_INTERCEPT;
+         }
+         var lad:int = this.findBestLadderItem();
+         if (lad <= 0)
+         {
+            return LADDER_NONE;
+         }
+         var lx:Number = Number(this._host.iX[lad]);
+         var lz:Number = Number(this._host.iZ[lad]);
+         var distToCenter:Number = Math.sqrt(lx * lx + lz * lz);
+         if (distToCenter > 42)
+         {
+            return LADDER_FETCH;
+         }
+         var nPlays:int = int(this._host.no_plays);
+         for (var p:int = 1; p <= nPlays; p++)
+         {
+            if (p != aiCyc && int(this._host.pActive[p]) > 0 && int(this._host.pTeam[p]) != int(this._host.pTeam[aiCyc]))
+            {
+               if (!this.isSafeToClimbObject(aiCyc, p))
+               {
+                  return LADDER_CLEAR_FOE;
+               }
+            }
+         }
+         return LADDER_CLIMB;
+      }
+
+      /**
+       * Royal Rumble / Battle Royal (matchCountOuts == 3):
+       * True when victim is near the ring ropes/corners so AI should prioritize whips/suplexes/clotheslines out of the ring.
+       */
+      public function shouldPrioritizeRopeElimination(aiCyc:int, victimCyc:int):Boolean
+      {
+         if (this._host == null || int(this._host.matchCountOuts) != 3 || aiCyc <= 0 || victimCyc <= 0)
+         {
+            return false;
+         }
+         var edge:Number = this._host.ringSize > 0 ? Number(this._host.ringSize) : 100;
+         var vx:Number = Math.abs(Number(this._host.pX[victimCyc]));
+         var vz:Number = Math.abs(Number(this._host.pZ[victimCyc]));
+         return (vx >= edge * 0.62 || vz >= edge * 0.62);
+      }
+
+      /**
+       * Royal Rumble / Battle Royal self-preservation:
+       * True when AI is weakened (<35% HP) near the ropes and should fight back toward ring center (0, 0).
+       */
+      public function shouldRetreatToCenterInRumble(aiCyc:int):Boolean
+      {
+         if (this._host == null || int(this._host.matchCountOuts) != 3 || aiCyc <= 0)
+         {
+            return false;
+         }
+         var optLen:Number = this._host.optLength > 0 ? Number(this._host.optLength) : 2;
+         var hpRatio:Number = Number(this._host.pHealth[aiCyc]) / (optLen * 5000);
+         if (hpRatio >= 0.35)
+         {
+            return false;
+         }
+         var edge:Number = this._host.ringSize > 0 ? Number(this._host.ringSize) : 100;
+         var ax:Number = Math.abs(Number(this._host.pX[aiCyc]));
+         var az:Number = Math.abs(Number(this._host.pZ[aiCyc]));
+         return (ax >= edge * 0.65 || az >= edge * 0.65);
       }
    }
 }

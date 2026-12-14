@@ -1025,10 +1025,74 @@ package wr3d.ai
                this._host.DropWeapon(cyc, 0);
             }
             // #2 Rope-break IQ: if dragging/grappling a downed foe near the ropes, steer toward ring center (0, 0)
-            if (this._host.pGrappling[cyc] == this._host.v && this._host.GetSmartAI().shouldDragAwayFromRopes(cyc, this._host.v))
+            if (this._host.matchCountOuts != 3 && this._host.pGrappling[cyc] == this._host.v && this._host.GetSmartAI().shouldDragAwayFromRopes(cyc, this._host.v))
             {
                this._host.pTX[cyc] = 0;
                this._host.pTZ[cyc] = 0;
+            }
+            // Royal Rumble / Battle Royal AI (matchCountOuts == 3): herd foes to ropes/corners, self-preserve when weak
+            if (this._host.matchCountOuts == 3)
+            {
+               if (this._host.GetSmartAI().shouldRetreatToCenterInRumble(cyc))
+               {
+                  this._host.pTX[cyc] = 0;
+                  this._host.pTZ[cyc] = 0;
+               }
+               else if (this._host.pGrappling[cyc] == this._host.v)
+               {
+                  // Herd grappled opponent toward nearest ring edge/corner for over-the-top elimination!
+                  var edgeTarget:Number = (this._host.ringSize > 0 ? this._host.ringSize : 100) * 0.92;
+                  this._host.pTX[cyc] = (this._host.pX[cyc] >= 0) ? edgeTarget : -edgeTarget;
+                  this._host.pTZ[cyc] = (this._host.pZ[cyc] >= 0) ? edgeTarget : -edgeTarget;
+               }
+            }
+            // Ladder Match AI (matchPreset == 27): goal-oriented Fetch -> Clear -> Climb -> Emergency Intercept
+            if (this._host.matchPreset == 27)
+            {
+               var ladAct:int = this._host.GetSmartAI().chooseLadderMatchAction(cyc);
+               if (ladAct == 3)
+               {
+                  // Emergency Intercept: rush whoever is climbing the ladder!
+                  var climber:int = this._host.GetSmartAI().findClimbingOpponent(cyc);
+                  if (climber > 0)
+                  {
+                     this._host.pFoc[cyc] = climber;
+                     this._host.v = climber;
+                     this._host.pTX[cyc] = this._host.pX[climber];
+                     this._host.pTZ[cyc] = this._host.pZ[climber];
+                     this._host.pRun[cyc] = 1;
+                  }
+               }
+               else if (ladAct == 2)
+               {
+                  // Coast is clear: sprint to the centered ladder and climb for the prize!
+                  var climbLad:int = this._host.GetSmartAI().findBestLadderItem();
+                  if (climbLad > 0)
+                  {
+                     this._host.pTX[cyc] = this._host.iX[climbLad];
+                     this._host.pTZ[cyc] = this._host.iZ[climbLad];
+                     this._host.pRun[cyc] = 1;
+                     this._host.pPickUp[cyc] = 0;
+                  }
+               }
+               else if (ladAct == 4)
+               {
+                  // No ladder at center: fetch nearest ladder and steer toward (0, 0)
+                  var fetchLad:int = this._host.GetSmartAI().findBestLadderItem();
+                  if (fetchLad > 0)
+                  {
+                     if (this._host.pCarrying[cyc] > 0)
+                     {
+                        this._host.pTX[cyc] = 0;
+                        this._host.pTZ[cyc] = 0;
+                     }
+                     else
+                     {
+                        this._host.pTX[cyc] = this._host.iX[fetchLad];
+                        this._host.pTZ[cyc] = this._host.iZ[fetchLad];
+                     }
+                  }
+               }
             }
             // #4 Anti-Special defense: back off/block while opponent's Special bar is active
             if (this._host.GetSmartAI().shouldPlayDefensivelyAgainstSpecial(cyc, this._host.v))
@@ -1321,6 +1385,19 @@ package wr3d.ai
                                  if (this._host.randy >= 7 && this._host.randy <= 10 && this._host.dir > 0 && this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0)
                                  {
                                     this._host.pGrapple[cyc] = this._host.v;
+                                 }
+                              }
+                              // Royal Rumble rope-elimination bias: near ropes/corners, prioritize throws/suplexes/big clotheslines out
+                              if (this._host.pControl[cyc] == 0 && this._host.GetSmartAI().shouldPrioritizeRopeElimination(cyc, this._host.v))
+                              {
+                                 if (this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0 && Math.random() < 0.65)
+                                 {
+                                    this._host.pAttack[cyc] = 0;
+                                    this._host.pGrapple[cyc] = this._host.v;
+                                 }
+                                 else
+                                 {
+                                    this._host.pAttack[cyc] = 3;
                                  }
                               }
                               // Signature Milestone AI: immediately go for Signature Grapple or Signature Attack when ready!

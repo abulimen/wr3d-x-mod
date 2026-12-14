@@ -314,5 +314,72 @@ package
          var agileRollup:int = svc.chooseGroundReachMove(1, 0.8);
          this.assertEqual(agileRollup, 270, "high-agility wrestler can also hit Roll-Up Pin");
       }
+
+      public function testEliminationChamberFloorHeightIsLocalizedInsideCageOnly():void
+      {
+         var host:Object = this.makeHost(3);
+         host.matchPreset = 26; // Elimination Chamber
+         host.ringGround = 25.5;
+         host.arenaGround = 2;
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Inside chamber steel grating (just outside ring, x=125, z=0) -> 25
+         this.assertEqual(svc.getEliminationChamberGround(125, 0), 25, "steel grating inside chamber is elevated to 25");
+         // Outside the chamber cage (entrance ramp z=260 or far ringside x=220) -> arenaGround (2)
+         this.assertEqual(svc.getEliminationChamberGround(0, 260), 2, "outside chamber ramp stays on real floor (2), no walking on air");
+         this.assertEqual(svc.getEliminationChamberGround(220, 0), 2, "outside chamber ringside stays on real floor (2)");
+      }
+
+      public function testLadderMatchAIGoalLoopInterceptClearClimbAndCenter():void
+      {
+         var host:Object = this.makeHost(3);
+         host.matchPreset = 27; // Ladder Match
+         host.no_plays = 2;
+         host.pPlatform = [0, 0, 0];
+         host.no_items = 1;
+         host.iActive = [0, 1];
+         host.iType = [0, 8];
+         host.iName = [];
+         host.iName[8] = "Big Ladder";
+         host.iX = [0, 90]; // ladder far from center initially
+         host.iZ = [0, 80];
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Ladder far from center -> FETCH (4)
+         this.assertEqual(svc.chooseLadderMatchAction(2), SmartAIService.LADDER_FETCH, "fetches ladder when none is at center");
+
+         // Ladder centered, opponent standing close -> CLEAR_FOE (1)
+         host.iX[1] = 5; host.iZ[1] = 5;
+         host.pX[1] = 15; host.pZ[1] = 10; host.pDT[1] = 0;
+         host.pX[2] = 0; host.pZ[2] = 0;
+         this.assertEqual(svc.chooseLadderMatchAction(2), SmartAIService.LADDER_CLEAR_FOE, "clears standing opponent before climbing");
+
+         // Opponent knocked down -> CLIMB (2)
+         host.pDT[1] = 45;
+         this.assertEqual(svc.chooseLadderMatchAction(2), SmartAIService.LADDER_CLIMB, "climbs ladder when coast is clear");
+
+         // Opponent already climbing ladder (pPlatform >= 100) -> EMERGENCY INTERCEPT (3)
+         host.pDT[1] = 0;
+         host.pPlatform[1] = 101;
+         this.assertEqual(svc.chooseLadderMatchAction(2), SmartAIService.LADDER_INTERCEPT, "immediately intercepts climbing opponent");
+      }
+
+      public function testRoyalRumbleAIHerdsToRopesAndSelfPreserves():void
+      {
+         var host:Object = this.makeHost(3);
+         host.matchCountOuts = 3; // Royal Rumble / Battle Royal
+         host.ringSize = 100;
+         var svc:SmartAIService = new SmartAIService(host);
+
+         // Victim near right ropes (x=78, z=10) -> prioritize elimination!
+         host.pX[1] = 78; host.pZ[1] = 10;
+         host.pX[2] = 60; host.pZ[2] = 10;
+         this.assertEqual(svc.shouldPrioritizeRopeElimination(2, 1), true, "prioritizes rope elimination when victim is near ropes");
+
+         // Weakened AI (<35% HP) near ropes -> retreats toward ring center (0, 0)
+         host.pHealth[2] = 2000;
+         host.pX[2] = 82; host.pZ[2] = 5;
+         this.assertEqual(svc.shouldRetreatToCenterInRumble(2), true, "weakened AI near ropes retreats toward ring center");
+      }
    }
 }
