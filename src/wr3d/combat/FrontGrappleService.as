@@ -39319,6 +39319,11 @@ package wr3d.combat
             this._host.PainSound(v, level / 8);
             this._host.Pop(cyc, -1, level / 8);
             this._host.pain = (50 + this._host.pStat[cyc][2] / 2) * level;
+            if (this._host.GetSignatureFinisher().shouldTriggerSignatureOnInput(cyc, 0))
+            {
+               this._host.pain *= this._host.GetSignatureFinisher().consumeSignature(cyc);
+               this._host.Pop(cyc, -1, 0.85);
+            }
             if (this._host.pRunUp[v] > 0)
             {
                this._host.pain += this._host.pain / 10;

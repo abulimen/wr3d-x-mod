@@ -147,6 +147,7 @@ package wr3d.match
          this._host.ResetLimbDamage();
          this._host.ResetImmuneAI();
          this._host.ResetSmartAI();
+         this._host.ResetSignatureFinisher();
          if (this._host.gamMode == 1 && this._host.gamSchedule[this._host.gamDate] >= 4 && this._host.gamSchedule[this._host.gamDate] <= 6)
          {
             this._host.fed = 0;
@@ -7167,6 +7168,12 @@ package wr3d.match
             this._host.pShowHeat[cyc] = this._host.pHeat[cyc];
          }
          meterClip.HeatMeter.scaleX = this._host.pShowHeat[cyc] / 1000;
+         this._host.GetSignatureFinisher().tickWrestler(cyc);
+         if (this._host.pSpecial[cyc] <= 0 && this._host.GetSignatureFinisher().isSignatureReady(cyc))
+         {
+            // Pulsing gold momentum bar signals Signature Milestone is ready!
+            this._host.ChangeColour(meterClip.HeatMeter, 1.35, 1.05 + Math.random() * 0.3, 0.1);
+         }
          if (this._host.pSpecial[cyc] > 1)
          {
             this._host.randy = 0.9 + Math.random() / 2;

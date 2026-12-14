@@ -1323,6 +1323,20 @@ package wr3d.ai
                                     this._host.pGrapple[cyc] = this._host.v;
                                  }
                               }
+                              // Signature Milestone AI: immediately go for Signature Grapple or Signature Attack when ready!
+                              if (this._host.pControl[cyc] == 0 && this._host.pRole[cyc] == 1 && this._host.GetSignatureFinisher().isSignatureReady(cyc))
+                              {
+                                 var aiSigType:int = this._host.GetSignatureFinisher().getSignatureType(this._host.pChar[cyc]);
+                                 if (aiSigType == 0 && this._host.matchFists == 0 && this._host.pGrappling[this._host.v] == 0 && this._host.pGrappler[this._host.v] == 0)
+                                 {
+                                    this._host.pAttack[cyc] = 0;
+                                    this._host.pGrapple[cyc] = this._host.v;
+                                 }
+                                 else if (aiSigType == 1)
+                                 {
+                                    this._host.pAttack[cyc] = 3;
+                                 }
+                              }
                               // #1 Wrestling Style Personalities (Average+ / optLevel >= 2) & #4 Finisher Setup (Hard+)
                               if (int(this._host.optLevel) >= 2 && this._host.pControl[cyc] == 0 && this._host.pRole[cyc] == 1)
                               {

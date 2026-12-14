@@ -42,6 +42,7 @@ package Game_fla
    import wr3d.ai.IImmuneRepertoireService;
    import wr3d.ai.ISmartAIService;
    import wr3d.physics.IWeightPhysicsService;
+   import wr3d.combat.ISignatureFinisherService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3132,6 +3133,16 @@ package Game_fla
       public function GetWeightPhysics():wr3d.physics.IWeightPhysicsService
       {
          return this._context.weightPhysics;
+      }
+
+      public function GetSignatureFinisher():wr3d.combat.ISignatureFinisherService
+      {
+         return this._context.signatureFinisher;
+      }
+
+      public function ResetSignatureFinisher():void
+      {
+         this._context.signatureFinisher.resetMatch();
       }
 
       public function ResetLimbDamage():void
