@@ -13,6 +13,10 @@ package wr3d.combat
       function applyZoneDamage(cyc:int, zone:int, amount:Number, isSubmission:Boolean = false):void;
       function applyZoneInjury(cyc:int, zone:int):Boolean;
       function mapImpactYToZone(impactY:Number, sideHint:int = 0):int;
+      function mapContactToZone(contact:int, sideHint:int = 0):int;
+      function applyGrappleMoveImpact(victimCyc:int, style:int, level:int, animId:int, onObject:Boolean = false):int;
+      function getZoneFlash(cyc:int, zone:int):int;
+      function tickZoneFlashes(cyc:int):void;
       function mapLegacyInjuryToZone(legacyCode:int):int;
       function mapZoneToLegacyInjury(zone:int):int;
       function canRun(cyc:int):Boolean;
@@ -30,7 +34,5 @@ package wr3d.combat
       function mapSubmissionAnimToZone(animId:int):int;
       function getZoneSeverity(cyc:int, zone:int):int;
       function getInjuredSummaryLabel(cyc:int):String;
-      function isZoneHighlighted(cyc:int, zone:int):Boolean;
-      function tickHighlights(cyc:int):void;
    }
 }

@@ -371,15 +371,6 @@ package wr3d.audio
             {
                sound = this._host.crowdMood;
             }
-            if (sound == 11)
-            {
-               // Live Crowd Control: "Boring!" chant detected -> notify AI to wake the fans up!
-               this._host.GetMatchPsychology().notifyCrowdBored();
-            }
-            else if (sound >= 10 && sound != 11 && sound <= 16)
-            {
-               this._host.GetMatchPsychology().notifyCrowdExcited();
-            }
             if (cyc > 0)
             {
                this.ProduceSound(this._host.sCrowd[sound], this._host.pX[cyc], this._host.pZ[cyc], vol);

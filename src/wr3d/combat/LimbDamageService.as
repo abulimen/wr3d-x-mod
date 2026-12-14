@@ -39,7 +39,7 @@ package wr3d.combat
       private var _zoneHp:Array;
       private var _zoneInjured:Array;
       private var _zoneTape:Array;
-      private var _zoneHighlight:Array;
+      private var _zoneFlash:Array;
 
       public function LimbDamageService(host:Object)
       {
@@ -47,7 +47,7 @@ package wr3d.combat
          this._zoneHp = [];
          this._zoneInjured = [];
          this._zoneTape = [];
-         this._zoneHighlight = [];
+         this._zoneFlash = [];
       }
 
       private function ensureWrestler(cyc:int):void
@@ -67,7 +67,7 @@ package wr3d.combat
          this._zoneHp = [];
          this._zoneInjured = [];
          this._zoneTape = [];
-         this._zoneHighlight = [];
+         this._zoneFlash = [];
          for (var i:int = 1; i <= maxWrestlers; i++)
          {
             this.resetWrestler(i);
@@ -83,7 +83,7 @@ package wr3d.combat
          this._zoneHp[cyc] = [100, 100, 100, 100, 100, 100];
          this._zoneInjured[cyc] = [false, false, false, false, false, false];
          this._zoneTape[cyc] = [0, 0, 0, 0, 0, 0];
-         this._zoneHighlight[cyc] = [0, 0, 0, 0, 0, 0];
+         this._zoneFlash[cyc] = [0, 0, 0, 0, 0, 0];
       }
 
       public function getZoneHealth(cyc:int, zone:int):Number
@@ -195,11 +195,115 @@ package wr3d.combat
             hp = 0;
          }
          this._zoneHp[cyc][zone] = hp;
-         // Highlight this body part on the HUD while taking a hit or locked in a submission
-         if (this._zoneHighlight[cyc] != null)
+         // Trigger live damage flash outline on the HUD for this exact body part
+         this._zoneFlash[cyc][zone] = 8;
+      }
+
+      public function getZoneFlash(cyc:int, zone:int):int
+      {
+         if (cyc <= 0 || zone < 0 || zone >= ZONE_COUNT)
          {
-            this._zoneHighlight[cyc][zone] = isSubmission ? 8 : 14;
+            return 0;
          }
+         this.ensureWrestler(cyc);
+         return int(this._zoneFlash[cyc][zone]);
+      }
+
+      public function tickZoneFlashes(cyc:int):void
+      {
+         if (cyc <= 0)
+         {
+            return;
+         }
+         this.ensureWrestler(cyc);
+         for (var z:int = 0; z < ZONE_COUNT; z++)
+         {
+            if (int(this._zoneFlash[cyc][z]) > 0)
+            {
+               this._zoneFlash[cyc][z] = int(this._zoneFlash[cyc][z]) - 1;
+            }
+         }
+      }
+
+      /**
+       * Maps WR3D's exact contact zone code (this._host.contact) to the 6 anatomical zones:
+       * - 1 or 13 -> LEGS (low kicks, leg sweeps, ankle impacts)
+       * - 2 or 12 -> TORSO / ARMS (body punches, kicks, ribs, arms)
+       * - 3 or 11 -> HEAD (head strikes, superkicks, clotheslines)
+       */
+      public function mapContactToZone(contact:int, sideHint:int = 0):int
+      {
+         if (contact == 1 || contact == 13)
+         {
+            return sideHint > 0 ? ZONE_RIGHT_LEG : ZONE_LEFT_LEG;
+         }
+         if (contact == 2 || contact == 12)
+         {
+            if (sideHint < 0)
+            {
+               return ZONE_LEFT_ARM;
+            }
+            if (sideHint > 0)
+            {
+               return ZONE_RIGHT_ARM;
+            }
+            return ZONE_TORSO;
+         }
+         if (contact == 3 || contact == 11)
+         {
+            return ZONE_HEAD;
+         }
+         return ZONE_TORSO;
+      }
+
+      /**
+       * Routes grapple move impacts (MoveImpact) to the exact targeted body part.
+       * - Basic mat slams (style == 1 low impact, level <= 6) do NOT damage body zones
+       *   unless executed onto furniture/objects (onObject == true -> TORSO).
+       * - High-impact moves (style == 0, 2, 4 playing sHighImpact: DDT, Brainbuster, Piledriver,
+       *   Neckbreaker, Powerbomb) damage HEAD or TORSO.
+       * - Limb-breaker moves (style == 3 playing sBend: Armbreaker, Dragon Screw) damage ARM or LEG.
+       * Returns the damaged zone (0..5), or -1 if no body-part damage was applied.
+       */
+      public function applyGrappleMoveImpact(victimCyc:int, style:int, level:int, animId:int, onObject:Boolean = false):int
+      {
+         if (victimCyc <= 0)
+         {
+            return -1;
+         }
+         var isHighImpact:Boolean = (style == 0 || style == 2 || style == 3 || style == 4 || level >= 7);
+         if (!isHighImpact && !onObject)
+         {
+            // Light/basic slams (e.g. standard Body Slam on empty mat) don't damage body zones
+            return -1;
+         }
+         var zone:int = ZONE_TORSO;
+         if (onObject && style == 1)
+         {
+            zone = ZONE_TORSO;
+         }
+         else if (style == 0 || style == 2 || style == 4)
+         {
+            // High-impact head/neck drops (DDT, Brainbuster, Piledriver, RKO, Stunner)
+            zone = ZONE_HEAD;
+         }
+         else if (style == 3)
+         {
+            // Limb-breaker moves (playing sBend): map to arm or leg
+            zone = (animId % 2 == 0) ? ZONE_LEFT_ARM : ZONE_LEFT_LEG;
+         }
+         else
+         {
+            // Heavy power slams / backbreakers (level >= 7)
+            zone = ZONE_TORSO;
+         }
+         var dmg:Number = onObject ? (8 + level * 1.5) : (4 + level * 1.4);
+         if (dmg > 20)
+         {
+            dmg = 20;
+         }
+         this.applyZoneDamage(victimCyc, zone, dmg, false);
+         return zone;
       }
 
       /**
@@ -593,32 +697,6 @@ package wr3d.combat
             }
          }
          return parts.join(" ");
-      }
-
-      public function isZoneHighlighted(cyc:int, zone:int):Boolean
-      {
-         if (cyc <= 0 || zone < 0 || zone >= ZONE_COUNT)
-         {
-            return false;
-         }
-         this.ensureWrestler(cyc);
-         return int(this._zoneHighlight[cyc][zone]) > 0;
-      }
-
-      public function tickHighlights(cyc:int):void
-      {
-         if (cyc <= 0)
-         {
-            return;
-         }
-         this.ensureWrestler(cyc);
-         for (var z:int = 0; z < ZONE_COUNT; z++)
-         {
-            if (int(this._zoneHighlight[cyc][z]) > 0)
-            {
-               this._zoneHighlight[cyc][z] = int(this._zoneHighlight[cyc][z]) - 1;
-            }
-         }
       }
    }
 }

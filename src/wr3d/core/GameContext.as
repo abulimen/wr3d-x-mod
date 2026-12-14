@@ -13,16 +13,13 @@ package wr3d.core
    import wr3d.combat.BackGroundMmaService;
    import wr3d.combat.FrontGrappleService;
    import wr3d.combat.LimbDamageService;
-   import wr3d.combat.SignatureFinisherService;
    import wr3d.combat.StrikeAndAerialService;
    import wr3d.input.InputService;
-   import wr3d.match.MatchPsychologyService;
    import wr3d.match.MatchService;
    import wr3d.narrative.MeetingService;
    import wr3d.narrative.PromoService;
    import wr3d.persistence.SaveManager;
    import wr3d.physics.PhysicsService;
-   import wr3d.physics.ProceduralRagdollService;
    import wr3d.physics.WeightPhysicsService;
    import wr3d.platform.PlatformServices;
    import wr3d.render.RenderService;
@@ -54,7 +51,6 @@ package wr3d.core
       public var arena:ArenaService;
       public var physics:PhysicsService;
       public var weightPhysics:WeightPhysicsService;
-      public var ragdoll:ProceduralRagdollService;
       public var anim:AnimationService;
 
       // Batch 4
@@ -62,7 +58,6 @@ package wr3d.core
       public var backGroundMma:BackGroundMmaService;
       public var strikes:StrikeAndAerialService;
       public var limbDamage:LimbDamageService;
-      public var sigFin:SignatureFinisherService;
       public var promos:PromoService;
       public var meetings:MeetingService;
 
@@ -71,7 +66,6 @@ package wr3d.core
       public var immuneAI:ImmuneRepertoireService;
       public var smartAI:SmartAIService;
       public var match:MatchService;
-      public var psychology:MatchPsychologyService;
       public var career:CareerService;
       public var screens:ScreenService;
       public var boot:BootService;
@@ -131,16 +125,10 @@ package wr3d.core
          this.immuneAI = new ImmuneRepertoireService(root);
          this.smartAI = new SmartAIService(root);
          this.weightPhysics = new WeightPhysicsService(root);
-         this.psychology = new MatchPsychologyService(root);
-         this.sigFin = new SignatureFinisherService(root);
-         this.ragdoll = new ProceduralRagdollService(root);
          register("ai", this.ai);
          register("immuneAI", this.immuneAI);
          register("smartAI", this.smartAI);
          register("weightPhysics", this.weightPhysics);
-         register("psychology", this.psychology);
-         register("sigFin", this.sigFin);
-         register("ragdoll", this.ragdoll);
          register("match", this.match);
          register("career", this.career);
          register("screens", this.screens);

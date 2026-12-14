@@ -251,22 +251,56 @@ package
          this.assertEqual(svc.getSubmissionTapOutMultiplier(1, LimbDamageService.ZONE_HEAD), 1.0, "unrelated zone stays 1.0x");
       }
 
-      public function testActiveHitAndSubmissionHighlightDecaysOverTicks():void
+      public function testContactCodeMapsExactBodyPart():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LimbDamageService = new LimbDamageService(host);
+
+         this.assertEqual(svc.mapContactToZone(1, -1), LimbDamageService.ZONE_LEFT_LEG, "contact 1 -> LEG");
+         this.assertEqual(svc.mapContactToZone(13, 1), LimbDamageService.ZONE_RIGHT_LEG, "contact 13 -> LEG");
+         this.assertEqual(svc.mapContactToZone(2, 0), LimbDamageService.ZONE_TORSO, "contact 2 center -> TORSO");
+         this.assertEqual(svc.mapContactToZone(2, -1), LimbDamageService.ZONE_LEFT_ARM, "contact 2 left -> LEFT_ARM");
+         this.assertEqual(svc.mapContactToZone(3, 0), LimbDamageService.ZONE_HEAD, "contact 3 -> HEAD");
+         this.assertEqual(svc.mapContactToZone(11, 0), LimbDamageService.ZONE_HEAD, "contact 11 -> HEAD");
+      }
+
+      public function testMoveImpactOnlyDamagesBodyOnHighImpactOrFurniture():void
       {
          var host:Object = this.makeHost();
          var svc:LimbDamageService = new LimbDamageService(host);
          svc.resetWrestler(1);
 
-         this.assertEqual(svc.isZoneHighlighted(1, LimbDamageService.ZONE_HEAD), false, "not highlighted initially");
-         svc.applyZoneDamage(1, LimbDamageService.ZONE_HEAD, 12, false);
-         this.assertEqual(svc.isZoneHighlighted(1, LimbDamageService.ZONE_HEAD), true, "highlighted immediately after taking hit");
-         this.assertEqual(svc.isZoneHighlighted(1, LimbDamageService.ZONE_LEFT_LEG), false, "other zones not highlighted");
+         // Basic Body Slam on mat (style=1 low impact, level=5, not on furniture) -> NO body-part damage
+         var slamZone:int = svc.applyGrappleMoveImpact(1, 1, 5, 220, false);
+         this.assertEqual(slamZone, -1, "basic body slam on empty mat does not damage body zone");
+         this.assertEqual(svc.getZoneHealth(1, LimbDamageService.ZONE_TORSO), 100, "torso untouched by basic slam on mat");
 
-         for (var t:int = 0; t < 20; t++)
+         // Body Slam onto a table/chair (onObject=true) -> DOES damage Torso/Back!
+         var tableSlamZone:int = svc.applyGrappleMoveImpact(1, 1, 5, 220, true);
+         this.assertEqual(tableSlamZone, LimbDamageService.ZONE_TORSO, "body slam onto furniture damages back/torso");
+         this.assertTrue(svc.getZoneHealth(1, LimbDamageService.ZONE_TORSO) < 100, "torso took furniture slam damage");
+
+         // High-impact DDT / Brainbuster (style=2 high impact sound, level=7) -> damages HEAD!
+         var ddtZone:int = svc.applyGrappleMoveImpact(1, 2, 7, 250, false);
+         this.assertEqual(ddtZone, LimbDamageService.ZONE_HEAD, "high-impact DDT/Brainbuster damages HEAD");
+         this.assertTrue(svc.getZoneHealth(1, LimbDamageService.ZONE_HEAD) < 100, "head took DDT damage");
+      }
+
+      public function testZoneDamageTriggersLiveFlashOutlineAndDecays():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LimbDamageService = new LimbDamageService(host);
+         svc.resetWrestler(1);
+
+         this.assertEqual(svc.getZoneFlash(1, LimbDamageService.ZONE_RIGHT_ARM), 0, "no flash initially");
+         svc.applyZoneDamage(1, LimbDamageService.ZONE_RIGHT_ARM, 10, false);
+         this.assertTrue(svc.getZoneFlash(1, LimbDamageService.ZONE_RIGHT_ARM) > 0, "taking damage triggers live outline flash");
+
+         for (var i:int = 0; i < 15; i++)
          {
-            svc.tickHighlights(1);
+            svc.tickZoneFlashes(1);
          }
-         this.assertEqual(svc.isZoneHighlighted(1, LimbDamageService.ZONE_HEAD), false, "highlight clears after decay ticks");
+         this.assertEqual(svc.getZoneFlash(1, LimbDamageService.ZONE_RIGHT_ARM), 0, "flash cleanly decays to 0");
       }
    }
 }

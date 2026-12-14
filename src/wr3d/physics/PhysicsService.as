@@ -4271,6 +4271,7 @@ package wr3d.physics
                                     this._host.pain /= 2;
                                  }
                                  this._host.pHealth[cyc] -= this._host.pain;
+                                 this._host.GetLimbDamageService().applyGrappleMoveImpact(cyc, 1, 6, 0, true);
                                  if (this._host.AttackViable(cyc) <= 2)
                                  {
                                     this._host.pDT[cyc] += this._host.AddDT(this._host.pain);
@@ -4358,6 +4359,7 @@ package wr3d.physics
                                  this._host.pain = 100;
                                  this._host.PainSound(cyc, 1);
                                  this._host.pHealth[cyc] -= this._host.pain;
+                                 this._host.GetLimbDamageService().applyGrappleMoveImpact(cyc, 1, 6, 0, true);
                                  if (this._host.pPlatform[cyc] == 0)
                                  {
                                     this._host.pHP[cyc] = 0;
@@ -5019,23 +5021,8 @@ package wr3d.physics
                }
                this._host.ProduceSound(this._host.sound, this._host.pX[this._host.v], this._host.pZ[this._host.v], this._host.pStat[cyc][2] / 90);
                pain *= this._host.GetStrikePowerMult(cyc);
-               // Attack-type Signature / Finisher trigger on Big or Running Attack
-               if (this._host.pAnim[cyc] >= 1080 && this._host.pAnim[cyc] < 1200)
-               {
-                  if (this._host.GetSignatureFinisher().shouldTriggerFinisherOnInput(cyc, 1))
-                  {
-                     pain *= this._host.GetSignatureFinisher().consumeFinisher(cyc);
-                     this._host.Pop(cyc, 1, 1);
-                     this._host.pHP[this._host.v] = 0;
-                  }
-                  else if (this._host.GetSignatureFinisher().shouldTriggerSignatureOnInput(cyc, 1))
-                  {
-                     pain *= this._host.GetSignatureFinisher().consumeSignature(cyc);
-                     this._host.Pop(cyc, 1, 0.75);
-                  }
-               }
                this._host.pHealth[this._host.v] -= pain;
-               this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
+               this._host.ApplyLimbDamageByContact(this._host.v, this._host.contact, pain, false);
                if (this._host.pControl[cyc] > 0 && this._host.pControl[this._host.v] == 0)
                {
                   this._host.GetImmuneAI().recordPlayerAttack(cyc, this._host.v, 1, 0);
@@ -5048,27 +5035,20 @@ package wr3d.physics
                   if (Math.random() < kdChance)
                   {
                      this._host.pHP[this._host.v] = 0;
-                     this._host.GetRagdoll().applyKnockdownBounce(this._host.v, 1.15);
                   }
                   else
                   {
-                     // Big/tough opponent doesn't fall, but gets noticeably rocked & pushed back (more than a regular punch!)
-                     if (this._host.pHP[this._host.v] < 25)
+                     // Heavy stagger/recoil (clearly heavier than a basic strike, just barely not enough to fall)
+                     this._host.pHP[this._host.v] = 5;
+                     if (this._host.pDizzy[this._host.v] < 12)
                      {
-                        this._host.pHP[this._host.v] = 25;
+                        this._host.pDizzy[this._host.v] = 12;
                      }
-                     this._host.HitReaction(this._host.v, 18);
                      this._host.pTravel[this._host.v] = 1.6;
                      this._host.pTravelA[this._host.v] = this._host.pA[cyc];
-                     var hitZone:int = this._host.GetLimbDamageService().mapImpactYToZone(impactY, 0);
-                     this._host.GetRagdoll().applyImpactImpulse(this._host.v, hitZone, 1.4, 1);
+                     this._host.HitReaction(this._host.v, 12);
                   }
                   this._host.pRun[this._host.v] = 0;
-               }
-               else
-               {
-                  var stdZone:int = this._host.GetLimbDamageService().mapImpactYToZone(impactY, 0);
-                  this._host.GetRagdoll().applyImpactImpulse(this._host.v, stdZone, 0.85, 1);
                }
                if (this._host.pAnim[cyc] >= 1080 && this._host.pAnim[cyc] < 1090 && this._host.Rnd(0, 6) == 0)
                {
@@ -5433,29 +5413,18 @@ package wr3d.physics
                            this._host.ProduceSound(this._host.sound, this._host.pX[this._host.v], this._host.pY[this._host.v], this._host.pStat[cyc][2] / 100);
                            pain *= this._host.GetStrikePowerMult(cyc);
                            this._host.pHealth[this._host.v] -= pain;
-                           this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
+                           this._host.ApplyLimbDamageByContact(this._host.v, this._host.contact, pain, false);
                            this._host.entScore += pain / 2;
                            this._host.pHeat[cyc] += pain / 10;
                            this._host.pHeat[this._host.v] -= pain / 10;
                            if (this._host.viable >= 3)
                            {
                               this._host.GroundReaction(this._host.v, this._host.contact);
-                              this._host.GetRagdoll().applyKnockdownBounce(this._host.v, 0.7);
                            }
                            else
                            {
-                              // Basic strike on someone trying to stand up shouldn't flatten them unless very weak (<30% HP)
-                              if (this._host.pHealth[this._host.v] < this._host.optLength * 1500)
-                              {
-                                 this._host.pHP[this._host.v] = 0;
-                                 this._host.ChangeAnim(this._host.v, 50);
-                                 this._host.GetRagdoll().applyKnockdownBounce(this._host.v, 0.85);
-                              }
-                              else
-                              {
-                                 this._host.HitReaction(this._host.v, 12);
-                                 this._host.GetRagdoll().applyImpactImpulse(this._host.v, 1, 0.8, 1);
-                              }
+                              this._host.pHP[this._host.v] = 0;
+                              this._host.ChangeAnim(this._host.v, 50);
                            }
                            if (weapon > 0)
                            {
@@ -6293,11 +6262,10 @@ package wr3d.physics
                   // Tall & heavy wrestlers deal massive bonus damage on top-rope diving attacks
                   pain *= this._host.GetWeightPhysics().getAerialDamageMultiplier(cyc);
                   this._host.pHealth[this._host.v] -= pain;
-                  this._host.ApplyLimbDamage(this._host.v, impactY, pain, false);
+                  this._host.ApplyLimbDamageByContact(this._host.v, this._host.contact, pain, false);
                   if (Math.random() < this._host.GetWeightPhysics().getStrikeKnockdownChance(cyc, this._host.v, this._host.pAnim[cyc], true))
                   {
                      this._host.pHP[this._host.v] = 0;
-                     this._host.GetRagdoll().applyKnockdownBounce(this._host.v, 1.45);
                   }
                   this._host.pDT[this._host.v] = this._host.GetDT(this._host.v, pain);
                   this._host.pHeat[cyc] += pain / 10;

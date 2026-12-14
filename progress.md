@@ -62,25 +62,11 @@
   - Bigger (tall + heavy) wrestlers climb slower, botch springboards more often (`AnimationService.ClimbingAnims`), and deal massive bonus damage (`1.25x–1.55x`) when landing top-rope dives (`PhysicsService.FindFlyingImpacts`).
 - Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
 
-## Stage 3 Complete — WWE Match Pacing ("Work vs. Shoot") + Live Crowd Control
-- Implemented `wr3d.match.IMatchPsychologyService` & `wr3d.match.MatchPsychologyService` with 5 TDD tests (`40/40` total PASS):
-  - 5-phase match pacing arc (`OPENING -> HEAT -> HOPE_SPOT -> FALSE_FINISH -> CLIMAX`) ticked inside `MatchService.ManageMatch()`.
-  - Cold early pins in `OPENING`/`HEAT` trigger automatic adrenaline kickouts (`BackGroundMmaService.ReleasePin`).
-  - Backstage feuds seed `shootHeat`, causing rivals in Shoot mode to sandbag lifts (`FrontGrappleService.RiskReversal`).
-  - **Live Crowd Control**: `AudioEngine` notifies `MatchPsychologyService` on `sCrowd[11]` (`BoredChant`), and `TacticalAI` immediately audibles a high-risk sprint/power spot to wake the fans up.
-- Compiled cleanly with `mxmlc -strict=true` and deployed final `build/Game.swf` to Bottles.
-
-## Stage 3.5 — Signature & Finisher Move Editor + Mode Criteria
-- Implemented `wr3d.combat.ISignatureFinisherService` & `wr3d.combat.SignatureFinisherService` with 4 TDD tests (`44/44` total PASS):
-  - Added new **Moves → `Signature & Finisher`** editor page (`screenPage == 158`) in `ScreenService.as` letting you choose `Grapple` or `Attack` for both Signature and Finisher + pick the move (persisted in `WR3D_SigFin` SharedObject).
-  - Criteria: Signature Mode unlocks at `>= 750` Momentum (75%) and awards `+1` Finisher slot on hit (`1.35×` damage); Finisher Mode stores up to `3` Finishers (earned via Signature or `1000` Momentum) and deals `1.65×` damage on hit.
-- Compiled cleanly with `mxmlc -strict=true` and deployed `build/Game.swf` to Bottles.
-
-## Stage 4 Complete — WWE 2K Lifebar HUD, 3 Gameplay Polish Tweaks & Hybrid Procedural Ragdoll
-- Implemented `wr3d.ui.Wwe2kHud` (dark beveled WWE 2K card, bold uppercase name, top-left red injury debuff squares, recoverable-damage trail + Green→Yellow→Orange→Red health bar, hexagonal Special/Signature badge, Momentum bar, 3 slanted yellow Finisher slots, and integrated 6-zone anatomical silhouette with live white-gold hit/submission highlighting).
-- Implemented `wr3d.physics.IProceduralRagdollService` & `wr3d.physics.ProceduralRagdollService` (Option A: Hybrid Procedural Ragdoll — spring-damper recoil/bounce directly on Flare3D `Pivot3D` limbs).
-- Applied all 3 gameplay polish tweaks:
-  - Resisted running/big strikes on big/tough opponents now deliver a heavy stagger + knockback (`HitReaction(v, 18)` + pushback) instead of shrugging it off.
-  - Crawling floor grapple input preserved in `InputService.TranslateInput` with full diving leg-takedown animation (`ChangeAnim(cyc, 1104)` + `SellFrontFall(focTgt)`).
-  - Basic ground strikes no longer auto-flatten rising opponents with `>= 30%` health (flinch/stagger instead).
-- Verified `47/47` TDD tests passing, zero `mxmlc -strict=true` errors, deployed to Bottles.
+## Stage 2.8 — Exact Contact Routing, High-Impact Grapple Damage, Heavy Stagger Recoil & Live HUD Flash Outline
+- Fixed root cause of 99.9% head hits: `PhysicsService` now routes strikes via `this._host.contact` (`1/13`->Leg, `2/12`->Torso/Arm, `3/11`->Head) instead of `rangeY`.
+- Wired `FrontGrappleService.MoveImpact` + `PhysicsService.FindSmashes` via `LimbDamageService.applyGrappleMoveImpact`:
+  - High-impact moves (`style 0/2/4` like DDT/Brainbuster -> Head; `style 3` limb-breakers -> Arm/Leg; `level >= 7` heavy slams -> Torso) damage the exact body part.
+  - Basic low-impact mat slams (e.g. Body Slam) do NOT damage body zones on the empty mat — only when landing on furniture/objects (`FindSmashes`).
+- Upgraded non-knockdown big/running strike hits (`PhysicsService.FindImpacts`) from light shrug-off to a heavy stagger/recoil (`pHP=5`, `pDizzy>=12`, knockback `pTravel=1.6`, `HitReaction(v, 12)`).
+- Added live flashing white/yellow damage outline on `BodyDamageHud.as` whenever a zone takes damage (`38/38` TDD tests PASS).
+- Compiled cleanly with `mxmlc -strict=true` and deployed to Bottles.

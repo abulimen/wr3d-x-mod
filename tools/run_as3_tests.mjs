@@ -46,9 +46,8 @@ function transpileAS3(source) {
   });
   // Convert instance fields `private var _host:Object;` -> `_host;`
   code = code.replace(/^\s*(?:public|private|protected|internal)\s+(?:var|const)\s+(\w+)\s*(?::\s*[\w.<>*]+)?/gm, '   $1');
-  // Convert local `var x:Type`, `const x:Type`, and `catch (e:Error)`
+  // Convert local `var x:Type` and `const x:Type`
   code = code.replace(/\b(var|const)\s+(\w+)\s*:\s*[\w.<>*]+/g, '$1 $2');
-  code = code.replace(/\bcatch\s*\(\s*(\w+)\s*:\s*[\w.<>*]+\s*\)/g, 'catch ($1)');
   // Convert AS3 `int(expr)` cast to `Math.trunc(expr)` and strip `as TypeName` casts
   code = code.replace(/\bint\s*\(/g, 'Math.trunc(');
   code = code.replace(/\s+as\s+[A-Z]\w*/g, '');

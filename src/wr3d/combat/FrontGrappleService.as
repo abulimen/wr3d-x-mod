@@ -39325,6 +39325,7 @@ package wr3d.combat
                this._host.pain += this._host.pain / 10;
             }
             this._host.pHealth[v] -= this._host.pain;
+            this._host.GetLimbDamageService().applyGrappleMoveImpact(v, style, level, this._host.pAnim[cyc], false);
             this._host.pDT[v] += this._host.GetDT(v, this._host.pain);
             trace("Pain=" + this._host.pain);
             this._host.pHeat[cyc] += this._host.pain / 10;

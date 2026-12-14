@@ -42,9 +42,6 @@ package Game_fla
    import wr3d.ai.IImmuneRepertoireService;
    import wr3d.ai.ISmartAIService;
    import wr3d.physics.IWeightPhysicsService;
-   import wr3d.match.IMatchPsychologyService;
-   import wr3d.combat.ISignatureFinisherService;
-   import wr3d.physics.IProceduralRagdollService;
 
    public dynamic class MainTimeline extends MovieClip
    {
@@ -3137,36 +3134,6 @@ package Game_fla
          return this._context.weightPhysics;
       }
 
-      public function GetMatchPsychology():wr3d.match.IMatchPsychologyService
-      {
-         return this._context.psychology;
-      }
-
-      public function ResetMatchPsychology():void
-      {
-         this._context.psychology.resetMatch();
-      }
-
-      public function GetSignatureFinisher():wr3d.combat.ISignatureFinisherService
-      {
-         return this._context.sigFin;
-      }
-
-      public function ResetSignatureFinisher():void
-      {
-         this._context.sigFin.resetMatch();
-      }
-
-      public function GetRagdoll():wr3d.physics.IProceduralRagdollService
-      {
-         return this._context.ragdoll;
-      }
-
-      public function ResetRagdoll():void
-      {
-         this._context.ragdoll.resetMatch();
-      }
-
       public function ResetLimbDamage():void
       {
          this._context.limbDamage.resetAll(20);
@@ -3201,7 +3168,22 @@ package Game_fla
       {
          var sideHint:int = (this.Rnd(0, 2) - 1);
          var zone:int = this._context.limbDamage.mapImpactYToZone(impactY, sideHint);
-         // Scale match pain (~100-600) to 0..100 zone HP scale (~2-14 per hit)
+         var scaled:Number = pain / 45.0;
+         if (scaled < 1.5)
+         {
+            scaled = 1.5;
+         }
+         if (scaled > 18)
+         {
+            scaled = 18;
+         }
+         this._context.limbDamage.applyZoneDamage(cyc, zone, scaled, isSubmission);
+      }
+
+      public function ApplyLimbDamageByContact(cyc:int, contact:int, pain:Number, isSubmission:Boolean = false):void
+      {
+         var sideHint:int = (this.Rnd(0, 2) - 1);
+         var zone:int = this._context.limbDamage.mapContactToZone(contact, sideHint);
          var scaled:Number = pain / 45.0;
          if (scaled < 1.5)
          {

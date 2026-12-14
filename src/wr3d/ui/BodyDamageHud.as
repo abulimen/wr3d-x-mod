@@ -23,6 +23,7 @@ package wr3d.ui
       private static const COLOR_RED_BRIGHT:uint = 0xFF2A2A;
       private static const COLOR_RED_DARK:uint = 0x8E1010;
       private static const COLOR_TAPE_OUTLINE:uint = 0x00E5FF;
+      private static const COLOR_FLASH_OUTLINE:uint = 0xFFFF66;
       private static const COLOR_BORDER:uint = 0x111111;
 
       private var _label:TextField;
@@ -68,9 +69,17 @@ package wr3d.ui
          return COLOR_GREEN;
       }
 
-      private function lineColorForZone(svc:ILimbDamageService, cyc:int, zone:int):uint
+      private function applyZoneLineStyle(g:Graphics, svc:ILimbDamageService, cyc:int, zone:int):void
       {
-         return svc.getZoneTape(cyc, zone) > 0 ? COLOR_TAPE_OUTLINE : COLOR_BORDER;
+         var flash:int = svc.getZoneFlash(cyc, zone);
+         if (flash > 0)
+         {
+            var flashCol:uint = ((flash & 1) == 0) ? 0xFFFFFF : COLOR_FLASH_OUTLINE;
+            g.lineStyle(2.4, flashCol, 1);
+            return;
+         }
+         var col:uint = svc.getZoneTape(cyc, zone) > 0 ? COLOR_TAPE_OUTLINE : COLOR_BORDER;
+         g.lineStyle(1.2, col, 1);
       }
 
       public function update(svc:ILimbDamageService, cyc:int):void
@@ -92,40 +101,42 @@ package wr3d.ui
          g.endFill();
 
          // 0: HEAD (top center circle)
-         g.lineStyle(1.2, this.lineColorForZone(svc, cyc, LimbDamageService.ZONE_HEAD), 1);
+         this.applyZoneLineStyle(g, svc, cyc, LimbDamageService.ZONE_HEAD);
          g.beginFill(this.colorForSeverity(svc.getZoneSeverity(cyc, LimbDamageService.ZONE_HEAD), svc.isZoneInjured(cyc, LimbDamageService.ZONE_HEAD)), 1);
          g.drawCircle(16, 6, 3.8);
          g.endFill();
 
          // 1: TORSO / BACK (center chest)
-         g.lineStyle(1.2, this.lineColorForZone(svc, cyc, LimbDamageService.ZONE_TORSO), 1);
+         this.applyZoneLineStyle(g, svc, cyc, LimbDamageService.ZONE_TORSO);
          g.beginFill(this.colorForSeverity(svc.getZoneSeverity(cyc, LimbDamageService.ZONE_TORSO), svc.isZoneInjured(cyc, LimbDamageService.ZONE_TORSO)), 1);
          g.drawRoundRect(11.5, 11, 9, 10, 2, 2);
          g.endFill();
 
          // 2: LEFT ARM
-         g.lineStyle(1.2, this.lineColorForZone(svc, cyc, LimbDamageService.ZONE_LEFT_ARM), 1);
+         this.applyZoneLineStyle(g, svc, cyc, LimbDamageService.ZONE_LEFT_ARM);
          g.beginFill(this.colorForSeverity(svc.getZoneSeverity(cyc, LimbDamageService.ZONE_LEFT_ARM), svc.isZoneInjured(cyc, LimbDamageService.ZONE_LEFT_ARM)), 1);
          g.drawRoundRect(6.5, 11.5, 3.8, 10, 2, 2);
          g.endFill();
 
          // 3: RIGHT ARM
-         g.lineStyle(1.2, this.lineColorForZone(svc, cyc, LimbDamageService.ZONE_RIGHT_ARM), 1);
+         this.applyZoneLineStyle(g, svc, cyc, LimbDamageService.ZONE_RIGHT_ARM);
          g.beginFill(this.colorForSeverity(svc.getZoneSeverity(cyc, LimbDamageService.ZONE_RIGHT_ARM), svc.isZoneInjured(cyc, LimbDamageService.ZONE_RIGHT_ARM)), 1);
          g.drawRoundRect(21.7, 11.5, 3.8, 10, 2, 2);
          g.endFill();
 
          // 4: LEFT LEG
-         g.lineStyle(1.2, this.lineColorForZone(svc, cyc, LimbDamageService.ZONE_LEFT_LEG), 1);
+         this.applyZoneLineStyle(g, svc, cyc, LimbDamageService.ZONE_LEFT_LEG);
          g.beginFill(this.colorForSeverity(svc.getZoneSeverity(cyc, LimbDamageService.ZONE_LEFT_LEG), svc.isZoneInjured(cyc, LimbDamageService.ZONE_LEFT_LEG)), 1);
          g.drawRoundRect(11.2, 22, 4.1, 10.5, 2, 2);
          g.endFill();
 
          // 5: RIGHT LEG
-         g.lineStyle(1.2, this.lineColorForZone(svc, cyc, LimbDamageService.ZONE_RIGHT_LEG), 1);
+         this.applyZoneLineStyle(g, svc, cyc, LimbDamageService.ZONE_RIGHT_LEG);
          g.beginFill(this.colorForSeverity(svc.getZoneSeverity(cyc, LimbDamageService.ZONE_RIGHT_LEG), svc.isZoneInjured(cyc, LimbDamageService.ZONE_RIGHT_LEG)), 1);
          g.drawRoundRect(16.7, 22, 4.1, 10.5, 2, 2);
          g.endFill();
+
+         svc.tickZoneFlashes(cyc);
 
          var summary:String = svc.getInjuredSummaryLabel(cyc);
          if (summary != "")

@@ -1813,8 +1813,8 @@ package wr3d.ui
             }
             if (this._host.screenPage == 150)
             {
-               this._host.listY = 48;
-               this._host.spacing = 40;
+               this._host.listY = 60;
+               this._host.spacing = 45;
                this._host.n = 1;
                this._host.menuType[this._host.n] = 1;
                this._host.menuX[this._host.n] = this._host.listX;
@@ -1826,7 +1826,7 @@ package wr3d.ui
                this._host.menuX[this._host.n] = this._host.listX;
                this._host.menuY[this._host.n] = this._host.listY;
                this._host.menuTitle[this._host.n] = "Crushes";
-               this._host.listY += this._host.spacing;
+               this._host.listY += this._host.spacing + 5;
                this._host.n = 3;
                this._host.menuType[this._host.n] = 1;
                this._host.menuX[this._host.n] = this._host.listX;
@@ -1850,47 +1850,12 @@ package wr3d.ui
                this._host.menuX[this._host.n] = this._host.listX;
                this._host.menuY[this._host.n] = this._host.listY;
                this._host.menuTitle[this._host.n] = "High Moves";
-               this._host.listY += this._host.spacing;
+               this._host.listY += this._host.spacing + 5;
                this._host.n = 7;
                this._host.menuType[this._host.n] = 1;
                this._host.menuX[this._host.n] = this._host.listX;
                this._host.menuY[this._host.n] = this._host.listY;
                this._host.menuTitle[this._host.n] = "Ground Moves";
-               this._host.listY += this._host.spacing;
-               this._host.n = 8;
-               this._host.menuType[this._host.n] = 1;
-               this._host.menuX[this._host.n] = this._host.listX;
-               this._host.menuY[this._host.n] = this._host.listY;
-               this._host.menuTitle[this._host.n] = "Signature & Finisher";
-               this._host.listY += this._host.spacing;
-            }
-            if (this._host.screenPage == 158)
-            {
-               this._host.listY = 70;
-               this._host.spacing = 55;
-               this._host.n = 1;
-               this._host.menuType[this._host.n] = 2;
-               this._host.menuX[this._host.n] = this._host.listX;
-               this._host.menuY[this._host.n] = this._host.listY;
-               this._host.menuTitle[this._host.n] = "Signature Type";
-               this._host.listY += this._host.spacing;
-               this._host.n = 2;
-               this._host.menuType[this._host.n] = 2;
-               this._host.menuX[this._host.n] = this._host.listX;
-               this._host.menuY[this._host.n] = this._host.listY;
-               this._host.menuTitle[this._host.n] = "Signature Move";
-               this._host.listY += this._host.spacing + 10;
-               this._host.n = 3;
-               this._host.menuType[this._host.n] = 2;
-               this._host.menuX[this._host.n] = this._host.listX;
-               this._host.menuY[this._host.n] = this._host.listY;
-               this._host.menuTitle[this._host.n] = "Finisher Type";
-               this._host.listY += this._host.spacing;
-               this._host.n = 4;
-               this._host.menuType[this._host.n] = 2;
-               this._host.menuX[this._host.n] = this._host.listX;
-               this._host.menuY[this._host.n] = this._host.listY;
-               this._host.menuTitle[this._host.n] = "Finisher Move";
                this._host.listY += this._host.spacing;
             }
             if (this._host.screenPage == 151)
@@ -9279,80 +9244,6 @@ package wr3d.ui
                   }
                }
             }
-            if (this._host.screenPage == 158)
-            {
-               var sfChar:int = this._host.char;
-               var curSigType:int = this._host.GetSignatureFinisher().getSignatureType(sfChar);
-               var curSigMove:int = this._host.GetSignatureFinisher().getSignatureMove(sfChar);
-               var curFinType:int = this._host.GetSignatureFinisher().getFinisherType(sfChar);
-               var curFinMove:int = this._host.GetSignatureFinisher().getFinisherMove(sfChar);
-
-               // Row 1: Signature Type (0=Grapple, 1=Attack)
-               var newSigType:int = this._host.BrowseOption(curSigType, 1, 1, 3, 0, 1, 1);
-               this._host.menuVariable[1] = (newSigType == 1) ? "Attack" : "Grapple";
-               if (newSigType != curSigType)
-               {
-                  curSigType = newSigType;
-                  curSigMove = (curSigType == 1) ? int(this._host.charAttack[sfChar][3]) : int(this._host.charMove[sfChar][9]);
-                  this._host.GetSignatureFinisher().setSignatureConfig(sfChar, curSigType, curSigMove);
-                  this._host.GetSignatureFinisher().saveConfigs();
-               }
-
-               // Row 2: Signature Move (cycles Attack slots 3..4 or Front Grapple slots 9..15)
-               var sigPool:Array = (curSigType == 1)
-                  ? [this._host.charAttack[sfChar][3], this._host.charAttack[sfChar][4], this._host.charAttack[sfChar][5]]
-                  : [this._host.charMove[sfChar][9], this._host.charMove[sfChar][10], this._host.charMove[sfChar][11], this._host.charMove[sfChar][12], this._host.charMove[sfChar][13], this._host.charMove[sfChar][14], this._host.charMove[sfChar][15]];
-               var sigIdx:int = 0;
-               for (var si:int = 0; si < sigPool.length; si++)
-               {
-                  if (int(sigPool[si]) == curSigMove)
-                  {
-                     sigIdx = si;
-                     break;
-                  }
-               }
-               var newSigIdx:int = this._host.BrowseOption(sigIdx, 2, 1, 3, 0, sigPool.length - 1, 1);
-               if (newSigIdx != sigIdx)
-               {
-                  curSigMove = int(sigPool[newSigIdx]);
-                  this._host.GetSignatureFinisher().setSignatureConfig(sfChar, curSigType, curSigMove);
-                  this._host.GetSignatureFinisher().saveConfigs();
-               }
-               this._host.menuVariable[2] = (this._host.textMove[curSigMove] != null) ? this._host.textMove[curSigMove] : ("Move #" + curSigMove);
-
-               // Row 3: Finisher Type (0=Grapple, 1=Attack)
-               var newFinType:int = this._host.BrowseOption(curFinType, 3, 1, 3, 0, 1, 1);
-               this._host.menuVariable[3] = (newFinType == 1) ? "Attack" : "Grapple";
-               if (newFinType != curFinType)
-               {
-                  curFinType = newFinType;
-                  curFinMove = (curFinType == 1) ? int(this._host.charAttack[sfChar][4]) : int(this._host.charMove[sfChar][15]);
-                  this._host.GetSignatureFinisher().setFinisherConfig(sfChar, curFinType, curFinMove);
-                  this._host.GetSignatureFinisher().saveConfigs();
-               }
-
-               // Row 4: Finisher Move
-               var finPool:Array = (curFinType == 1)
-                  ? [this._host.charAttack[sfChar][3], this._host.charAttack[sfChar][4], this._host.charAttack[sfChar][5]]
-                  : [this._host.charMove[sfChar][9], this._host.charMove[sfChar][10], this._host.charMove[sfChar][11], this._host.charMove[sfChar][12], this._host.charMove[sfChar][13], this._host.charMove[sfChar][14], this._host.charMove[sfChar][15]];
-               var finIdx:int = 0;
-               for (var fi:int = 0; fi < finPool.length; fi++)
-               {
-                  if (int(finPool[fi]) == curFinMove)
-                  {
-                     finIdx = fi;
-                     break;
-                  }
-               }
-               var newFinIdx:int = this._host.BrowseOption(finIdx, 4, 1, 3, 0, finPool.length - 1, 1);
-               if (newFinIdx != finIdx)
-               {
-                  curFinMove = int(finPool[newFinIdx]);
-                  this._host.GetSignatureFinisher().setFinisherConfig(sfChar, curFinType, curFinMove);
-                  this._host.GetSignatureFinisher().saveConfigs();
-               }
-               this._host.menuVariable[4] = (this._host.textMove[curFinMove] != null) ? this._host.textMove[curFinMove] : ("Move #" + curFinMove);
-            }
             if (this._host.screenPage >= 151 && this._host.screenPage <= 157)
             {
                for (this._host.count = 1; this._host.count <= this._host.no_boxes; ++this._host.count)
@@ -9961,7 +9852,7 @@ package wr3d.ui
                }
                if (this._host.cyc == 2)
                {
-            if (this._host.screenPage >= 151 && this._host.screenPage <= 157)
+                  if (this._host.screenPage >= 151 && this._host.screenPage <= 157)
                   {
                      this._host.anim = -1;
                   }

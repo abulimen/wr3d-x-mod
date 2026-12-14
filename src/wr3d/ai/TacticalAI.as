@@ -1072,15 +1072,6 @@ package wr3d.ai
             {
                this._host.pGrapple[cyc] = this._host.v;
             }
-            // Live Crowd Control (Legendary): AI hears "Boring!" chant and audibles a high-risk comeback/spot!
-            if (this._host.GetMatchPsychology().shouldAudibleHighRiskForBoredCrowd(cyc))
-            {
-               this._host.pRun[cyc] = 1;
-               if (this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.pX[this._host.v], this._host.pZ[this._host.v]) < 35)
-               {
-                  this._host.pAttack[cyc] = 3;
-               }
-            }
          }
          // Legendary-tier (optLevel >= 6) adversarial pre-commit feint to bait reversal mashing
          if (this._host.v > 0 && this._host.GetImmuneAI().isEnabled() && this._host.pControl[cyc] == 0 && this._host.pControl[this._host.v] > 0)

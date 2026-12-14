@@ -586,12 +586,7 @@ package wr3d.input
             if (this._host.pGrappling[cyc] == 0)
             {
                this._host.pAttack[cyc] = 0;
-               // Allow crawling wrestler on the floor to keep grapple input for leg takedowns!
-               var isCrawlFloor:Boolean = (this._host.pAnim[cyc] == 50 || this._host.pAnim[cyc] == 51 || this._host.pAnim[cyc] == 58 || this._host.pAnim[cyc] == 59);
-               if (!isCrawlFloor)
-               {
-                  this._host.pGrapple[cyc] = 0;
-               }
+               this._host.pGrapple[cyc] = 0;
                this._host.pPickUp[cyc] = 0;
                this._host.pPin[cyc] = 0;
             }
@@ -609,23 +604,18 @@ package wr3d.input
             {
                if (this._host.GetSmartAI().canPerformGroundLegTakedown(cyc, focTgt))
                {
-                  // Full low floor-shoot leg takedown animation (attacker dives at legs, victim flips forward to mat!)
-                  this._host.pA[cyc] = this._host.LookAngle(this._host.pX[cyc], this._host.pZ[cyc], this._host.pX[focTgt], this._host.pZ[focTgt]);
-                  this._host.pTA[cyc] = this._host.pA[cyc];
-                  this._host.pTravelA[cyc] = this._host.pA[cyc];
-                  this._host.pTravel[cyc] = 2.5;
-                  this._host.ChangeAnim(cyc, 1104);
-                  this._host.ProduceSound(this._host.sFall, this._host.pX[focTgt], this._host.pZ[focTgt], 0.65);
+                  this._host.ProduceSound(this._host.sFall, this._host.pX[focTgt], this._host.pZ[focTgt], 0.6);
                   this._host.PainSound(focTgt, 0.6);
-                  this._host.Pop(cyc, -1, 0.6);
+                  this._host.Pop(cyc, -1, 0.5);
                   this._host.pHP[focTgt] = 0;
-                  if (this._host.pDT[focTgt] < 40)
+                  if (this._host.pDT[focTgt] < 35)
                   {
-                     this._host.pDT[focTgt] = 40;
+                     this._host.pDT[focTgt] = 35;
                   }
-                  this._host.SellFrontFall(focTgt);
-                  this._host.ApplyLimbDamage(focTgt, 6, 130, false);
-                  this._host.GetRagdoll().applyKnockdownBounce(focTgt, 1.1);
+                  this._host.ChangeAnim(focTgt, 50);
+                  this._host.GetSellSequence(focTgt, 50);
+                  this._host.ApplyLimbDamage(focTgt, 6, 120, false);
+                  this._host.ChangeAnim(cyc, 0);
                   this._host.pGrapple[cyc] = 0;
                   return;
                }
