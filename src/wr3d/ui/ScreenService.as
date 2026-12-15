@@ -176,7 +176,7 @@ package wr3d.ui
                   {
                      this._host.menuBox[cyc].ValueText.selectable = false;
                   }
-                  if (this._host.ps5MatchSetup == null && this._host.gotim > 5)
+                  if (this._host.gotim > 5)
                   {
                      this._host.rangeX = 0;
                      this._host.rangeY = 4 * this._host.resY;
@@ -5825,7 +5825,7 @@ package wr3d.ui
             {
                this._host.lastPage = this._host.screenPage;
             }
-            if (this._host.ps5MatchSetup == null && this._host.cClick == 1 && this._host.cMouseY <= 40 * this._host.resY && this._host.keytim <= 0)
+            if (this._host.cClick == 1 && this._host.cMouseY <= 40 * this._host.resY && this._host.keytim <= 0)
             {
                this._host.listX = -48;
                this._host.cyc = 1;
@@ -5880,7 +5880,7 @@ package wr3d.ui
                   this._host.nameBox[this._host.cyc].visible = true;
                   this._host.setChildIndex(this._host.nameBox[this._host.cyc], this._host.numChildren - 1);
                   this._host.nameBox[this._host.cyc].Name.textColor = 14145495;
-                  if (this._host.ps5MatchSetup == null && this._host.gotim > 5)
+                  if (this._host.gotim > 5)
                   {
                      if (Math.abs(this._host.cMouseX - this._host.nameX[this._host.cyc]) < 100 * this._host.nameScale[this._host.cyc] && Math.abs(this._host.cMouseY - this._host.nameY[this._host.cyc]) < 16 * this._host.nameScale[this._host.cyc])
                      {
@@ -6003,7 +6003,7 @@ package wr3d.ui
                      {
                         this._host.menuVariable[this._host.n] = "Anyone";
                      }
-                     if (this._host.ps5MatchSetup == null && this._host.gotim > 5)
+                     if (this._host.gotim > 5)
                      {
                         if (this._host.menuClicked[this._host.n] != 0)
                         {
@@ -6478,23 +6478,19 @@ package wr3d.ui
             }
             if (this._host.ps5MatchSetup != null)
             {
-               this._host.ps5MatchSetup.applyPendingActions();
-               this._host.ps5MatchSetup.syncAndRender();
+               this._host.ps5MatchSetup.tickAndRender();
             }
-            if (this._host.gPen != null && this._host.ps5MatchSetup == null)
+            this._host.gPen.x = this._host.cMouseX;
+            this._host.gPen.y = this._host.cMouseY;
+            if (this._host.gPen.x < this._host.screenWidth / 2)
             {
-               this._host.gPen.x = this._host.cMouseX;
-               this._host.gPen.y = this._host.cMouseY;
-               if (this._host.gPen.x < this._host.screenWidth / 2)
-               {
-                  this._host.gPen.scaleX = -1;
-               }
-               else
-               {
-                  this._host.gPen.scaleX = 1;
-               }
-               this._host.setChildIndex(this._host.gPen, this._host.numChildren - 1);
+               this._host.gPen.scaleX = -1;
             }
+            else
+            {
+               this._host.gPen.scaleX = 1;
+            }
+            this._host.setChildIndex(this._host.gPen, this._host.numChildren - 1);
             if (this._host.cClick > 0)
             {
                this._host.cClick += 1;
