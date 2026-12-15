@@ -167,5 +167,45 @@ package
          host.pX[2] = 10; host.pZ[2] = -12;
          this.assertEqual(svc.shouldDropCarriedLadderAtCenter(2), true, "drops/sets ladder upright at center zone");
       }
+
+      public function testStuckDetectionAbandonsLadderTemporarilyAndLetsOthersOrCombatTakeOver():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LadderMatchAIService = new LadderMatchAIService(host);
+
+         // Move ladder 1 off-center so P2 tries to fetch it
+         host.iX[1] = 85; host.iZ[1] = 85;
+         host.iBroken[1] = 0;
+         host.pX[2] = 70; host.pZ[2] = 70;
+         host.pX[3] = -60; host.pZ[3] = -60;
+
+         svc.updateSnapshot();
+         this.assertEqual(svc.evaluateAction(2), LadderMatchAIService.ACT_FETCH_LADDER, "P2 starts fetching off-center ladder 1");
+         this.assertEqual(svc.getClaimedLadder(2), 1, "P2 holds claim on ladder 1");
+
+         // Simulate P2 stuck at exact same spot (70, 70) for 40 ticks (ropes/obstacle blocking!)
+         for (var t:int = 0; t < 40; t++)
+         {
+            svc.updateSnapshot();
+            svc.evaluateAction(2);
+         }
+
+         // P2 must temporarily abandon ladder 1 (cooldown/blacklist) instead of looping forever!
+         this.assertTrue(svc.getClaimedLadder(2) != 1, "stuck P2 releases claim on ladder 1");
+         this.assertEqual(svc.isLadderOnCooldownForAI(2, 1), true, "ladder 1 is temporarily on cooldown for stuck P2");
+         // Meanwhile P3 (not stuck) CAN still claim ladder 1!
+         this.assertEqual(svc.isLadderOnCooldownForAI(3, 1), false, "other AI P3 is not blocked from ladder 1");
+
+         // Stuck while carrying a ladder -> must drop it instead of wrestling the ropes forever!
+         host.pCarrying[4] = 2;
+         host.iCarrier[2] = 4;
+         host.pX[4] = 130; host.pZ[4] = 10; host.pGround[4] = 2;
+         for (var t2:int = 0; t2 < 40; t2++)
+         {
+            svc.updateSnapshot();
+            svc.evaluateAction(4);
+         }
+         this.assertEqual(svc.shouldAbandonCarriedLadder(4), true, "stuck carrier abandons ladder instead of looping at ropes");
+      }
    }
 }

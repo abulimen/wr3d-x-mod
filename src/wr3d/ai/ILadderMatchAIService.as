@@ -10,6 +10,10 @@ package wr3d.ai
       function evaluateAction(aiCyc:int):int;
       function shouldPreemptCurrentLock(aiCyc:int):Boolean;
       function shouldDropCarriedLadderAtCenter(aiCyc:int):Boolean;
+      function shouldAbandonCarriedLadder(aiCyc:int):Boolean;
+      function isLadderOnCooldownForAI(aiCyc:int, itemId:int):Boolean;
+      function canAttemptPickup(aiCyc:int, itemId:int):Boolean;
+      function recordPickupAttempt(aiCyc:int, itemId:int):void;
       function getTargetClimber(aiCyc:int):int;
       function getClaimedLadder(aiCyc:int):int;
       function getCenteredLadder():int;

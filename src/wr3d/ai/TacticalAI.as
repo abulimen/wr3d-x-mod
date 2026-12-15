@@ -1135,12 +1135,13 @@ package wr3d.ai
                else if (ladAct == LadderMatchAIService.ACT_CARRY_TO_CENTER)
                {
                   // Deliberately steer carried ladder into ring center (0,0) and set it upright!
+                  // If stuck (e.g. blocked by ropes/apron), drop it temporarily instead of looping forever!
                   this._host.pAgenda[cyc] = 0;
                   this._host.pGoalX[cyc] = 0;
                   this._host.pGoalZ[cyc] = 0;
                   this._host.pTX[cyc] = 0;
                   this._host.pTZ[cyc] = 0;
-                  if (ladAI.shouldDropCarriedLadderAtCenter(cyc))
+                  if (ladAI.shouldDropCarriedLadderAtCenter(cyc) || ladAI.shouldAbandonCarriedLadder(cyc))
                   {
                      this._host.pPickUp[cyc] = -1;
                   }
@@ -1224,9 +1225,13 @@ package wr3d.ai
                      this._host.pRun[cyc] = 1;
                      if (Math.abs(this._host.pGround[cyc] - this._host.iGround[fetchLad]) < 2 && this._host.pCarrying[cyc] == 0)
                      {
-                        var distFetch:Number = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.iX[fetchLad], this._host.iZ[fetchLad]);
-                        if (distFetch < 26 && (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
+                        // Only trigger pickup anim 140 when genuinely inside the item's pickup box AND off retry cooldown
+                        // (prevents infinite bending-over loop when ropes block the ladder!)
+                        if (this._host.InsideItem(fetchLad, this._host.pX[cyc], this._host.pZ[cyc], 5) &&
+                           ladAI.canAttemptPickup(cyc, fetchLad) &&
+                           (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
                         {
+                           ladAI.recordPickupAttempt(cyc, fetchLad);
                            this._host.ChangeAnim(cyc, 140);
                         }
                      }

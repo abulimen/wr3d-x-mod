@@ -20,6 +20,9 @@ package wr3d.ai
       public static const CLIMB_DEBOUNCE_TICKS:int = 3;
       public static const ALARM_COMMIT_TICKS:int = 20;
       public static const CLAIM_TTL_TICKS:int = 90;
+      public static const STUCK_TICKS_LIMIT:int = 35;
+      public static const LADDER_COOLDOWN_TICKS:int = 90;
+      public static const PICKUP_RETRY_TICKS:int = 22;
 
       private var _host:Object;
       private var _tick:int;
@@ -29,6 +32,13 @@ package wr3d.ai
       private var _alarmTarget:Array;
       private var _claims:Array;
       private var _claimExpiry:Array;
+      private var _anchorX:Array;
+      private var _anchorZ:Array;
+      private var _stuckTicks:Array;
+      private var _abandonCarry:Array;
+      private var _ladderCooldown:Object;
+      private var _lastPickupTick:Array;
+      private var _pickupFails:Object;
 
       private var _activeClimbers:Array;
       private var _centeredLadder:int;
@@ -52,6 +62,13 @@ package wr3d.ai
          this._alarmTarget = [];
          this._claims = [];
          this._claimExpiry = [];
+         this._anchorX = [];
+         this._anchorZ = [];
+         this._stuckTicks = [];
+         this._abandonCarry = [];
+         this._ladderCooldown = {};
+         this._lastPickupTick = [];
+         this._pickupFails = {};
          this._activeClimbers = [];
          this._centeredLadder = 0;
          this._inRingIntactLadders = [];
@@ -267,6 +284,65 @@ package wr3d.ai
          return true;
       }
 
+      public function isLadderOnCooldownForAI(aiCyc:int, itemId:int):Boolean
+      {
+         var key:String = aiCyc + "_" + itemId;
+         var exp:int = this._ladderCooldown[key] != null ? int(this._ladderCooldown[key]) : 0;
+         return exp > this._tick;
+      }
+
+      private function setLadderCooldownForAI(aiCyc:int, itemId:int, duration:int):void
+      {
+         var key:String = aiCyc + "_" + itemId;
+         this._ladderCooldown[key] = this._tick + duration;
+         this._pickupFails[key] = 0;
+      }
+
+      public function shouldAbandonCarriedLadder(aiCyc:int):Boolean
+      {
+         if (aiCyc <= 0)
+         {
+            return false;
+         }
+         return this.safeInt(this._abandonCarry, aiCyc) > 0;
+      }
+
+      public function canAttemptPickup(aiCyc:int, itemId:int):Boolean
+      {
+         if (aiCyc <= 0 || itemId <= 0)
+         {
+            return false;
+         }
+         if (this.isLadderOnCooldownForAI(aiCyc, itemId))
+         {
+            return false;
+         }
+         var lastTick:int = this.safeInt(this._lastPickupTick, aiCyc);
+         return (this._tick - lastTick) >= PICKUP_RETRY_TICKS;
+      }
+
+      public function recordPickupAttempt(aiCyc:int, itemId:int):void
+      {
+         if (aiCyc <= 0 || itemId <= 0)
+         {
+            return;
+         }
+         this._lastPickupTick[aiCyc] = this._tick;
+         var key:String = aiCyc + "_" + itemId;
+         var fails:int = (this._pickupFails[key] != null ? int(this._pickupFails[key]) : 0) + 1;
+         this._pickupFails[key] = fails;
+         if (fails >= 2)
+         {
+            // Failed to pick up this ladder twice (e.g. ropes blocking) -> temporarily abandon!
+            this.setLadderCooldownForAI(aiCyc, itemId, LADDER_COOLDOWN_TICKS);
+            if (this.safeInt(this._claims, itemId) == aiCyc)
+            {
+               this._claims[itemId] = 0;
+               this._claimExpiry[itemId] = 0;
+            }
+         }
+      }
+
       private function releaseClaimsByOwner(ownerCyc:int):void
       {
          for (var it:int = 1; it < this._claims.length; it++)
@@ -304,6 +380,63 @@ package wr3d.ai
                {
                   this._claims[ci] = 0;
                   this._claimExpiry[ci] = 0;
+               }
+            }
+         }
+
+         // 1b. Track per-wrestler movement progress to detect stuck AI loops (e.g. blocked by ropes/apron)
+         for (var sp:int = 1; sp <= noPlays; sp++)
+         {
+            if (!this._host.pActive || int(this._host.pActive[sp]) <= 0)
+            {
+               this._stuckTicks[sp] = 0;
+               this._abandonCarry[sp] = 0;
+               continue;
+            }
+            var curX:Number = Number(this._host.pX[sp]);
+            var curZ:Number = Number(this._host.pZ[sp]);
+            var isDoingLadderLogistics:Boolean = (this.getClaimedLadder(sp) > 0) ||
+               (this._host.pCarrying && int(this._host.pCarrying[sp]) > 0 && this.isLadderItem(int(this._host.pCarrying[sp])));
+
+            if (!isDoingLadderLogistics || this.isStunned(sp) || this.isClimbingLadder(sp))
+            {
+               this._anchorX[sp] = curX;
+               this._anchorZ[sp] = curZ;
+               this._stuckTicks[sp] = 0;
+               if (!this._host.pCarrying || int(this._host.pCarrying[sp]) == 0)
+               {
+                  this._abandonCarry[sp] = 0;
+               }
+               continue;
+            }
+
+            if (this._anchorX[sp] == null || this.dist2D(curX, curZ, Number(this._anchorX[sp]), Number(this._anchorZ[sp])) >= 6)
+            {
+               this._anchorX[sp] = curX;
+               this._anchorZ[sp] = curZ;
+               this._stuckTicks[sp] = 0;
+               this._abandonCarry[sp] = 0;
+            }
+            else
+            {
+               this._stuckTicks[sp] = this.safeInt(this._stuckTicks, sp) + 1;
+               if (this.safeInt(this._stuckTicks, sp) >= STUCK_TICKS_LIMIT)
+               {
+                  // Stuck trying to fetch, repair, or carry a ladder -> temporarily abandon it!
+                  var carriedId:int = this._host.pCarrying ? int(this._host.pCarrying[sp]) : 0;
+                  if (carriedId > 0 && this.isLadderItem(carriedId))
+                  {
+                     this._abandonCarry[sp] = 1;
+                     this.setLadderCooldownForAI(sp, carriedId, LADDER_COOLDOWN_TICKS);
+                  }
+                  var claimedId:int = this.getClaimedLadder(sp);
+                  if (claimedId > 0)
+                  {
+                     this.setLadderCooldownForAI(sp, claimedId, LADDER_COOLDOWN_TICKS);
+                     this._claims[claimedId] = 0;
+                     this._claimExpiry[claimedId] = 0;
+                  }
+                  this._stuckTicks[sp] = 0;
                }
             }
          }
@@ -575,6 +708,10 @@ package wr3d.ai
          for (var i:int = 0; i < list.length; i++)
          {
             var id:int = int(list[i]);
+            if (this.isLadderOnCooldownForAI(aiCyc, id))
+            {
+               continue;
+            }
             var existingOwner:int = this.safeInt(this._claims, id);
             if (existingOwner > 0 && existingOwner != aiCyc)
             {
@@ -651,9 +788,10 @@ package wr3d.ai
             return ACT_REPAIR_LADDER;
          }
 
-         // Priority 7: Fetch an off-center in-ring ladder, or deliberately go outside to fetch a ringside ladder!
+         // Priority 7: Fetch an off-center in-ring ladder; only go outside for a ringside ladder
+         // if there is NO intact ladder in the ring (or occasionally if not stuck).
          var fetchId:int = this.findBestUnclaimed(this._inRingIntactLadders, aiCyc, false);
-         if (fetchId == 0)
+         if (fetchId == 0 && this._inRingIntactLadders.length == 0)
          {
             fetchId = this.findBestUnclaimed(this._ringsideLadders, aiCyc, false);
          }
