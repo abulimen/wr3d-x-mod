@@ -1201,6 +1201,8 @@ package wr3d.ai
                         if (distRep < 30 && (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
                         {
                            ladAI.repairLadder(repLad);
+                           this._host.ChangeAnim(cyc, 143);
+                           this._host.MeasureItem(repLad);
                            this._host.ProduceSound(this._host.iSound[this._host.iType[repLad]], this._host.iX[repLad], this._host.iZ[repLad], 0.7);
                            this._host.RockItem(repLad, 0, 0);
                         }

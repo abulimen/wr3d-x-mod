@@ -66,7 +66,12 @@ package wr3d.ai
          {
             return false;
          }
-         if (!this._host.iActive || this._host.iActive[itemId] <= 0)
+         if (this._host.no_items != null && itemId > int(this._host.no_items))
+         {
+            return false;
+         }
+         // Note: WR3D does NOT have an iActive array; only check it if a test harness defines it
+         if (this._host.iActive != null && int(this._host.iActive[itemId]) <= 0)
          {
             return false;
          }
@@ -78,10 +83,11 @@ package wr3d.ai
          if (this._host.iName && this._host.iName[t] != null)
          {
             var nm:String = String(this._host.iName[t]).toLowerCase();
-            if (nm.indexOf("ladder") >= 0)
+            if (nm.indexOf("ladder") >= 0 && nm.indexOf("table") < 0)
             {
                return true;
             }
+            return false;
          }
          return t == 8 || t == 9;
       }
@@ -133,7 +139,7 @@ package wr3d.ai
          }
          if (this._host.iAnim)
          {
-            this._host.iAnim[itemId] = 0;
+            this._host.iAnim[itemId] = 20;
          }
          if (this._host.iAnimTim)
          {

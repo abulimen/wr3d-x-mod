@@ -43,7 +43,7 @@ package
          h.pGrappling = [0, 0, 0, 0, 0];
          h.pGrappler = [0, 0, 0, 0, 0];
          h.pPinning = [0, 0, 0, 0, 0];
-         h.iActive = [0, 1, 1];
+         // Note: Real WR3D host does NOT have iActive! Keep it absent in test mock too!
          h.iType = [0, 8, 8];
          h.iName = [];
          h.iName[8] = "Big Ladder";
