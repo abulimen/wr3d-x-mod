@@ -5427,14 +5427,14 @@ package wr3d.core
          if (this._host.no_refs == 1)
          {
             this._host.nameX[this._host.no_wrestlers + 1] = 300;
-            this._host.nameY[this._host.no_wrestlers + 1] = 365;
+            this._host.nameY[this._host.no_wrestlers + 1] = 348;
          }
          if (this._host.no_refs == 2)
          {
             this._host.nameX[this._host.no_wrestlers + 1] = 300 - 130;
-            this._host.nameY[this._host.no_wrestlers + 1] = 365;
+            this._host.nameY[this._host.no_wrestlers + 1] = 348;
             this._host.nameX[this._host.no_wrestlers + 2] = 300 + 130;
-            this._host.nameY[this._host.no_wrestlers + 2] = 365;
+            this._host.nameY[this._host.no_wrestlers + 2] = 348;
          }
          if (this._host.screenPage == 2)
          {

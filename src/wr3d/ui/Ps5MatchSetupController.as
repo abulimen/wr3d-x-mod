@@ -83,6 +83,7 @@ package wr3d.ui
             {key: "Q / E", label: "TABS"},
             {key: "ARROWS", label: "NAV / ADJUST"},
             {key: "ENTER", label: "SELECT"},
+            {key: "R", label: "SHUFFLE"},
             {key: "P", label: "PLAY"},
             {key: "ESC", label: "EXIT"}
          ];
@@ -172,6 +173,15 @@ package wr3d.ui
          {
             this._usingKeyboard = true;
             this._pendingTab = (page < 5) ? (page + 1) : 2;
+         }
+         else if (kc == Keyboard.R)
+         {
+            this._usingKeyboard = true;
+            if (int(this._host.gotim) > 5 && int(this._host.keytim) <= 0)
+            {
+               if (this._host.sSwing != null) this._host.sSwing.play();
+               this._host.go = 5; // Shuffle / randomize match (same as clicking ONE ON ONE)
+            }
          }
          else if (kc == Keyboard.P)
          {

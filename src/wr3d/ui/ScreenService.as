@@ -6123,8 +6123,8 @@ package wr3d.ui
                {
                   this._host.menuVariable[this._host.n] = this._host.textReward[this._host.matchReward];
                }
-               this._host.DisplayText(1, this._host.DescribeRules(1), 300 * this._host.resX, 355 * this._host.resY, 1, this._host.fontComic, 14, 1, 10027008, 10027008, 100);
-               this._host.DisplayText(2, this._host.DescribeRules(2), 300 * this._host.resX, 375 * this._host.resY, 1, this._host.fontComic, 14, 1, 10027008, 10027008, 100);
+               this._host.DisplayText(1, this._host.DescribeRules(1), 300 * this._host.resX, 338 * this._host.resY, 1, this._host.fontComic, 14, 1, 10027008, 10027008, 100);
+               this._host.DisplayText(2, this._host.DescribeRules(2), 300 * this._host.resX, 356 * this._host.resY, 1, this._host.fontComic, 14, 1, 10027008, 10027008, 100);
             }
             this._host.gCash.visible = false;
             if (this._host.screenPage == 5 || this._host.gotim < 0 && this._host.lastPage == 5)
@@ -6809,11 +6809,11 @@ package wr3d.ui
          }
          if (this._host.no_refs == 1)
          {
-            this._host.DisplayText(4, "Referee", 300 * this._host.resX, 332 * this._host.resY, 1, this._host.fontRevolution, 20, 0, 13609027, 0, 100);
+            this._host.DisplayText(4, "Referee", 300 * this._host.resX, 316 * this._host.resY, 1, this._host.fontRevolution, 20, 0, 13609027, 0, 100);
          }
          if (this._host.no_refs > 1)
          {
-            this._host.DisplayText(4, "Referees", 300 * this._host.resX, 332 * this._host.resY, 1, this._host.fontRevolution, 20, 0, 13609027, 0, 100);
+            this._host.DisplayText(4, "Referees", 300 * this._host.resX, 316 * this._host.resY, 1, this._host.fontRevolution, 20, 0, 13609027, 0, 100);
          }
       }
 
