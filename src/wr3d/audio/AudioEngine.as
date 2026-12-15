@@ -12,15 +12,21 @@ package wr3d.audio
    public class AudioEngine implements IAudioMixer
    {
       private var _host:Object;
+      private var _jukebox:MenuJukeboxService;
 
       public function AudioEngine(host:Object)
       {
          this._host = host;
+         this._jukebox = new MenuJukeboxService();
       }
 
       public function StopSounds():void
       {
-         if (this._host.chThemePlaying > 0)
+         if (this._jukebox != null && this._jukebox.isPlaying())
+         {
+            this._jukebox.stop();
+         }
+         if (this._host.chThemePlaying > 0 && this._host.chTheme != null)
          {
             this._host.chThemePause = this._host.chTheme.position;
          }
@@ -428,6 +434,23 @@ package wr3d.audio
          {
             this.StopDeviceSong();
          }
+         // Menu background music (theme == 1): run seamless crossfading 2K26 Menu Jukebox!
+         if (theme == 1 && this._jukebox != null && this._jukebox.isAvailable())
+         {
+            if (this._host.chTheme != null)
+            {
+               this._host.chTheme.stop();
+               this._host.chTheme = null;
+            }
+            this._host.chThemePlaying = 1;
+            this._host.chThemeVol = vol;
+            this._jukebox.startOrContinue(vol);
+            return;
+         }
+         if (this._jukebox != null && this._jukebox.isPlaying())
+         {
+            this._jukebox.stop();
+         }
          if (this._host.chTheme != null)
          {
             this._host.chTheme.stop();
@@ -455,6 +478,10 @@ package wr3d.audio
 
       public function ChangeMusicVol(vol:Number):void
       {
+         if (this._jukebox != null && this._jukebox.isPlaying())
+         {
+            this._jukebox.setVolume(vol);
+         }
          if (this._host.chThemePlaying > 0)
          {
             this._host.sTransform.volume = vol;
@@ -472,6 +499,10 @@ package wr3d.audio
 
       public function StopTheme():void
       {
+         if (this._jukebox != null && this._jukebox.isPlaying())
+         {
+            this._jukebox.stop();
+         }
          if (this._host.chThemePlaying < 0)
          {
             this.StopDeviceSong();
