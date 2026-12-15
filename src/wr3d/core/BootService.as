@@ -24,8 +24,11 @@ package wr3d.core
    import flash.filters.*;
    import flash.geom.*;
    import wr3d.ui.MenuAssets;
+   import wr3d.ui.Ps5DisplayMenu;
    import wr3d.ui.Ps5MainMenu;
    import wr3d.ui.Ps5OptionsMenu;
+   import wr3d.ui.Ps5ScreenChrome;
+   import wr3d.ui.Ps5ShowsMenu;
    import flash.media.*;
    import flash.net.*;
    import flash.net.drm.*;
@@ -4564,97 +4567,13 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
-         this._host.addChild(this._host.gBackground);
-         this._host.menuArrow[0] = new BackArrow();
-         this._host.addChild(this._host.menuArrow[0]);
-         this._host.menuArrow[0].scaleX = this._host.resX;
-         this._host.menuArrow[0].scaleY = this._host.resY;
-         this._host.menuArrow[0].x = 55 * this._host.resX;
-         this._host.menuArrow[0].y = 45 * this._host.resY;
-         this._host.ChangeColour(this._host.menuArrow[0], 1.25, 0.1, 0.1);
-         this._host.menuArrow[0].alpha = 0.05;
-         this._host.listX = 300;
-         this._host.listY = 40;
-         this._host.spacing = 40;
-         if (this._host.optTV > 0)
+         if (this._host.ps5Display != null)
          {
-            this._host.offsetX = 137;
+            this._host.ps5Display.destroy();
+            this._host.ps5Display = null;
          }
-         else
-         {
-            this._host.offsetX = 142;
-         }
-         this._host.n = 1;
-         this._host.menuType[this._host.n] = 3;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Cast Limit";
-         this._host.listY += this._host.spacing;
-         this._host.n = 2;
-         this._host.menuType[this._host.n] = 3;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Models";
-         this._host.listY += this._host.spacing;
-         this._host.n = 3;
-         this._host.menuType[this._host.n] = 3;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Shadows";
-         this._host.listY += this._host.spacing + 5;
-         this._host.n = 4;
-         this._host.menuType[this._host.n] = 3;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Item Limit";
-         this._host.listY += this._host.spacing;
-         this._host.n = 5;
-         this._host.menuType[this._host.n] = 3;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Ropes";
-         this._host.listY += this._host.spacing;
-         this._host.n = 6;
-         this._host.menuType[this._host.n] = 3;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Arena";
-         this._host.listY += this._host.spacing;
-         this._host.n = 7;
-         this._host.menuType[this._host.n] = 3;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Lighting";
-         this._host.listY += this._host.spacing + 5;
-         this._host.n = 8;
-         this._host.menuType[this._host.n] = 3;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Meters";
-         this._host.listY += this._host.spacing;
-         if (this._host.optDevice <= 1 || this._host.optGamepad > 0)
-         {
-            this._host.n += 1;
-            this._host.menuType[this._host.n] = 3;
-            this._host.menuX[this._host.n] = this._host.listX;
-            this._host.menuY[this._host.n] = this._host.listY;
-            this._host.menuTitle[this._host.n] = "Key Prompts";
-            if (this._host.optGamepad > 0)
-            {
-               this._host.menuTitle[this._host.n] = "Button Prompts";
-            }
-         }
-         if (this._host.screenSize >= 5 && this._host.optDevice >= 2 && this._host.optDevice <= 4 && this._host.optControl > 0 && this._host.optGamepad <= 0)
-         {
-            this._host.n += 1;
-            this._host.menuType[this._host.n] = 3;
-            this._host.menuX[this._host.n] = this._host.listX;
-            this._host.menuY[this._host.n] = this._host.listY;
-            this._host.menuTitle[this._host.n] = "Button Size";
-         }
-         this._host.LoadMenuBoxes(this._host.n);
-         this._host.LoadTextFields(10);
+         this._host.ps5Display = new Ps5DisplayMenu(this._host);
+         this._host.addChild(this._host.ps5Display);
          this._host.foc = 1;
          this._host.oldFoc = this._host.foc;
          this._host.addEventListener(Event.ENTER_FRAME, this._host.DisplayScreen);
@@ -4770,69 +4689,13 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
-         this._host.addChild(this._host.gBackground);
-         this._host.menuArrow[0] = new BackArrow();
-         this._host.addChild(this._host.menuArrow[0]);
-         this._host.menuArrow[0].scaleX = this._host.resX;
-         this._host.menuArrow[0].scaleY = this._host.resY;
-         this._host.menuArrow[0].x = 55 * this._host.resX;
-         this._host.menuArrow[0].y = 45 * this._host.resY;
-         this._host.ChangeColour(this._host.menuArrow[0], 1.25, 0.1, 0.1);
-         this._host.menuArrow[0].alpha = 0.05;
-         this._host.listX = 300;
-         this._host.listY = 50;
-         this._host.spacing = 44;
-         this._host.n = 1;
-         this._host.menuType[this._host.n] = 1;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "The Revolution Begins";
-         this._host.listY += this._host.spacing;
-         this._host.n = 2;
-         this._host.menuType[this._host.n] = 1;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "War Games";
-         this._host.listY += this._host.spacing;
-         this._host.n = 3;
-         this._host.menuType[this._host.n] = 1;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Japan Tour";
-         this._host.listY += this._host.spacing;
-         this._host.n = 4;
-         this._host.menuType[this._host.n] = 1;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "USA Tour";
-         this._host.listY += this._host.spacing;
-         this._host.n = 5;
-         this._host.menuType[this._host.n] = 1;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "6 Sides Of Steal";
-         this._host.listY += this._host.spacing;
-         this._host.n = 6;
-         this._host.menuType[this._host.n] = 1;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "UK Tour";
-         this._host.listY += this._host.spacing;
-         this._host.n = 7;
-         this._host.menuType[this._host.n] = 1;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Satire Series";
-         this._host.listY += this._host.spacing;
-         this._host.n = 8;
-         this._host.menuType[this._host.n] = 1;
-         this._host.menuX[this._host.n] = this._host.listX;
-         this._host.menuY[this._host.n] = this._host.listY;
-         this._host.menuTitle[this._host.n] = "Mexico Tour";
-         this._host.listY += this._host.spacing;
-         this._host.LoadMenuBoxes(this._host.n);
-         this._host.LoadTextFields(10);
+         if (this._host.ps5Shows != null)
+         {
+            this._host.ps5Shows.destroy();
+            this._host.ps5Shows = null;
+         }
+         this._host.ps5Shows = new Ps5ShowsMenu(this._host);
+         this._host.addChild(this._host.ps5Shows);
          this._host.foc = 1;
          this._host.oldFoc = this._host.foc;
          this._host.addEventListener(Event.ENTER_FRAME, this._host.CardSelectScreen);
@@ -4873,10 +4736,12 @@ package wr3d.core
          }
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new CardBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_BROCK_ENTRANCE);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
+         var mw:Number = this._host.screenWidth > 0 ? Number(this._host.screenWidth) : 600 * Number(this._host.resX);
+         var mh:Number = this._host.screenHeight > 0 ? Number(this._host.screenHeight) : 400 * Number(this._host.resY);
+         this._host.ps5Chrome = Ps5ScreenChrome.createBroadcastBarChrome(mw, mh, true);
+         this._host.addChild(this._host.ps5Chrome);
          for (this._host.cyc = 0; this._host.cyc <= 16; ++this._host.cyc)
          {
             this._host.cardShape[this._host.cyc] = 1;
@@ -5229,10 +5094,12 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new TVBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_DREW);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
+         var rw:Number = this._host.screenWidth > 0 ? Number(this._host.screenWidth) : 600 * Number(this._host.resX);
+         var rh:Number = this._host.screenHeight > 0 ? Number(this._host.screenHeight) : 400 * Number(this._host.resY);
+         this._host.ps5Chrome = Ps5ScreenChrome.createRosterGridChrome(rw, rh, this._host.resX, this._host.resY, this._host.optTV, this._host.no_feds);
+         this._host.addChild(this._host.ps5Chrome);
          this._host.menuArrow[0] = new BackArrow();
          this._host.addChild(this._host.menuArrow[0]);
          this._host.menuArrow[0].scaleX = this._host.resX;
@@ -5326,10 +5193,12 @@ package wr3d.core
          this._host.screenLoaded = 0;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new TVBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_ROMAN);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
+         var cw:Number = this._host.screenWidth > 0 ? Number(this._host.screenWidth) : 600 * Number(this._host.resX);
+         var ch:Number = this._host.screenHeight > 0 ? Number(this._host.screenHeight) : 400 * Number(this._host.resY);
+         this._host.ps5Chrome = Ps5ScreenChrome.createBroadcastBarChrome(cw, ch, false);
+         this._host.addChild(this._host.ps5Chrome);
          this._host.LoadCamera();
          this._host.arena = this._host.scene.addChildFromFile("arenas/backstage/menu_bg.zf3d");
          this._host.arena.setPosition(0, -20, 100);
@@ -5485,10 +5354,12 @@ package wr3d.core
          this._host.go = 0;
          this._host.gotim = 0;
          this._host.keytim = 5;
-         this._host.gBackground = new Bitmap(new CardBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_BROCK_ENTRANCE);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
+         var mw:Number = this._host.screenWidth > 0 ? Number(this._host.screenWidth) : 600 * Number(this._host.resX);
+         var mh:Number = this._host.screenHeight > 0 ? Number(this._host.screenHeight) : 400 * Number(this._host.resY);
+         this._host.ps5Chrome = Ps5ScreenChrome.createBroadcastBarChrome(mw, mh, true);
+         this._host.addChild(this._host.ps5Chrome);
          this._host.screenPage = 2;
          this._host.foc = 1;
          this._host.oldFoc = this._host.foc;
@@ -6180,10 +6051,12 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new TVBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_ROMAN);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
+         var cw:Number = this._host.screenWidth > 0 ? Number(this._host.screenWidth) : 600 * Number(this._host.resX);
+         var ch:Number = this._host.screenHeight > 0 ? Number(this._host.screenHeight) : 400 * Number(this._host.resY);
+         this._host.ps5Chrome = Ps5ScreenChrome.createBroadcastBarChrome(cw, ch, false);
+         this._host.addChild(this._host.ps5Chrome);
          this._host.fed = this._host.charFed[this._host.gamChar];
          this._host.UpdateTVListings();
          this._host.RankTVShows();

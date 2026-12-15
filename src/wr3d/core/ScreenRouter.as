@@ -85,6 +85,11 @@ package wr3d.core
          {
             this.cleanupEditorFields();
          }
+         if (this._root.ps5Chrome != null && this._root.ps5Chrome.parent != null)
+         {
+            this._root.ps5Chrome.parent.removeChild(this._root.ps5Chrome);
+            this._root.ps5Chrome = null;
+         }
 
          var handler:Function = this._scenes[sceneName] as Function;
          if (handler == null)

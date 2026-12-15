@@ -213,6 +213,12 @@ package Game_fla
 
       public var ps5Options:Object;
 
+      public var ps5Display:Object;
+
+      public var ps5Shows:Object;
+
+      public var ps5Chrome:Object;
+
       public var offset:Number;
 
       public var offsetX:Number;

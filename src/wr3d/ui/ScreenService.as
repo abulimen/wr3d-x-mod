@@ -3887,6 +3887,19 @@ package wr3d.ui
       {
          if (this._host.screenPaused == 0)
          {
+            if (this._host.ps5Display != null)
+            {
+               this._host.ps5Display.tick();
+               if (this._host.screen != 3)
+               {
+                  this._host.SaveOptions();
+                  this._host.ps5Display.destroy();
+                  this._host.ps5Display = null;
+                  this._host.removeEventListener(Event.ENTER_FRAME, this._host.DisplayScreen);
+                  this._host._router.go("Redirect");
+               }
+               return;
+            }
             this._host.ResetText();
             if (this._host.optGamepad > 0)
             {
@@ -4255,6 +4268,18 @@ package wr3d.ui
       {
          if (this._host.screenPaused == 0)
          {
+            if (this._host.ps5Shows != null)
+            {
+               this._host.ps5Shows.tick();
+               if (this._host.screen != 12)
+               {
+                  this._host.ps5Shows.destroy();
+                  this._host.ps5Shows = null;
+                  this._host.removeEventListener(Event.ENTER_FRAME, this._host.CardSelectScreen);
+                  this._host._router.go("Redirect");
+               }
+               return;
+            }
             this._host.ResetText();
             if (this._host.optGamepad > 0)
             {
@@ -4830,6 +4855,11 @@ package wr3d.ui
                {
                   this._host.SaveDeviceRosters();
                }
+               if (this._host.ps5Chrome != null && this._host.ps5Chrome.parent != null)
+               {
+                  this._host.ps5Chrome.parent.removeChild(this._host.ps5Chrome);
+                  this._host.ps5Chrome = null;
+               }
                this._host.removeEventListener(Event.ENTER_FRAME, this._host.RosterSelectScreen);
                this._host._router.go("Redirect");
             }
@@ -5380,6 +5410,11 @@ package wr3d.ui
                   this._host.screen = 50;
                }
                this._host.searchChar = 0;
+               if (this._host.ps5Chrome != null && this._host.ps5Chrome.parent != null)
+               {
+                  this._host.ps5Chrome.parent.removeChild(this._host.ps5Chrome);
+                  this._host.ps5Chrome = null;
+               }
                this._host.removeEventListener(Event.ENTER_FRAME, this._host.CharSelectScreen);
                this._host._router.go("Redirect");
             }
@@ -6448,6 +6483,11 @@ package wr3d.ui
                   }
                   this._host.GenerateExhibition(this._host.fed);
                   this._host.screen = 14;
+               }
+               if (this._host.ps5Chrome != null && this._host.ps5Chrome.parent != null)
+               {
+                  this._host.ps5Chrome.parent.removeChild(this._host.ps5Chrome);
+                  this._host.ps5Chrome = null;
                }
                this._host.removeEventListener(Event.ENTER_FRAME, this._host.MatchSetupScreen);
                this._host._router.go("Redirect");
