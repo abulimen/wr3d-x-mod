@@ -5555,7 +5555,11 @@ package wr3d.arena
                   this._host.impactZ = this._host.LimbZ(cyc, 10);
                   this._host.impactY = this._host.LimbY(cyc, 10);
                   trace("handY=" + this._host.impactY + " weaponY=" + this._host.weapY[this._host.v]);
-                  if (this._host.weapHolder[this._host.v] > 0)
+                  if (this._host.v == this._host.matchTrophy && this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000)
+                  {
+                     this._host.rangeY = 20;
+                  }
+                  else if (this._host.weapHolder[this._host.v] > 0)
                   {
                      this._host.rangeY = 10;
                   }
@@ -5565,7 +5569,11 @@ package wr3d.arena
                   }
                   if (this._host.impactY > this._host.weapY[this._host.v] - this._host.rangeY && this._host.impactY < this._host.weapY[this._host.v] + this._host.rangeY)
                   {
-                     if (this._host.weapHolder[this._host.v] > 0)
+                     if (this._host.v == this._host.matchTrophy && this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000)
+                     {
+                        this._host.range = Math.max(26, this._host.weapSize[this._host.weapType[this._host.v]]);
+                     }
+                     else if (this._host.weapHolder[this._host.v] > 0)
                      {
                         this._host.range = this._host.weapSize[this._host.weapType[this._host.v]];
                      }

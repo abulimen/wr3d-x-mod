@@ -1059,35 +1059,51 @@ package wr3d.ai
                var ladAct:int = ladAI.evaluateAction(cyc);
                if (ladAct == LadderMatchAIService.ACT_KEEP_CLIMBING)
                {
-                  // Keep pGoalX/pGoalZ strictly IN FRONT of the climber along pPlatformA so
-                  // AnimationService.as:746 NEVER reverses them down the ladder!
                   var climbPlat:int = int(this._host.pPlatform[cyc]) - 100;
-                  if (climbPlat > 0 && climbPlat <= this._host.no_items)
+                  var trophyDist:Number = 9999;
+                  if (this._host.matchTrophy > 0)
                   {
-                     this._host.pGoalX[cyc] = this._host.iX[climbPlat] + this._host.AdvanceX(this._host.pPlatformA[cyc], 15);
-                     this._host.pGoalZ[cyc] = this._host.iZ[climbPlat] + this._host.AdvanceZ(this._host.pPlatformA[cyc], 15);
+                     trophyDist = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[this._host.matchTrophy], this._host.weapZ[this._host.matchTrophy]);
+                  }
+                  var atLadderTop:Boolean = (this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000 &&
+                     (this._host.pStep[cyc] >= 5 || this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 97 || this._host.pAnim[cyc] == 151));
+                  if (atLadderTop && this._host.matchTrophy > 0 && trophyDist < 38)
+                  {
+                     // Hold position at the top of the ladder (do NOT walk off or climb down!) and grab the prize!
+                     this._host.pGoalX[cyc] = this._host.pX[cyc];
+                     this._host.pGoalZ[cyc] = this._host.pZ[cyc];
+                     this._host.pTX[cyc] = this._host.pX[cyc];
+                     this._host.pTZ[cyc] = this._host.pZ[cyc];
+                     this._host.pAgenda[cyc] = 0;
+                     this._host.pAttack[cyc] = 0;
+                     this._host.pGrapple[cyc] = 0;
+                     this._host.pPickUp[cyc] = 100 + this._host.matchTrophy;
+                     if (this._host.pHolding[cyc] == 0 && this._host.pAnim[cyc] != 150 && this._host.pAnim[cyc] != 151)
+                     {
+                        this._host.ChangeAnim(cyc, 151);
+                        this._host.pTravel[cyc] = 1;
+                     }
                   }
                   else
                   {
-                     this._host.pGoalX[cyc] = 0;
-                     this._host.pGoalZ[cyc] = 0;
-                  }
-                  this._host.pTX[cyc] = this._host.pGoalX[cyc];
-                  this._host.pTZ[cyc] = this._host.pGoalZ[cyc];
-                  this._host.pAgenda[cyc] = 0;
-                  if (this._host.matchTrophy > 0)
-                  {
-                     this._host.pPickUp[cyc] = 100 + this._host.matchTrophy;
-                     // At the top of the ladder (step >= 5 or kneeling on top anim 97) near the prize,
-                     // immediately reach overhead (anim 151) to grab the belt/briefcase!
-                     if ((this._host.pStep[cyc] >= 5 || this._host.pAnim[cyc] == 97) && this._host.pHolding[cyc] == 0 &&
-                        this._host.pAnim[cyc] != 150 && this._host.pAnim[cyc] != 151)
+                     // Still climbing up: keep pGoalX/pGoalZ strictly IN FRONT of the climber along pPlatformA
+                     // so AnimationService NEVER reverses them down the ladder!
+                     if (climbPlat > 0 && climbPlat <= this._host.no_items)
                      {
-                        var trophyDist:Number = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[this._host.matchTrophy], this._host.weapZ[this._host.matchTrophy]);
-                        if (trophyDist < 42)
-                        {
-                           this._host.ChangeAnim(cyc, 151);
-                        }
+                        this._host.pGoalX[cyc] = this._host.iX[climbPlat] + this._host.AdvanceX(this._host.pPlatformA[cyc], 15);
+                        this._host.pGoalZ[cyc] = this._host.iZ[climbPlat] + this._host.AdvanceZ(this._host.pPlatformA[cyc], 15);
+                     }
+                     else
+                     {
+                        this._host.pGoalX[cyc] = 0;
+                        this._host.pGoalZ[cyc] = 0;
+                     }
+                     this._host.pTX[cyc] = this._host.pGoalX[cyc];
+                     this._host.pTZ[cyc] = this._host.pGoalZ[cyc];
+                     this._host.pAgenda[cyc] = 0;
+                     if (this._host.matchTrophy > 0)
+                     {
+                        this._host.pPickUp[cyc] = 100 + this._host.matchTrophy;
                      }
                   }
                }
@@ -1460,6 +1476,15 @@ package wr3d.ai
                      {
                         intensity *= 100;
                      }
+                  }
+               }
+               if (this._host.matchTrophy > 0 && this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000)
+               {
+                  // Never dive off a centered ladder onto opponents when the prize is right overhead!
+                  var goalDistDive:Number = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[this._host.matchTrophy], this._host.weapZ[this._host.matchTrophy]);
+                  if (goalDistDive < 42)
+                  {
+                     intensity += 100000;
                   }
                }
                if (this._host.matchPreset == 28)
