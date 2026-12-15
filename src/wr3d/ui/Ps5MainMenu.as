@@ -65,6 +65,7 @@ package wr3d.ui
       private var _currentPage:int;
       private var _inputCooldown:int;
       private var _enterFrameCount:int;
+      private var _input:Ps5KeyInput;
 
       // Bottom console prompt bar
       private var _promptLayer:Sprite;
@@ -97,8 +98,8 @@ package wr3d.ui
          if (this._host.stage != null)
          {
             this._host.stage.frameRate = 45;
-            this._host.stage.addEventListener(KeyboardEvent.KEY_DOWN, this.onKeyDown, false, 0, true);
          }
+         this._input = new Ps5KeyInput(this._host.stage, this._host, this.onInputAction);
       }
 
       private function buildLayers():void
@@ -669,29 +670,10 @@ package wr3d.ui
             if (bdr) bdr.alpha += ((isFocused ? 1.0 : 0.0) - bdr.alpha) * 0.25;
          }
 
-         // 5. Gamepad / WR3D virtual input polling
-         if (this._inputCooldown <= 0)
+         // 5. Edge-triggered PS5 keyboard + gamepad input (1 press = 1 move, zero double-firing)
+         if (this._input != null)
          {
-            if (int(this._host.cLeft) > 0)
-            {
-               this.focusCard(this._selectedIndex - 1, true);
-               this._inputCooldown = 6;
-            }
-            else if (int(this._host.cRight) > 0)
-            {
-               this.focusCard(this._selectedIndex + 1, true);
-               this._inputCooldown = 6;
-            }
-            else if (int(this._host.cAction) > 0)
-            {
-               this.activateSelected();
-               this._inputCooldown = 10;
-            }
-            else if (int(this._host.cExit) > 0)
-            {
-               this.handleBack();
-               this._inputCooldown = 10;
-            }
+            this._input.tick();
          }
       }
 
@@ -723,30 +705,26 @@ package wr3d.ui
          this.handleBack();
       }
 
-      private function onKeyDown(e:KeyboardEvent):void
+      private function onInputAction(act:String):void
       {
          if (!this._active || this._inputCooldown > 0) return;
-         if (e.keyCode == Keyboard.LEFT || e.keyCode == Keyboard.A)
+         if (act == "left" || act == "up")
          {
             this.focusCard(this._selectedIndex - 1, true);
-            this._inputCooldown = 4;
          }
-         else if (e.keyCode == Keyboard.RIGHT || e.keyCode == Keyboard.D)
+         else if (act == "right" || act == "down")
          {
             this.focusCard(this._selectedIndex + 1, true);
-            this._inputCooldown = 4;
          }
-         else if (e.keyCode == Keyboard.ENTER || e.keyCode == Keyboard.SPACE)
+         else if (act == "select")
          {
             this.activateSelected();
-            this._inputCooldown = 8;
          }
-         else if (e.keyCode == Keyboard.ESCAPE || e.keyCode == Keyboard.BACKSPACE)
+         else if (act == "back")
          {
             this.handleBack();
-            this._inputCooldown = 8;
          }
-         else if (e.keyCode == Keyboard.O || e.keyCode == Keyboard.Y)
+         else if (act == "options")
          {
             if (this._host.sProceed != null) this._host.sProceed.play();
             this._host.screen = 2;
@@ -940,9 +918,13 @@ package wr3d.ui
       public function destroy():void
       {
          this._active = false;
+         if (this._input != null)
+         {
+            this._input.destroy();
+            this._input = null;
+         }
          if (this._host && this._host.stage != null)
          {
-            this._host.stage.removeEventListener(KeyboardEvent.KEY_DOWN, this.onKeyDown);
             this._host.stage.frameRate = (this._host.optFrameRate > 0) ? int(this._host.optFrameRate) : 15;
          }
          if (this.parent != null)

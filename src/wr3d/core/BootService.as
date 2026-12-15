@@ -24,9 +24,11 @@ package wr3d.core
    import flash.filters.*;
    import flash.geom.*;
    import wr3d.ui.MenuAssets;
+   import wr3d.ui.Ps5CharSelectMenu;
    import wr3d.ui.Ps5DisplayMenu;
    import wr3d.ui.Ps5MainMenu;
    import wr3d.ui.Ps5OptionsMenu;
+   import wr3d.ui.Ps5RosterMenu;
    import wr3d.ui.Ps5ScreenChrome;
    import wr3d.ui.Ps5ShowsMenu;
    import flash.media.*;
@@ -5094,56 +5096,8 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_DREW);
-         this._host.addChild(this._host.gBackground);
-         var rw:Number = this._host.screenWidth > 0 ? Number(this._host.screenWidth) : 600 * Number(this._host.resX);
-         var rh:Number = this._host.screenHeight > 0 ? Number(this._host.screenHeight) : 400 * Number(this._host.resY);
-         this._host.ps5Chrome = Ps5ScreenChrome.createRosterGridChrome(rw, rh, this._host.resX, this._host.resY, this._host.optTV, this._host.no_feds);
-         this._host.addChild(this._host.ps5Chrome);
-         this._host.menuArrow[0] = new BackArrow();
-         this._host.addChild(this._host.menuArrow[0]);
-         this._host.menuArrow[0].scaleX = this._host.resX;
-         this._host.menuArrow[0].scaleY = this._host.resY;
-         this._host.menuArrow[0].x = 55 * this._host.resX;
-         this._host.menuArrow[0].y = 45 * this._host.resY;
-         this._host.ChangeColour(this._host.menuArrow[0], 1.25, 0.1, 0.1);
-         this._host.menuArrow[0].alpha = 0.05;
-         this._host.gSearchIcon = new SearchIcon();
-         this._host.addChild(this._host.gSearchIcon);
-         this._host.gSearchIcon.scaleX = this._host.resX;
-         this._host.gSearchIcon.scaleY = this._host.resY;
-         this._host.gSearchIcon.x = 555 * this._host.resX;
-         this._host.gSearchIcon.y = 45 * this._host.resY;
-         if (this._host.screenAgenda == 3)
-         {
-            this._host.gSearchIcon.visible = false;
-         }
-         this._host.gFed = new Array();
-         if (this._host.optTV > 0)
-         {
-            this._host.offset = 5;
-         }
-         else
-         {
-            this._host.offset = 0;
-         }
-         this._host.listX = 60 + this._host.offset;
-         this._host.listY = 82 - this._host.offset;
          for (this._host.cyc = 1; this._host.cyc <= this._host.no_feds; ++this._host.cyc)
          {
-            this._host.gFed[this._host.cyc] = new FedClip();
-            this._host.addChild(this._host.gFed[this._host.cyc]);
-            this._host.gFed[this._host.cyc].scaleX = 0.25 * this._host.resX;
-            this._host.gFed[this._host.cyc].scaleY = 0.25 * this._host.resY;
-            this._host.gFed[this._host.cyc].x = this._host.listX * this._host.resX;
-            this._host.gFed[this._host.cyc].y = this._host.listY * this._host.resY;
-            this._host.gFed[this._host.cyc].gotoAndStop(this._host.cyc);
-            this._host.listX += 195 - this._host.offset;
-            if (this._host.listX > 600)
-            {
-               this._host.listY += 83 - this._host.offset;
-               this._host.listX = 60 + this._host.offset;
-            }
             this._host.fedBlocked[this._host.cyc] = 0;
             if (this._host.screenAgenda == 3)
             {
@@ -5160,27 +5114,16 @@ package wr3d.core
                   this._host.fedBlocked[this._host.cyc] = 1;
                }
             }
-            if (this._host.fedBlocked[this._host.cyc] > 0 || this._host.optGamepad > 0)
-            {
-               this._host.ChangeColour(this._host.gFed[this._host.cyc], 0.5, 0.5, 0.5);
-            }
          }
-         if (this._host.fed > 0)
-         {
-            this._host.foc = this._host.fed;
-         }
-         else
-         {
-            this._host.foc = 1;
-         }
+         this._host.foc = (this._host.fed > 0) ? this._host.fed : 1;
          this._host.oldFoc = this._host.foc;
-         this._host.LoadTextFields(10);
-         this._host.stringer = "Please select a roster:";
-         if (this._host.screenAgenda == 1 && this._host.moveFoc > 0)
+         if (this._host.ps5Roster != null)
          {
-            this._host.stringer = "Please select a new roster:";
+            this._host.ps5Roster.destroy();
+            this._host.ps5Roster = null;
          }
-         this._host.DisplayText(0, this._host.stringer, 105 * this._host.resX, 55 * this._host.resY, 0, this._host.fontRevolution, 40, 1, 16777215, 0, 100);
+         this._host.ps5Roster = new Ps5RosterMenu(this._host);
+         this._host.addChild(this._host.ps5Roster);
          this._host.addEventListener(Event.ENTER_FRAME, this._host.RosterSelectScreen);
       }
 
@@ -5193,44 +5136,12 @@ package wr3d.core
          this._host.screenLoaded = 0;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_ROMAN);
-         this._host.addChild(this._host.gBackground);
-         var cw:Number = this._host.screenWidth > 0 ? Number(this._host.screenWidth) : 600 * Number(this._host.resX);
-         var ch:Number = this._host.screenHeight > 0 ? Number(this._host.screenHeight) : 400 * Number(this._host.resY);
-         this._host.ps5Chrome = Ps5ScreenChrome.createBroadcastBarChrome(cw, ch, false);
-         this._host.addChild(this._host.ps5Chrome);
-         this._host.LoadCamera();
-         this._host.arena = this._host.scene.addChildFromFile("arenas/backstage/menu_bg.zf3d");
-         this._host.arena.setPosition(0, -20, 100);
-         this._host.menuArrow[0] = new BackArrow();
-         this._host.addChild(this._host.menuArrow[0]);
-         this._host.menuArrow[0].scaleX = this._host.resX;
-         this._host.menuArrow[0].scaleY = this._host.resY;
-         this._host.menuArrow[0].x = 55 * this._host.resX;
-         this._host.menuArrow[0].y = 45 * this._host.resY;
-         this._host.ChangeColour(this._host.menuArrow[0], 1.25, 0.1, 0.1);
-         this._host.menuArrow[0].alpha = 0.05;
-         for (this._host.cyc = 1; this._host.cyc <= 5; ++this._host.cyc)
-         {
-            this._host.menuIcon[this._host.cyc] = new ChampIcon();
-            this._host.addChild(this._host.menuIcon[this._host.cyc]);
-            this._host.menuIcon[this._host.cyc].gotoAndStop(this._host.cyc);
-            this._host.menuIcon[this._host.cyc].scaleX = this._host.resX;
-            this._host.menuIcon[this._host.cyc].scaleY = this._host.resY;
-            this._host.menuIcon[this._host.cyc].visible = false;
-         }
          this._host.cDoubleClick = 0;
          this._host.cDoubleClickTim = 0;
          this._host.foc = 1;
          this._host.oldFoc = 0;
          this._host.moveFoc = 0;
          this._host.no_boxes = this._host.fedSize[this._host.fed];
-         this._host.scrollLimit = 0;
-         this._host.menuTextCount = 0;
-         this._host.menuBox = new Array();
-         this._host.listX = 101;
-         this._host.listY = 155;
-         this._host.scrollY = 0;
          for (this._host.cyc = 1; this._host.cyc <= this._host.no_boxes; ++this._host.cyc)
          {
             this._host.char = this._host.fedRoster[this._host.fed][this._host.cyc];
@@ -5263,88 +5174,29 @@ package wr3d.core
                   this._host.foc = this._host.cyc;
                }
             }
-            this._host.menuBox[this._host.cyc] = new MenuBox();
-            this._host.addChild(this._host.menuBox[this._host.cyc]);
-            this._host.menuBox[this._host.cyc].gotoAndStop(1);
-            this._host.menuBox[this._host.cyc].TitleText.text = "";
-            this._host.menuBox[this._host.cyc].TitleText.visible = false;
-            this._host.menuBox[this._host.cyc].TitleOutline.text = "";
-            this._host.menuBox[this._host.cyc].TitleOutline.visible = false;
-            this._host.menuTextCount += 1;
-            this._host.menuTitleID[this._host.cyc] = this._host.menuTextCount;
-            this._host.menuBox[this._host.cyc].scaleX = this._host.resX;
-            this._host.menuBox[this._host.cyc].scaleY = this._host.resY;
-            this._host.menuX[this._host.cyc] = this._host.listX * this._host.resX;
-            this._host.menuY[this._host.cyc] = this._host.listY * this._host.resY;
-            this._host.menuBox[this._host.cyc].x = this._host.scrollX + this._host.menuX[this._host.cyc];
-            this._host.menuBox[this._host.cyc].y = this._host.scrollY + this._host.menuY[this._host.cyc];
-            this._host.menuActive[this._host.cyc] = 0;
-            this._host.menuClicked[this._host.cyc] = 0;
-            this._host.ChangeColour(this._host.menuBox[this._host.cyc], 0.5, 0.5, 0.5);
-            this._host.menuColoured[this._host.cyc] = -1;
-            this._host.menuBox[this._host.cyc].Highlight.visible = false;
-            this._host.BindChampIcons(this._host.char, this._host.menuX[this._host.cyc], this._host.menuY[this._host.cyc]);
-            if (this._host.cyc > 18)
-            {
-               this._host.scrollLimit = (this._host.listX + 101 - 600) * this._host.resX;
-            }
-            if (this._host.optTV > 0)
-            {
-               this._host.offsetY = -2;
-            }
-            else
-            {
-               this._host.offsetY = 0;
-            }
-            if (this._host.cyc < 18)
-            {
-               this._host.listX += 199;
-               if (this._host.listX > 600)
-               {
-                  this._host.listX = 101;
-                  this._host.listY += 45 + this._host.offsetY;
-               }
-            }
-            else
-            {
-               this._host.listY += 45 + this._host.offsetY;
-               if (this._host.listY > 400)
-               {
-                  this._host.listX += 199;
-                  this._host.listY = 155;
-               }
-            }
-            if (this._host.cyc == 18)
-            {
-               this._host.listX = 701;
-               this._host.listY = 155;
-            }
          }
-         this._host.LoadTextFields(this._host.menuTextCount + 10);
-         this._host.scrollTX = this._host.scrollX;
-         if (this._host.scrollTX < -(this._host.menuX[this._host.foc] - 100 * this._host.resX))
+         // Temporary HD backdrop while Flare3D loads the live 3D wrestler stage
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_ROMAN);
+         this._host.addChild(this._host.gBackground);
+         // Live Flare3D 3D wrestler preview on the right 46%
+         this._host.LoadCamera();
+         this._host.arena = this._host.scene.addChildFromFile("arenas/backstage/menu_bg.zf3d");
+         this._host.arena.setPosition(0, -20, 100);
+         var initialChar:int = this._host.fedRoster[this._host.fed][this._host.foc];
+         this._host.no_portraits = 1;
+         this._host.pChar[1] = initialChar;
+         this._host.pChar[2] = initialChar;
+         for (this._host.cyc = 0; this._host.cyc <= this._host.no_builds; this._host.pMould[this._host.cyc] = 0, ++this._host.cyc)
          {
-            this._host.scrollTX = -(this._host.menuX[this._host.foc] - 100 * this._host.resX);
          }
-         if (this._host.menuX[this._host.foc] > this._host.screenWidth && this._host.scrollTX > -(this._host.menuX[this._host.foc] - this._host.screenWidth + 100 * this._host.resX))
+         this._host.LoadPlayer(1);
+         if (this._host.ps5CharSelect != null)
          {
-            this._host.scrollTX = -(this._host.menuX[this._host.foc] - this._host.screenWidth + 100 * this._host.resX);
+            this._host.ps5CharSelect.destroy();
+            this._host.ps5CharSelect = null;
          }
-         this._host.scrollX = this._host.scrollTX;
-         if (this._host.optTV > 0)
-         {
-            this._host.offsetY = 5;
-         }
-         else
-         {
-            this._host.offsetY = 0;
-         }
-         this._host.LoadProfile(this._host.fedRoster[this._host.fed][this._host.foc], 375, 28 + this._host.offsetY, 1, 1, 1);
-         this._host.gScreenMask = new Bitmap(new MenuBG());
-         this._host.addChild(this._host.gScreenMask);
-         this._host.gScreenMask.scaleX = this._host.resX;
-         this._host.gScreenMask.scaleY = this._host.resY;
-         this._host.setChildIndex(this._host.gFed[0], this._host.numChildren - 1);
+         this._host.ps5CharSelect = new Ps5CharSelectMenu(this._host);
+         this._host.addChild(this._host.ps5CharSelect);
          this._host.addEventListener(Event.ENTER_FRAME, this._host.CharSelectScreen);
       }
 

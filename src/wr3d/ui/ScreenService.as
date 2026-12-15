@@ -4725,6 +4725,22 @@ package wr3d.ui
          var tempY:int = 0;
          if (this._host.screenPaused == 0)
          {
+            if (this._host.ps5Roster != null)
+            {
+               this._host.ps5Roster.tick();
+               if (this._host.screen != 10)
+               {
+                  if (this._host.screen == 1 && this._host.optRestore > 0)
+                  {
+                     this._host.SaveDeviceRosters();
+                  }
+                  this._host.ps5Roster.destroy();
+                  this._host.ps5Roster = null;
+                  this._host.removeEventListener(Event.ENTER_FRAME, this._host.RosterSelectScreen);
+                  this._host._router.go("Redirect");
+               }
+               return;
+            }
             this._host.ResetText();
             if (this._host.optGamepad > 0)
             {
@@ -4880,7 +4896,10 @@ package wr3d.ui
          {
             this._host.sProceed.play();
             this._host.keytim = 10;
-            this._host.ChangeColour(this._host.gFed[cyc], 1.5, 1.5, 1.5);
+            if (this._host.gFed != null && this._host.gFed[cyc] != null)
+            {
+               this._host.ChangeColour(this._host.gFed[cyc], 1.5, 1.5, 1.5);
+            }
             this._host.fed = cyc;
             this._host.gotim = -1;
             if (this._host.screenAgenda == 1 && this._host.moveFoc > 0)
@@ -4899,6 +4918,70 @@ package wr3d.ui
          var tempHeight:int = 0;
          if (this._host.screenPaused == 0)
          {
+            if (this._host.ps5CharSelect != null)
+            {
+               this._host.ps5CharSelect.tick();
+               for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; ++this._host.cyc)
+               {
+                  if (this._host.pAnim[this._host.cyc] != 0)
+                  {
+                     this._host.ChangeAnim(this._host.cyc, 0);
+                  }
+                  this._host.ManageAnimations(this._host.cyc);
+                  if (this._host.screen == 11)
+                  {
+                     this._host.RenderPlayer(this._host.cyc, 0);
+                  }
+               }
+               if (this._host.screenLoaded > 100 && this._host.gBackground != null)
+               {
+                  if (this._host.gBackground.parent != null)
+                  {
+                     this._host.gBackground.parent.removeChild(this._host.gBackground);
+                  }
+                  this._host.gBackground = null;
+               }
+               this._host.gotim += 1;
+               if (this._host.keytim > 0)
+               {
+                  --this._host.keytim;
+               }
+               if (this._host.screen != 11 || this._host.go != 0)
+               {
+                  if (this._host.arena != null)
+                  {
+                     this._host.arena.dispose();
+                  }
+                  for (this._host.cyc = 1; this._host.cyc <= this._host.no_portraits; ++this._host.cyc)
+                  {
+                     if (this._host.pModel[this._host.cyc] != null)
+                     {
+                        this._host.pModel[this._host.cyc].dispose();
+                     }
+                  }
+                  this._host.scene.freeMemory();
+                  if (this._host.gBackground != null && this._host.gBackground.parent != null)
+                  {
+                     this._host.gBackground.parent.removeChild(this._host.gBackground);
+                     this._host.gBackground = null;
+                  }
+                  if (this._host.go == 2)
+                  {
+                     this._host.ReadCard(-1, 0);
+                     if (this._host.optControl > 0)
+                     {
+                        this._host.matchPlayer = 1;
+                     }
+                     this._host.screen = 50;
+                  }
+                  this._host.searchChar = 0;
+                  this._host.ps5CharSelect.destroy();
+                  this._host.ps5CharSelect = null;
+                  this._host.removeEventListener(Event.ENTER_FRAME, this._host.CharSelectScreen);
+                  this._host._router.go("Redirect");
+               }
+               return;
+            }
             this._host.ResetText();
             if (this._host.mouseX >= 0 && this._host.mouseX <= this._host.screenWidth)
             {

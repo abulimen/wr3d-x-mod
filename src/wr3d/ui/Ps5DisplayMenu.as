@@ -38,6 +38,7 @@ package wr3d.ui
       private var _selectedIndex:int;
       private var _inputCooldown:int;
       private var _isTouchMode:Boolean;
+      private var _input:Ps5KeyInput;
 
       private var _descTitle:TextField;
       private var _descBody:TextField;
@@ -54,7 +55,7 @@ package wr3d.ui
          this._active = true;
          this._rows = [];
          this._selectedIndex = 0;
-         this._inputCooldown = 8;
+         this._inputCooldown = 4;
          this._isTouchMode = (int(this._host.optDevice) >= 2 && int(this._host.optGamepad) <= 0);
 
          this.buildUI();
@@ -64,8 +65,8 @@ package wr3d.ui
          if (this._host.stage != null)
          {
             this._host.stage.frameRate = 45;
-            this._host.stage.addEventListener(KeyboardEvent.KEY_DOWN, this.onKeyDown, false, 0, true);
          }
+         this._input = new Ps5KeyInput(this._host.stage, this._host, this.onInputAction);
       }
 
       private function buildUI():void
@@ -391,14 +392,18 @@ package wr3d.ui
       {
          if (!this._active) return;
          if (this._inputCooldown > 0) this._inputCooldown--;
-         if (this._inputCooldown <= 0)
-         {
-            if (int(this._host.cUp) > 0) { this.selectRow(this._selectedIndex - 1, true); this._inputCooldown = 6; }
-            else if (int(this._host.cDown) > 0) { this.selectRow(this._selectedIndex + 1, true); this._inputCooldown = 6; }
-            else if (int(this._host.cLeft) > 0) { this.adjustSelected(-1); this._inputCooldown = 6; }
-            else if (int(this._host.cRight) > 0) { this.adjustSelected(1); this._inputCooldown = 6; }
-            else if (int(this._host.cExit) > 0) { this.goBack(); this._inputCooldown = 10; }
-         }
+         if (this._input != null) this._input.tick();
+      }
+
+      private function onInputAction(act:String):void
+      {
+         if (!this._active || this._inputCooldown > 0) return;
+         if (act == "up") this.selectRow(this._selectedIndex - 1, true);
+         else if (act == "down") this.selectRow(this._selectedIndex + 1, true);
+         else if (act == "left") this.adjustSelected(-1);
+         else if (act == "right") this.adjustSelected(1);
+         else if (act == "select") this.adjustSelected(1);
+         else if (act == "back") this.goBack();
       }
 
       private function goBack():void
@@ -425,25 +430,19 @@ package wr3d.ui
          this.selectRow(idx, false);
          var r:Object = this._rows[idx];
          this.adjustSelected((e.localX < r.w * 0.72) ? -1 : 1);
-         this._inputCooldown = 5;
-      }
-
-      private function onKeyDown(e:KeyboardEvent):void
-      {
-         if (!this._active || this._inputCooldown > 0) return;
-         if (e.keyCode == Keyboard.UP || e.keyCode == Keyboard.W) { this.selectRow(this._selectedIndex - 1, true); this._inputCooldown = 4; }
-         else if (e.keyCode == Keyboard.DOWN || e.keyCode == Keyboard.S) { this.selectRow(this._selectedIndex + 1, true); this._inputCooldown = 4; }
-         else if (e.keyCode == Keyboard.LEFT || e.keyCode == Keyboard.A) { this.adjustSelected(-1); this._inputCooldown = 4; }
-         else if (e.keyCode == Keyboard.RIGHT || e.keyCode == Keyboard.D) { this.adjustSelected(1); this._inputCooldown = 4; }
-         else if (e.keyCode == Keyboard.ESCAPE || e.keyCode == Keyboard.BACKSPACE) { this.goBack(); this._inputCooldown = 8; }
+         this._inputCooldown = 4;
       }
 
       public function destroy():void
       {
          this._active = false;
+         if (this._input != null)
+         {
+            this._input.destroy();
+            this._input = null;
+         }
          if (this._host && this._host.stage != null)
          {
-            this._host.stage.removeEventListener(KeyboardEvent.KEY_DOWN, this.onKeyDown);
             this._host.stage.frameRate = (this._host.optFrameRate > 0) ? int(this._host.optFrameRate) : 15;
          }
          if (this.parent != null) this.parent.removeChild(this);
