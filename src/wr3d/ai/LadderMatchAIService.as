@@ -13,8 +13,8 @@ package wr3d.ai
       public static const ACT_COMBAT:int = 8;
 
       public static const LADDER_MAX_HITS:int = 10;
-      public static const CENTER_RADIUS:Number = 45;
-      public static const DROP_CENTER_RADIUS:Number = 22;
+      public static const CENTER_RADIUS:Number = 26;
+      public static const DROP_CENTER_RADIUS:Number = 20;
       public static const REPAIR_SAFE_RADIUS:Number = 42;
       public static const BASE_THREAT_RADIUS:Number = 58;
       public static const CLIMB_DEBOUNCE_TICKS:int = 3;
@@ -638,6 +638,62 @@ package wr3d.ai
       public function getCenteredLadder():int
       {
          return this._centeredLadder;
+      }
+
+      /**
+       * Returns an off-center intact in-ring ladder when a rival is lying stunned/downed
+       * right next to it (<= 34 units) so an AI can climb it to dive onto them.
+       */
+      public function getDiveTargetLadder(aiCyc:int):int
+      {
+         if (!this._host || aiCyc <= 0 || this._inRingIntactLadders.length == 0)
+         {
+            return 0;
+         }
+         if (!this.isInRingGround(Number(this._host.pGround[aiCyc])))
+         {
+            return 0;
+         }
+         var noPlays:int = int(this._host.no_plays);
+         var ax:Number = Number(this._host.pX[aiCyc]);
+         var az:Number = Number(this._host.pZ[aiCyc]);
+         for (var i:int = 0; i < this._inRingIntactLadders.length; i++)
+         {
+            var lad:int = int(this._inRingIntactLadders[i]);
+            if (this.isLadderOnCooldownForAI(aiCyc, lad))
+            {
+               continue;
+            }
+            var lx:Number = Number(this._host.iX[lad]);
+            var lz:Number = Number(this._host.iZ[lad]);
+            if (this.dist2D(ax, az, lx, lz) > 55)
+            {
+               continue;
+            }
+            for (var r:int = 1; r <= noPlays; r++)
+            {
+               if (r == aiCyc || this.isSameTeam(r, aiCyc))
+               {
+                  continue;
+               }
+               if (!this._host.pActive || int(this._host.pActive[r]) <= 0)
+               {
+                  continue;
+               }
+               if (this._host.pRole && int(this._host.pRole[r]) != 1)
+               {
+                  continue;
+               }
+               if (this.isStunned(r) && this.isInRingGround(Number(this._host.pGround[r])))
+               {
+                  if (this.dist2D(Number(this._host.pX[r]), Number(this._host.pZ[r]), lx, lz) <= 34)
+                  {
+                     return lad;
+                  }
+               }
+            }
+         }
+         return 0;
       }
 
       public function getBaseThreat(aiCyc:int):int

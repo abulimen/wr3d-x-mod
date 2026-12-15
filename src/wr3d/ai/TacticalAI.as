@@ -1078,6 +1078,17 @@ package wr3d.ai
                   if (this._host.matchTrophy > 0)
                   {
                      this._host.pPickUp[cyc] = 100 + this._host.matchTrophy;
+                     // At the top of the ladder (step >= 5 or kneeling on top anim 97) near the prize,
+                     // immediately reach overhead (anim 151) to grab the belt/briefcase!
+                     if ((this._host.pStep[cyc] >= 5 || this._host.pAnim[cyc] == 97) && this._host.pHolding[cyc] == 0 &&
+                        this._host.pAnim[cyc] != 150 && this._host.pAnim[cyc] != 151)
+                     {
+                        var trophyDist:Number = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[this._host.matchTrophy], this._host.weapZ[this._host.matchTrophy]);
+                        if (trophyDist < 42)
+                        {
+                           this._host.ChangeAnim(cyc, 151);
+                        }
+                     }
                   }
                }
                else if (ladAct == LadderMatchAIService.ACT_CLIMB_ALARM_INTERCEPT)
@@ -1222,27 +1233,48 @@ package wr3d.ai
                }
                else if (ladAct == LadderMatchAIService.ACT_FETCH_LADDER)
                {
-                  // Go fetch claimed off-center or ringside ladder and bring it to the ring!
-                  var fetchLad:int = ladAI.getClaimedLadder(cyc);
-                  if (fetchLad > 0)
+                  // Optional high-spot exception: if a rival is lying stunned right next to an off-center ladder,
+                  // climb it to dive onto them instead of moving it!
+                  var diveLad:int = ladAI.getDiveTargetLadder(cyc);
+                  if (diveLad > 0 && Math.abs(this._host.pGround[cyc] - this._host.ringGround) < 1.5 && this._host.pPlatform[cyc] <= 8 && this._host.pCarrying[cyc] == 0)
                   {
-                     this._host.pAgenda[cyc] = 3;
-                     this._host.pPickUp[cyc] = fetchLad;
-                     this._host.pGoalX[cyc] = this._host.iX[fetchLad];
-                     this._host.pGoalZ[cyc] = this._host.iZ[fetchLad];
-                     this._host.pTX[cyc] = this._host.iX[fetchLad];
-                     this._host.pTZ[cyc] = this._host.iZ[fetchLad];
+                     this._host.pAgenda[cyc] = 0;
+                     this._host.pPickUp[cyc] = 0;
+                     this._host.pGoalX[cyc] = this._host.iX[diveLad];
+                     this._host.pGoalZ[cyc] = this._host.iZ[diveLad];
+                     this._host.pTX[cyc] = this._host.iX[diveLad];
+                     this._host.pTZ[cyc] = this._host.iZ[diveLad];
                      this._host.pRun[cyc] = 1;
-                     if (Math.abs(this._host.pGround[cyc] - this._host.iGround[fetchLad]) < 2 && this._host.pCarrying[cyc] == 0)
+                     if (this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.iX[diveLad], this._host.iZ[diveLad]) < 26 &&
+                        (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
                      {
-                        // Only trigger pickup anim 140 when genuinely inside the item's pickup box AND off retry cooldown
-                        // (prevents infinite bending-over loop when ropes block the ladder!)
-                        if (this._host.InsideItem(fetchLad, this._host.pX[cyc], this._host.pZ[cyc], 5) &&
-                           ladAI.canAttemptPickup(cyc, fetchLad) &&
-                           (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
+                        this._host.MountItem(cyc, diveLad);
+                     }
+                  }
+                  else
+                  {
+                     // Go fetch claimed off-center or ringside ladder and bring it to the ring center!
+                     var fetchLad:int = ladAI.getClaimedLadder(cyc);
+                     if (fetchLad > 0)
+                     {
+                        this._host.pAgenda[cyc] = 3;
+                        this._host.pPickUp[cyc] = fetchLad;
+                        this._host.pGoalX[cyc] = this._host.iX[fetchLad];
+                        this._host.pGoalZ[cyc] = this._host.iZ[fetchLad];
+                        this._host.pTX[cyc] = this._host.iX[fetchLad];
+                        this._host.pTZ[cyc] = this._host.iZ[fetchLad];
+                        this._host.pRun[cyc] = 1;
+                        if (Math.abs(this._host.pGround[cyc] - this._host.iGround[fetchLad]) < 2 && this._host.pCarrying[cyc] == 0)
                         {
-                           ladAI.recordPickupAttempt(cyc, fetchLad);
-                           this._host.ChangeAnim(cyc, 140);
+                           // Only trigger pickup anim 140 when genuinely inside the item's pickup box AND off retry cooldown
+                           // (prevents infinite bending-over loop when ropes block the ladder!)
+                           if (this._host.InsideItem(fetchLad, this._host.pX[cyc], this._host.pZ[cyc], 5) &&
+                              ladAI.canAttemptPickup(cyc, fetchLad) &&
+                              (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
+                           {
+                              ladAI.recordPickupAttempt(cyc, fetchLad);
+                              this._host.ChangeAnim(cyc, 140);
+                           }
                         }
                      }
                   }

@@ -207,5 +207,29 @@ package
          }
          this.assertEqual(svc.shouldAbandonCarriedLadder(4), true, "stuck carrier abandons ladder instead of looping at ropes");
       }
+
+      public function testDriftedLadderIsReCenteredBeforeClimbingUnlessDivingOnDownedRival():void
+      {
+         var host:Object = this.makeHost();
+         var svc:LadderMatchAIService = new LadderMatchAIService(host);
+
+         // Ladder 1 drifted to (35, 0) — too far from hanging prize at (0,0)!
+         host.iX[1] = 35; host.iZ[1] = 0;
+         host.pX[2] = 40; host.pZ[2] = 0;
+         host.pX[1] = -85; host.pZ[1] = -85; host.pDT[1] = 0;
+         host.pX[3] = -80; host.pZ[3] = -80;
+         host.pX[4] = 180; host.pZ[4] = 180; host.pGround[4] = 2;
+         svc.updateSnapshot();
+
+         // Must NOT climb an off-center ladder for the trophy -> fetches it back to center!
+         this.assertEqual(svc.getCenteredLadder(), 0, "ladder at (35,0) is too far from hanging prize");
+         this.assertEqual(svc.evaluateAction(2), LadderMatchAIService.ACT_FETCH_LADDER, "AI fetches drifted ladder back to center");
+
+         // Exception: if a rival (P1) is lying stunned right next to that off-center ladder (45, 5),
+         // AI can climb it to dive onto them!
+         host.pX[1] = 45; host.pZ[1] = 5; host.pDT[1] = 40;
+         svc.updateSnapshot();
+         this.assertEqual(svc.getDiveTargetLadder(2) == 1, true, "detects off-center ladder dive opportunity on downed rival");
+      }
    }
 }

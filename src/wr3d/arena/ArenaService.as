@@ -3645,6 +3645,10 @@ package wr3d.arena
          var v:int = 0;
          for (v = 1; v <= this._host.no_items; v++)
          {
+            if (this._host.GetLadderAI() && (this._host.GetLadderAI().isLadderItem(cyc) || this._host.GetLadderAI().isLadderItem(v)))
+            {
+               continue;
+            }
             if (cyc != v && this._host.iGround[cyc] == this._host.iGround[v] && this._host.iStacked[cyc] == 0 && this._host.iStacked[v] == 0 && this._host.iBroken[v] == 0)
             {
                if (this._host.iSeat[this._host.iType[cyc]] == 0 && this._host.iSeat[this._host.iType[v]] == 0 || this._host.gotim > 0)

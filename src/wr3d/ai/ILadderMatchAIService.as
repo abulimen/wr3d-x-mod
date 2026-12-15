@@ -17,6 +17,7 @@ package wr3d.ai
       function getTargetClimber(aiCyc:int):int;
       function getClaimedLadder(aiCyc:int):int;
       function getCenteredLadder():int;
+      function getDiveTargetLadder(aiCyc:int):int;
       function getBaseThreat(aiCyc:int):int;
       function getLadderHitsRemaining(itemId:int):int;
    }
