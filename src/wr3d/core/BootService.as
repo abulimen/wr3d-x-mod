@@ -23,6 +23,8 @@ package wr3d.core
    import flash.filesystem.*;
    import flash.filters.*;
    import flash.geom.*;
+   import wr3d.ui.MenuAssets;
+   import wr3d.ui.Ps5MainMenu;
    import flash.media.*;
    import flash.net.*;
    import flash.net.drm.*;
@@ -4485,6 +4487,15 @@ package wr3d.core
          this._host.addEventListener(Event.ENTER_FRAME, this._host.LoaderScreen);
       }
 
+      private function createHdMenuBg(bgIdx:int):Bitmap
+      {
+         var w:Number = this._host.screenWidth > 0 ? Number(this._host.screenWidth) : 600 * Number(this._host.resX);
+         var h:Number = this._host.screenHeight > 0 ? Number(this._host.screenHeight) : 400 * Number(this._host.resY);
+         var bmp:Bitmap = MenuAssets.createCoverBitmap(bgIdx, w, h);
+         bmp.transform.colorTransform = new ColorTransform(0.32, 0.34, 0.40, 1, 0, 0, 0, 0);
+         return bmp;
+      }
+
       public function frame2():*
       {
          this._host.screen = 1;
@@ -4495,62 +4506,19 @@ package wr3d.core
          this._host.GamepadLogic();
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new TitleBG());
-         this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
-         this._host.linkFoc = 0;
-         this._host.gLinkLogo = new Array();
-         for (this._host.n = 1; this._host.n <= 3; ++this._host.n)
-         {
-            if (this._host.n == 1)
-            {
-               this._host.gLinkLogo[this._host.n] = new FacebookMat();
-            }
-            if (this._host.n == 2)
-            {
-               this._host.gLinkLogo[this._host.n] = new TwitterMat();
-            }
-            if (this._host.n == 3)
-            {
-               this._host.gLinkLogo[this._host.n] = new YouTubeMat();
-            }
-            this._host.addChild(this._host.gLinkLogo[this._host.n]);
-            this._host.gLinkLogo[this._host.n].alpha = 0;
-            this._host.gLinkLogo[this._host.n].scaleX = this._host.resX;
-            this._host.gLinkLogo[this._host.n].scaleY = this._host.resY;
-         }
-         this._host.gLinkLogo[1].x = 488 * this._host.resX;
-         this._host.gLinkLogo[1].y = 367 * this._host.resY;
-         this._host.gLinkLogo[2].x = 510 * this._host.resX;
-         this._host.gLinkLogo[2].y = 346 * this._host.resY;
-         this._host.gLinkLogo[3].x = 531 * this._host.resX;
-         this._host.gLinkLogo[3].y = 329 * this._host.resY;
-         this._host.menuArrow[0] = new BackArrow();
-         this._host.addChild(this._host.menuArrow[0]);
-         this._host.menuArrow[0].scaleX = this._host.resX;
-         this._host.menuArrow[0].scaleY = this._host.resY;
-         this._host.n = 0;
-         this._host.menuArrow[0].x = 55 * this._host.resX;
-         this._host.menuArrow[0].y = 45 * this._host.resY;
-         this._host.ChangeColour(this._host.menuArrow[0], 1.25, 0.1, 0.1);
-         this._host.menuArrow[0].alpha = 0.05;
          this._host.screenPage = 11;
          this._host.foc = 1;
          this._host.oldFoc = this._host.foc;
-         this._host.ChangeMenu();
-         this._host.LoadTextFields(10);
-         this._host.gPurchase[0] = null;
-         if (this._host.screenPage >= 11 && this._host.optDevice >= 2)
+
+         // Ground-up PS5 / WWE 2K26 Main Menu (native 1080p HD backdrops + horizontal card carousel)
+         if (this._host.ps5Menu != null)
          {
-            this._host.gPurchase[0] = new PurchaseStatus();
-            this._host.addChild(this._host.gPurchase[0]);
-            this._host.gPurchase[0].scaleX = this._host.resX * 0.8;
-            this._host.gPurchase[0].scaleY = this._host.resY * 0.8;
-            this._host.gPurchase[0].x = 520 * this._host.resX;
-            this._host.gPurchase[0].y = 75 * this._host.resY;
-            this._host.UpdatePurchaseDisplay();
+            this._host.ps5Menu.destroy();
+            this._host.ps5Menu = null;
          }
+         this._host.ps5Menu = new Ps5MainMenu(this._host);
+         this._host.addChild(this._host.ps5Menu);
+
          this._host.gLoader = null;
          if (this._host.screenLoaded < 100)
          {
@@ -4577,10 +4545,8 @@ package wr3d.core
          }
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new MenuBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
          this._host.menuArrow[0] = new BackArrow();
          this._host.addChild(this._host.menuArrow[0]);
          this._host.menuArrow[0].scaleX = this._host.resX;
@@ -4687,10 +4653,8 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new MenuBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
          this._host.menuArrow[0] = new BackArrow();
          this._host.addChild(this._host.menuArrow[0]);
          this._host.menuArrow[0].scaleX = this._host.resX;
@@ -4793,10 +4757,8 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new MenuBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
          this._host.menuArrow[0] = new BackArrow();
          this._host.addChild(this._host.menuArrow[0]);
          this._host.menuArrow[0].scaleX = this._host.resX;
@@ -4897,10 +4859,8 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new MenuBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
          this._host.menuArrow[0] = new BackArrow();
          this._host.addChild(this._host.menuArrow[0]);
          this._host.menuArrow[0].scaleX = this._host.resX;
@@ -5921,10 +5881,8 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new MenuBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
          this._host.menuArrow[0] = new BackArrow();
          this._host.addChild(this._host.menuArrow[0]);
          this._host.menuArrow[0].scaleX = this._host.resX;
@@ -6048,10 +6006,8 @@ package wr3d.core
          }
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = new Bitmap(new MenuBG());
+         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
          this._host.addChild(this._host.gBackground);
-         this._host.gBackground.scaleX = this._host.resX;
-         this._host.gBackground.scaleY = this._host.resY;
          this._host.LoadCamera();
          this._host.arena = this._host.scene.addChildFromFile("arenas/backstage/menu_bg.zf3d");
          this._host.arena.setPosition(0, -20, 100);

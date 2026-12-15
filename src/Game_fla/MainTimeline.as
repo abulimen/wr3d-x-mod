@@ -209,6 +209,8 @@ package Game_fla
 
       public var side:int;
 
+      public var ps5Menu:Object;
+
       public var offset:Number;
 
       public var offsetX:Number;

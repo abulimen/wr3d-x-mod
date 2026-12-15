@@ -3114,6 +3114,32 @@ package wr3d.ui
       {
          if (this._host.screenPaused == 0)
          {
+            if (this._host.ps5Menu != null)
+            {
+               if (this._host.gLoader != null)
+               {
+                  this._host.gLoader.Meter.scaleX = this._host.screenLoaded / 100 * this._host.resX;
+                  if (this._host.screenLoaded >= 100)
+                  {
+                     this._host.removeChild(this._host.gLoader);
+                     this._host.gLoader = null;
+                  }
+               }
+               this._host.ps5Menu.tick();
+               if (this._host.screen != 1)
+               {
+                  this._host.ps5Menu.destroy();
+                  this._host.ps5Menu = null;
+                  if (this._host.gLoader != null)
+                  {
+                     this._host.removeChild(this._host.gLoader);
+                     this._host.gLoader = null;
+                  }
+                  this._host.removeEventListener(Event.ENTER_FRAME, this._host.TitleScreen);
+                  this._host._router.go("Redirect");
+               }
+               return;
+            }
             if (this._host.gLoader != null)
             {
                this._host.gLoader.Meter.scaleX = this._host.screenLoaded / 100 * this._host.resX;
