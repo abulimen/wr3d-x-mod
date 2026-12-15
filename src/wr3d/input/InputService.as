@@ -11,6 +11,7 @@ package wr3d.input
    import flash.ui.GameInputControl;
    import flash.ui.GameInputDevice;
    import flash.ui.Keyboard;
+   import wr3d.combat.DualHandItemService;
 
    /**
     * Concrete input, touch, keyboard, mouse, virtual controls, and gamepad
@@ -421,6 +422,14 @@ package wr3d.input
             if (k == 87)
             {
                this._host.keyW = num;
+            }
+            if (k == 81)
+            {
+               this._host.keyQ = num;
+            }
+            if (k == 69)
+            {
+               this._host.keyE = num;
             }
          }
          if (k == 27)
@@ -1205,7 +1214,19 @@ package wr3d.input
             }
             if (this._host.viable > 0 && this._host.pHolding[cyc] > 0)
             {
-               if (this._host.pAnim[cyc] == 140)
+               var nearWep:int = (this._host.pControl[cyc] > 0) ? this._host.NearestWeapon(cyc) : 0;
+               if (nearWep > 0 && this._host.GetDualHand().canEquip(cyc, nearWep))
+               {
+                  // Auto-fill free Left Hand instead of dropping Right Hand!
+                  this._host.pPickUp[cyc] = 100 + nearWep;
+                  this._host.ChangeAnim(cyc, 150);
+                  this._host.pTravel[cyc] = 1;
+                  if (this._host.weapY[nearWep] > this._host.pY[cyc] + 15)
+                  {
+                     this._host.pAnim[cyc] = 151;
+                  }
+               }
+               else if (this._host.pAnim[cyc] == 140)
                {
                   this._host.v = this._host.pPickUp[cyc];
                   if (this._host.iBroken[this._host.v] > 0)
@@ -3120,7 +3141,96 @@ package wr3d.input
          }
          if (this._host.padSwitch[port] != 0 && this._host.pSwitchTim[cyc] <= 15 && Boolean(this._host.FocViable(cyc)))
          {
-            this.SwitchFocus(cyc, this._host.padSwitch[port]);
+            // Suppress target-switch when using Shift as an optional off-hand chord (Shift + A/S/X)
+            if (!(this._host.keyShift > 0 && (this._host.keyA > 0 || this._host.keyS > 0 || this._host.keyX > 0)))
+            {
+               this.SwitchFocus(cyc, this._host.padSwitch[port]);
+            }
+         }
+         if (this._host.screen == 50 && this._host.pControl[cyc] > 0)
+         {
+            this.handleDualHandControls(cyc);
+         }
+      }
+
+      private function handleDualHandControls(cyc:int):void
+      {
+         var dh:DualHandItemService = this._host.GetDualHand() as DualHandItemService;
+         if (dh == null) return;
+
+         var guardHeld:Boolean = (this._host.keyD > 0) || (this._host.keyShift > 0 && this._host.keyS > 0);
+         dh.setLeftGuard(cyc, guardHeld);
+
+         // Q: Cross-chest hand swap (Left <-> Right)
+         if (this._host.keyQ > 0)
+         {
+            this._host.keyQ = 0;
+            if (dh.swapHands(cyc))
+            {
+               if (this._host.sSwing != null) this._host.ProduceSound(this._host.sSwing, this._host.pX[cyc], this._host.pZ[cyc], 0.3);
+               this._host.ReattachDualWeapons(cyc);
+            }
+         }
+
+         // C (or Shift+X): Drop ONLY Left-Hand item cleanly
+         if (this._host.keyC > 0 || (this._host.keyShift > 0 && this._host.keyX > 0))
+         {
+            this._host.keyC = 0;
+            this._host.DropHandWeapon(cyc, DualHandItemService.HAND_LEFT, -1);
+         }
+
+         // E (or Shift+A): Off-Hand Strike / Whiff Cancel / Sprint-Release Throw / Mid-Air Catch
+         if (this._host.keyE > 0 || (this._host.keyShift > 0 && this._host.keyA > 0))
+         {
+            this._host.keyE = 0;
+            var isRun:Boolean = (this._host.pRunUp[cyc] > 0 || this._host.keyZ > 0 || this._host.pRun[cyc] >= 3);
+            var act:String = dh.triggerOffHandAction(cyc, isRun);
+            if (act == DualHandItemService.ACTION_SPRINT_THROW)
+            {
+               var thrownId:int = dh.getLeftItem(cyc);
+               this._host.DropHandWeapon(cyc, DualHandItemService.HAND_LEFT, -1);
+               if (thrownId > 0)
+               {
+                  // Launch along wrestler facing at sprint velocity without breaking stride!
+                  this._host.weapX[thrownId] = this._host.pX[cyc] + this._host.AdvanceX(this._host.pA[cyc], 14 * this._host.pScale[cyc]);
+                  this._host.weapZ[thrownId] = this._host.pZ[cyc] + this._host.AdvanceZ(this._host.pA[cyc], 14 * this._host.pScale[cyc]);
+                  this._host.weapY[thrownId] = this._host.pY[cyc] + 22 * this._host.pScale[cyc];
+                  this._host.weapTravelA[thrownId] = this._host.pA[cyc];
+                  this._host.weapTravel[thrownId] = 2.8 + (this._host.pStat[cyc][2] / 75);
+                  this._host.weapGravity[thrownId] = 1.6;
+                  this._host.weapTurn[thrownId] = 12;
+                  if (this._host.sSwing != null) this._host.ProduceSound(this._host.sSwing, this._host.pX[cyc], this._host.pZ[cyc], 0.4);
+               }
+            }
+            else if (act == DualHandItemService.ACTION_WHIFF_CANCEL)
+            {
+               // Cancel missed main-hand recovery immediately & fire off-hand strike
+               this._host.pAttack[cyc] = 0;
+               if (this._host.pAnim[cyc] == 1090 || this._host.pAnim[cyc] == 1101)
+               {
+                  this._host.ChangeAnim(cyc, 0);
+               }
+               if (this._host.sSwing != null) this._host.ProduceSound(this._host.sSwing, this._host.pX[cyc], this._host.pZ[cyc], 0.35);
+            }
+            else if (act == DualHandItemService.ACTION_LEFT_STRIKE)
+            {
+               if (this._host.sSwing != null) this._host.ProduceSound(this._host.sSwing, this._host.pX[cyc], this._host.pZ[cyc], 0.3);
+            }
+            else if (act == DualHandItemService.ACTION_CATCH)
+            {
+               // Empty Left Hand: attempt mid-air catch of any flying weapon nearby!
+               for (var w:int = 1; w <= int(this._host.no_weaps); w++)
+               {
+                  if (int(this._host.weapHolder[w]) == 0 && (Number(this._host.weapGravity[w]) != 0 || Number(this._host.weapTravel[w]) > 0.5))
+                  {
+                     if (this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[w], this._host.weapZ[w]) < 34)
+                     {
+                        this._host.AcquireWeaponToHand(cyc, w, true);
+                        break;
+                     }
+                  }
+               }
+            }
          }
       }
 

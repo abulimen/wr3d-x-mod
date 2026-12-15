@@ -12,6 +12,7 @@ package wr3d.core
    import wr3d.audio.AudioEngine;
    import wr3d.career.CareerService;
    import wr3d.combat.BackGroundMmaService;
+   import wr3d.combat.DualHandItemService;
    import wr3d.combat.FrontGrappleService;
    import wr3d.combat.LimbDamageService;
    import wr3d.combat.SignatureFinisherService;
@@ -69,6 +70,7 @@ package wr3d.core
       public var immuneAI:ImmuneRepertoireService;
       public var smartAI:SmartAIService;
       public var ladderAI:LadderMatchAIService;
+      public var dualHand:DualHandItemService;
       public var match:MatchService;
       public var career:CareerService;
       public var screens:ScreenService;
@@ -129,12 +131,14 @@ package wr3d.core
          this.immuneAI = new ImmuneRepertoireService(root);
          this.smartAI = new SmartAIService(root);
          this.ladderAI = new LadderMatchAIService(root);
+         this.dualHand = new DualHandItemService(root);
          this.weightPhysics = new WeightPhysicsService(root);
          this.signatureFinisher = new SignatureFinisherService(root);
          register("ai", this.ai);
          register("immuneAI", this.immuneAI);
          register("smartAI", this.smartAI);
          register("ladderAI", this.ladderAI);
+         register("dualHand", this.dualHand);
          register("weightPhysics", this.weightPhysics);
          register("signatureFinisher", this.signatureFinisher);
          register("match", this.match);

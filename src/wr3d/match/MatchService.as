@@ -5,6 +5,8 @@ package wr3d.match
    import flare.materials.filters.TextureMapFilter;
    import flash.display.MovieClip;
    import flash.events.Event;
+   import wr3d.combat.DualHandHud;
+   import wr3d.combat.DualHandItemService;
    import wr3d.ui.BodyDamageHud;
 
    /**
@@ -17,11 +19,13 @@ package wr3d.match
    {
       private var _host:Object;
       private var _bodyHuds:Array;
+      private var _dualHuds:Array;
 
       public function MatchService(host:Object)
       {
          this._host = host;
          this._bodyHuds = [];
+         this._dualHuds = [];
       }
 
       public function TagViable(cyc:int):int
@@ -147,6 +151,7 @@ package wr3d.match
          this._host.ResetLimbDamage();
          this._host.ResetImmuneAI();
          this._host.ResetSmartAI();
+         this._host.ResetDualHand();
          this._host.ResetLadderAI();
          this._host.ResetSignatureFinisher();
          if (this._host.gamMode == 1 && this._host.gamSchedule[this._host.gamDate] >= 4 && this._host.gamSchedule[this._host.gamDate] <= 6)
@@ -7161,6 +7166,16 @@ package wr3d.match
             this._bodyHuds[id] = hud;
          }
          hud.update(this._host.GetLimbDamageService(), cyc);
+         var dHud:DualHandHud = this._dualHuds[id] as DualHandHud;
+         if (dHud == null || dHud.parent != meterClip)
+         {
+            dHud = new DualHandHud();
+            dHud.x = (id == 1) ? 38 : -10;
+            dHud.y = 26;
+            meterClip.addChild(dHud);
+            this._dualHuds[id] = dHud;
+         }
+         dHud.update(this._host, this._host.GetDualHand() as DualHandItemService, cyc);
          if (this._host.pShowHeat[cyc] < this._host.pHeat[cyc])
          {
             this._host.pShowHeat[cyc] += 10;

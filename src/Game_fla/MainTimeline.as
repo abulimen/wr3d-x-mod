@@ -1115,6 +1115,10 @@ package Game_fla
 
       public var keyTab:int;
 
+      public var keyQ:int;
+
+      public var keyE:int;
+
       public var keyNum:Array;
 
       public var testDevice:String;
@@ -3155,6 +3159,16 @@ package Game_fla
          return this._context.ladderAI;
       }
 
+      public function GetDualHand():wr3d.combat.IDualHandItemService
+      {
+         return this._context.dualHand;
+      }
+
+      public function ResetDualHand():void
+      {
+         this._context.dualHand.resetMatch();
+      }
+
       public function ResetLadderAI():void
       {
          this._context.ladderAI.resetMatch();
@@ -5025,6 +5039,21 @@ package Game_fla
       public function AcquireWeapon(cyc:int, w:int):void
       {
          this._context.arena.AcquireWeapon(cyc, w);
+      }
+
+      public function AcquireWeaponToHand(cyc:int, w:int, preferLeft:Boolean = false):void
+      {
+         this._context.arena.AcquireWeaponToHand(cyc, w, preferLeft);
+      }
+
+      public function ReattachDualWeapons(cyc:int):void
+      {
+         this._context.arena.ReattachDualWeapons(cyc);
+      }
+
+      public function DropHandWeapon(cyc:int, hand:int, risk:int):void
+      {
+         this._context.arena.DropHandWeapon(cyc, hand, risk);
       }
 
       public function BindWeapon(cyc:int, v:int):void

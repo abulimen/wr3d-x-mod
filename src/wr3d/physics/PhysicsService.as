@@ -5435,6 +5435,15 @@ package wr3d.physics
                            }
                            this._host.ProduceSound(this._host.sound, this._host.pX[this._host.v], this._host.pY[this._host.v], this._host.pStat[cyc][2] / 100);
                            pain *= this._host.GetStrikePowerMult(cyc);
+                           if (this._host.GetDualHand().isLeftGuarding(this._host.v))
+                           {
+                              pain = this._host.GetDualHand().applyBlockedHit(this._host.v, pain);
+                              var gw:int = this._host.GetDualHand().getLeftItem(this._host.v);
+                              if (gw > 0 && this._host.weapSound != null)
+                              {
+                                 this._host.ProduceSound(this._host.weapSound[this._host.weapType[gw]], this._host.pX[this._host.v], this._host.pY[this._host.v], 0.4);
+                              }
+                           }
                            this._host.pHealth[this._host.v] -= pain;
                            this._host.ApplyLimbDamageByContact(this._host.v, this._host.contact, pain, false);
                            this._host.entScore += pain / 2;

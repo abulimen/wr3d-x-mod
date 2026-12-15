@@ -7,6 +7,7 @@ package wr3d.arena
    import flare.materials.filters.ColorFilter;
    import flare.materials.filters.TextureMapFilter;
    import flash.display.BlendMode;
+   import wr3d.combat.DualHandItemService;
 
    /**
     * Concrete arena, ring, ropes, cage, props/items, and weapons subsystem for WR3D.
@@ -5260,6 +5261,28 @@ package wr3d.arena
             this._host.weapOldZ[this._host.cyc] = this._host.weapZ[this._host.cyc];
             this._host.weapOldA[this._host.cyc] = this._host.weapA[this._host.cyc];
          }
+         // Tick Dual-Hand Grip Stamina, Off-Hand Swing hitbox (L_Hand limb 13), and Off-Hand Fumble
+         var dh:DualHandItemService = this._host.GetDualHand() as DualHandItemService;
+         if (dh != null && this._host.no_plays > 0)
+         {
+            for (var pc:int = 1; pc <= int(this._host.no_plays); pc++)
+            {
+               if (int(this._host.pActive[pc]) <= 0) continue;
+               var isRun:Boolean = (int(this._host.pRunUp[pc]) > 0 || int(this._host.pRun[pc]) >= 3);
+               dh.tickWrestler(pc, isRun, false);
+               var fumbledW:int = dh.getLastFumbledItem(pc);
+               if (fumbledW > 0)
+               {
+                  this.detachWeaponToWorld(pc, fumbledW);
+               }
+               var lSwing:int = dh.getLeftSwingTicks(pc);
+               var lItem:int = dh.getLeftItem(pc);
+               if (lItem > 0 && lSwing >= 5 && lSwing <= 7)
+               {
+                  this._host.FindImpacts(pc, DualHandItemService.LIMB_LEFT_HAND, 22 + this._host.weapSize[this._host.weapType[lItem]], 35, 6, 1);
+               }
+            }
+         }
       }
 
       public function NearestWeapon(cyc:int):int
@@ -5300,12 +5323,22 @@ package wr3d.arena
 
       public function AcquireWeapon(cyc:int, w:int):void
       {
+         this.AcquireWeaponToHand(cyc, w, false);
+      }
+
+      public function AcquireWeaponToHand(cyc:int, w:int, preferLeft:Boolean = false):void
+      {
          var v:int = 0;
          if (cyc > 0 && w > 0)
          {
+            var dh:DualHandItemService = this._host.GetDualHand() as DualHandItemService;
             v = int(this._host.weapHolder[w]);
             if (cyc != v)
             {
+               if (dh != null && !dh.canEquip(cyc, w))
+               {
+                  return;
+               }
                if (v > 0)
                {
                   this._host.PainSound(v, 0.5);
@@ -5324,20 +5357,48 @@ package wr3d.arena
                         this._host.pTravel[v] = 0;
                      }
                   }
-                  this._host.pHolding[v] = 0;
+                  if (dh != null)
+                  {
+                     if (dh.getLeftItem(v) == w) dh.dropHand(v, DualHandItemService.HAND_LEFT);
+                     else dh.dropHand(v, DualHandItemService.HAND_RIGHT);
+                  }
+                  else
+                  {
+                     this._host.pHolding[v] = 0;
+                  }
                }
                if (this._host.pAnim[cyc] != 209)
                {
                   this._host.ProduceSound(this._host.weapSound[this._host.weapType[w]], this._host.weapX[w], this._host.weapZ[w], 0.25);
                }
-               this._host.pHolding[cyc] = w;
+               var hand:int = (dh != null) ? dh.equipItem(cyc, w, preferLeft) : DualHandItemService.HAND_RIGHT;
+               if (dh == null) this._host.pHolding[cyc] = w;
+               var limbIdx:int = (hand == DualHandItemService.HAND_LEFT) ? DualHandItemService.LIMB_LEFT_HAND : DualHandItemService.LIMB_RIGHT_HAND;
                this._host.weapHolder[w] = cyc;
                this._host.weapWear[w] = 0;
                this._host.weapStacked[w] = 0;
-               this._host.weapModel[w].parent = this._host.pModel[cyc].getChildByName(this._host.limbName[10]);
+               this._host.weapModel[w].parent = this._host.pModel[cyc].getChildByName(this._host.limbName[limbIdx]);
                this._host.weapModel[w].setScale(7, 7, 7);
                this._host.pPickUp[cyc] = 0;
             }
+         }
+      }
+
+      public function ReattachDualWeapons(cyc:int):void
+      {
+         var dh:DualHandItemService = this._host.GetDualHand() as DualHandItemService;
+         if (dh == null || cyc <= 0 || this._host.pModel[cyc] == null) return;
+         var rw:int = dh.getRightItem(cyc);
+         if (rw > 0 && this._host.weapModel[rw] != null)
+         {
+            this._host.weapModel[rw].parent = this._host.pModel[cyc].getChildByName(this._host.limbName[DualHandItemService.LIMB_RIGHT_HAND]);
+            this._host.weapModel[rw].setScale(7, 7, 7);
+         }
+         var lw:int = dh.getLeftItem(cyc);
+         if (lw > 0 && this._host.weapModel[lw] != null)
+         {
+            this._host.weapModel[lw].parent = this._host.pModel[cyc].getChildByName(this._host.limbName[DualHandItemService.LIMB_LEFT_HAND]);
+            this._host.weapModel[lw].setScale(7, 7, 7);
          }
       }
 
@@ -5345,7 +5406,8 @@ package wr3d.arena
       {
          if (cyc > 0 && v > 0)
          {
-            this._host.limb = 10;
+            var dh:DualHandItemService = this._host.GetDualHand() as DualHandItemService;
+            this._host.limb = (dh != null) ? dh.getLimbForWeapon(cyc, v) : 10;
             if (this._host.weapType[v] >= 1 && this._host.weapType[v] <= 3)
             {
                if (this._host.weapFrame[v] >= 11 && this._host.weapFrame[v] <= 19)
@@ -5441,32 +5503,63 @@ package wr3d.arena
 
       public function DropWeapon(cyc:int, risk:int):void
       {
+         this.DropHandWeapon(cyc, DualHandItemService.HAND_RIGHT, risk);
+      }
+
+      public function DropHandWeapon(cyc:int, hand:int, risk:int):void
+      {
+         var dh:DualHandItemService = this._host.GetDualHand() as DualHandItemService;
          var v:int = 0;
-         v = int(this._host.pHolding[cyc]);
+         if (dh != null)
+         {
+            v = (hand == DualHandItemService.HAND_LEFT) ? dh.getLeftItem(cyc) : dh.getRightItem(cyc);
+            if (v <= 0 && hand == DualHandItemService.HAND_RIGHT)
+            {
+               v = dh.getLeftItem(cyc);
+               hand = DualHandItemService.HAND_LEFT;
+            }
+         }
+         else
+         {
+            v = int(this._host.pHolding[cyc]);
+         }
          if (v > 0)
          {
             this._host.randy = this._host.Rnd(0, risk);
             if (this._host.randy == 0 || risk < 0)
             {
-               this._host.weapModel[v].parent = this._host.scene;
-               this._host.weapModel[v].setScale(0.45, 0.45, 0.45);
-               this._host.weapGround[v] = this._host.pGround[cyc];
-               if (this._host.weapY[v] < this._host.weapGround[v])
+               if (dh != null)
                {
-                  this._host.weapY[v] = this._host.weapGround[v];
+                  dh.dropHand(cyc, hand);
                }
-               this._host.pHolding[cyc] = 0;
-               this._host.weapHolder[v] = 0;
-               this._host.weapWear[v] = 0;
-               this._host.weapGravity[v] = 0;
-               this._host.weapTurn[cyc] = this._host.Rnd(-5, 5);
-               this._host.weapTravel[v] = this._host.pA[cyc] + this._host.Rnd(45, 135);
-               this._host.weapTravel[v] = this._host.RndDec(0, 1);
-               this._host.RockWeapon(v, this._host.Rnd(-5, 5), this._host.Rnd(-5, 5));
-               for (this._host.count = 1; this._host.count <= this._host.no_plays; this._host.pWeapSting[this._host.count][v] = 0, ++this._host.count)
+               else
                {
+                  this._host.pHolding[cyc] = 0;
                }
+               this.detachWeaponToWorld(cyc, v);
             }
+         }
+      }
+
+      private function detachWeaponToWorld(cyc:int, v:int):void
+      {
+         if (v <= 0) return;
+         this._host.weapModel[v].parent = this._host.scene;
+         this._host.weapModel[v].setScale(0.45, 0.45, 0.45);
+         this._host.weapGround[v] = this._host.pGround[cyc];
+         if (this._host.weapY[v] < this._host.weapGround[v])
+         {
+            this._host.weapY[v] = this._host.weapGround[v];
+         }
+         this._host.weapHolder[v] = 0;
+         this._host.weapWear[v] = 0;
+         this._host.weapGravity[v] = 0;
+         this._host.weapTurn[cyc] = this._host.Rnd(-5, 5);
+         this._host.weapTravelA[v] = this._host.pA[cyc] + this._host.Rnd(45, 135);
+         this._host.weapTravel[v] = this._host.RndDec(0, 1);
+         this._host.RockWeapon(v, this._host.Rnd(-5, 5), this._host.Rnd(-5, 5));
+         for (this._host.count = 1; this._host.count <= this._host.no_plays; this._host.pWeapSting[this._host.count][v] = 0, ++this._host.count)
+         {
          }
       }
 

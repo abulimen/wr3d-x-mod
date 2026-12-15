@@ -53,9 +53,12 @@ package wr3d.arena
       function WeaponCycle():void;
       function NearestWeapon(cyc:int):int;
       function AcquireWeapon(cyc:int, w:int):void;
+      function AcquireWeaponToHand(cyc:int, w:int, preferLeft:Boolean = false):void;
+      function ReattachDualWeapons(cyc:int):void;
       function BindWeapon(cyc:int, v:int):void;
       function DropViable(cyc:int):int;
       function DropWeapon(cyc:int, risk:int):void;
+      function DropHandWeapon(cyc:int, hand:int, risk:int):void;
       function RockWeapon(cyc:int, rockX:Number, rockZ:Number):void;
       function WeaponImpact(cyc:int, v:int, bodyPart:int, level:Number):void;
       function WeaponInteraction(cyc:int):void;
