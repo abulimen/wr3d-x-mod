@@ -837,6 +837,7 @@ package wr3d.core
          this._host.keyTab = 0;
          this._host.keyQ = 0;
          this._host.keyE = 0;
+         this._host.keyR = 0;
          this._host.keyNum = new Array();
          for (this._host.count = 0; this._host.count <= 9; this._host.keyNum[this._host.count] = 0, ++this._host.count)
          {

@@ -431,6 +431,10 @@ package wr3d.input
             {
                this._host.keyE = num;
             }
+            if (k == 82)
+            {
+               this._host.keyR = num;
+            }
          }
          if (k == 27)
          {
@@ -1215,7 +1219,7 @@ package wr3d.input
             if (this._host.viable > 0 && this._host.pHolding[cyc] > 0)
             {
                var nearWep:int = (this._host.pControl[cyc] > 0) ? this._host.NearestWeapon(cyc) : 0;
-               if (nearWep > 0 && this._host.GetDualHand().canEquip(cyc, nearWep))
+               if (nearWep > 0 && this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[nearWep], this._host.weapZ[nearWep]) <= 36 && this._host.GetDualHand().canEquip(cyc, nearWep))
                {
                   // Auto-fill free Left Hand instead of dropping Right Hand!
                   this._host.pPickUp[cyc] = 100 + nearWep;
@@ -3161,10 +3165,11 @@ package wr3d.input
          var guardHeld:Boolean = (this._host.keyD > 0) || (this._host.keyShift > 0 && this._host.keyS > 0);
          dh.setLeftGuard(cyc, guardHeld);
 
-         // Q: Cross-chest hand swap (Left <-> Right)
-         if (this._host.keyQ > 0)
+         // Q or R: Cross-chest hand swap (Left <-> Right)
+         if (this._host.keyQ > 0 || this._host.keyR > 0)
          {
             this._host.keyQ = 0;
+            this._host.keyR = 0;
             if (dh.swapHands(cyc))
             {
                if (this._host.sSwing != null) this._host.ProduceSound(this._host.sSwing, this._host.pX[cyc], this._host.pZ[cyc], 0.3);
@@ -3204,16 +3209,17 @@ package wr3d.input
             }
             else if (act == DualHandItemService.ACTION_WHIFF_CANCEL)
             {
-               // Cancel missed main-hand recovery immediately & fire off-hand strike
+               // Cancel missed main-hand recovery immediately & visibly swing Left-Hand item!
                this._host.pAttack[cyc] = 0;
-               if (this._host.pAnim[cyc] == 1090 || this._host.pAnim[cyc] == 1101)
-               {
-                  this._host.ChangeAnim(cyc, 0);
-               }
+               this._host.ChangeAnim(cyc, 1001);
+               this._host.pAnimTim[cyc] = 100;
                if (this._host.sSwing != null) this._host.ProduceSound(this._host.sSwing, this._host.pX[cyc], this._host.pZ[cyc], 0.35);
             }
             else if (act == DualHandItemService.ACTION_LEFT_STRIKE)
             {
+               // Trigger visible Left-Hand strike animation!
+               this._host.ChangeAnim(cyc, 1001);
+               this._host.pAnimTim[cyc] = 100;
                if (this._host.sSwing != null) this._host.ProduceSound(this._host.sSwing, this._host.pX[cyc], this._host.pZ[cyc], 0.3);
             }
             else if (act == DualHandItemService.ACTION_CATCH)

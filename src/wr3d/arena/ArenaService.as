@@ -5630,7 +5630,7 @@ package wr3d.arena
             {
                this._host.pAnimFrame[cyc] = this._host.animID[9] + 58;
             }
-            if (this._host.v > 0 && this._host.pHolding[cyc] == 0)
+            if (this._host.v > 0 && (this._host.pHolding[cyc] == 0 || this._host.GetDualHand().canEquip(cyc, this._host.v)))
             {
                if (this._host.weapY[this._host.v] > this._host.pY[cyc] + 15)
                {
@@ -5644,9 +5644,10 @@ package wr3d.arena
                this._host.pA[cyc] = this._host.PursueAngle(this._host.pA[cyc], this._host.tA, 3);
                if (this._host.animTim > this._host.s && this._host.animTim <= this._host.s * 2.5)
                {
-                  this._host.impactX = this._host.LimbX(cyc, 10);
-                  this._host.impactZ = this._host.LimbZ(cyc, 10);
-                  this._host.impactY = this._host.LimbY(cyc, 10);
+                  var grabLimb:int = (this._host.pHolding[cyc] > 0) ? 13 : 10;
+                  this._host.impactX = this._host.LimbX(cyc, grabLimb);
+                  this._host.impactZ = this._host.LimbZ(cyc, grabLimb);
+                  this._host.impactY = this._host.LimbY(cyc, grabLimb);
                   trace("handY=" + this._host.impactY + " weaponY=" + this._host.weapY[this._host.v]);
                   if (this._host.v == this._host.matchTrophy && this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000)
                   {

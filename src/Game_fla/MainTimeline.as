@@ -1119,6 +1119,8 @@ package Game_fla
 
       public var keyE:int;
 
+      public var keyR:int;
+
       public var keyNum:Array;
 
       public var testDevice:String;
