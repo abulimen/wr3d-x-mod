@@ -5420,6 +5420,15 @@ package wr3d.anim
          {
             correctStance = 7;
          }
+         if (this._host.screen == 11)
+         {
+            // Roster / Superstar Select: calm standing pose after one brief basic gesture (no taunt loops!)
+            if (int(this._host.pAnimTim[cyc]) < 22 && this._host.charGender[char] == 0)
+            {
+               return 14;
+            }
+            return correctStance;
+         }
          if (this._host.screen >= 50 && this._host.screen != 60)
          {
             if (this._host.pStance[cyc] > 0)

@@ -13,9 +13,9 @@ package wr3d.ui
 
    /**
     * WWE 2K26 Broadcast-Style Superstar Select screen (screen == 11, frame10).
-    * Sharp broadcast geometry, zero clipped text, mathematically centered rows,
-    * open right 46% for WR3D's live 3D Flare3D wrestler preview, and a clean
-    * high-contrast obsidian footer bar.
+    * Sharp broadcast geometry, tabular OVR on every superstar row, real ChampIcon
+    * belt badges (no "C"), exact Championship title banner on the right-hand card,
+    * and calm standing preview (single brief basic gesture on focus, no taunt loops).
     */
    public class Ps5CharSelectMenu extends Sprite
    {
@@ -47,12 +47,16 @@ package wr3d.ui
       private var _scrollTrackY:Number;
       private var _scrollTrackH:Number;
 
-      // Bottom-right Superstar Attribute Card
+      // Bottom-right Superstar Attribute + Championship Card
       private var _statNameTf:TextField;
       private var _statOvrTf:TextField;
+      private var _titleBannerBg:Shape;
+      private var _titleBannerTf:TextField;
       private var _statBars:Array;
       private var _statVals:Array;
       private var _statBarMaxW:Number;
+      private var _cardX:Number;
+      private var _cardW:Number;
 
       private var _input:Ps5KeyInput;
 
@@ -98,7 +102,6 @@ package wr3d.ui
          topBar.cacheAsBitmap = true;
          this.addChild(topBar);
 
-         // Brand Logo neatly fitted on top-left
          var fedLogo:MovieClip = new FedClip();
          fedLogo.gotoAndStop(this._fed);
          var lb:Rectangle = fedLogo.getBounds(fedLogo);
@@ -125,7 +128,6 @@ package wr3d.ui
          countTf.y = Math.round((topH - countTf.textHeight) * 0.5) - 1;
          this.addChild(countTf);
 
-         // Top-right sharp console action buttons
          var btnH:Number = Math.round(topH * 0.52);
          var btnY:Number = Math.round((topH - btnH) * 0.5);
          var backW:Number = Math.round(this._w * 0.095);
@@ -143,10 +145,10 @@ package wr3d.ui
          rosterBtn.addEventListener(MouseEvent.CLICK, this.onSwitchRosterClick, false, 0, true);
          this.addChild(rosterBtn);
 
-         // 2. Left 54% Sharp Broadcast Roster Table (leaves Right 46% 100% open for 3D wrestler)
+         // 2. Left 55% Sharp Broadcast Roster Table (with OVR + real Belt Icons!)
          var panelX:Number = padX;
          var panelY:Number = topH + 14;
-         var panelW:Number = Math.round(this._w * 0.545);
+         var panelW:Number = Math.round(this._w * 0.555);
          var panelH:Number = (this._h - footH - 14) - panelY;
          var hdrH:Number = Math.round(this._h * 0.048);
 
@@ -168,7 +170,11 @@ package wr3d.ui
          hdrTf.y = panelY + Math.round((hdrH - hdrTf.textHeight) * 0.5) - 2;
          this.addChild(hdrTf);
 
-         // 2-Column Roster Rows inside panel
+         var ovrHdr:TextField = this.makeText("OVR", Math.max(9, Math.round(hdrH * 0.38)), COL_MUTED, true, 1.2);
+         ovrHdr.x = panelX + panelW - ovrHdr.textWidth - 22;
+         ovrHdr.y = panelY + Math.round((hdrH - ovrHdr.textHeight) * 0.5) - 2;
+         this.addChild(ovrHdr);
+
          var innerPad:Number = 8;
          var gridX:Number = panelX + innerPad;
          var gridY:Number = panelY + hdrH + 6;
@@ -177,7 +183,8 @@ package wr3d.ui
          var colGap:Number = 6;
          var cellW:Number = Math.floor((gridW - colGap) / this._cols);
          var cellH:Number = Math.floor(gridH / this._visibleRows);
-         var nameFont:int = Math.max(11, Math.min(15, Math.round(cellH * 0.44)));
+         var nameFont:int = Math.max(11, Math.min(14, Math.round(cellH * 0.43)));
+         var ovrFont:int = Math.max(10, Math.min(13, Math.round(cellH * 0.40)));
 
          for (var r:int = 0; r < this._visibleRows; r++)
          {
@@ -198,7 +205,6 @@ package wr3d.ui
                bgNorm.graphics.endFill();
                sp.addChild(bgNorm);
 
-               // WWE 2K26 Sharp White Active Row with Crimson Top/Bottom Accent
                var bgAct:Shape = new Shape();
                bgAct.graphics.beginFill(COL_OFFWHITE, 1);
                bgAct.graphics.drawRect(0, 0, cellW, rowH);
@@ -210,34 +216,24 @@ package wr3d.ui
                bgAct.visible = false;
                sp.addChild(bgAct);
 
-               // Use fixed-width TextField with generous padding so bold glyphs NEVER clip!
                var nTf:TextField = new TextField();
                nTf.selectable = false;
                nTf.mouseEnabled = false;
                nTf.antiAliasType = AntiAliasType.ADVANCED;
                nTf.autoSize = TextFieldAutoSize.NONE;
-               nTf.width = cellW - 32;
-               nTf.height = rowH;
-               var nFmt:TextFormat = new TextFormat("_sans", nameFont, COL_OFFWHITE, true);
-               nFmt.letterSpacing = 0.2;
-               nTf.defaultTextFormat = nFmt;
-               nTf.x = 12;
+               nTf.x = 10;
                sp.addChild(nTf);
 
-               // Compact gold C champion badge on right
-               var cBg:Shape = new Shape();
-               var cbSize:Number = Math.max(14, Math.round(rowH * 0.56));
-               cBg.graphics.beginFill(COL_GOLD, 1);
-               cBg.graphics.drawRect(cellW - cbSize - 8, Math.round((rowH - cbSize) * 0.5), cbSize, cbSize);
-               cBg.graphics.endFill();
-               cBg.visible = false;
-               sp.addChild(cBg);
+               // Real Championship Belt icon container (supports single or double champions!)
+               var beltLayer:Sprite = new Sprite();
+               beltLayer.mouseEnabled = false;
+               beltLayer.mouseChildren = false;
+               sp.addChild(beltLayer);
 
-               var cTf:TextField = this.makeText("C", Math.max(9, Math.round(cbSize * 0.68)), COL_OBSIDIAN, true, 0);
-               cTf.x = Math.round(cellW - cbSize - 8 + (cbSize - cTf.textWidth) * 0.5) - 2;
-               cTf.y = Math.round((rowH - cTf.textHeight) * 0.5) - 2;
-               cTf.visible = false;
-               sp.addChild(cTf);
+               // Tabular OVR score on right of every row
+               var ovrTf:TextField = this.makeText("85", ovrFont, COL_MUTED, true, 0.3);
+               ovrTf.y = Math.round((rowH - ovrTf.textHeight) * 0.5) - 2;
+               sp.addChild(ovrTf);
 
                sp.addEventListener(MouseEvent.MOUSE_OVER, this.onCellHover, false, 0, true);
                sp.addEventListener(MouseEvent.CLICK, this.onCellClick, false, 0, true);
@@ -247,8 +243,8 @@ package wr3d.ui
                   sprite: sp,
                   bgAct: bgAct,
                   nameTf: nTf,
-                  champBg: cBg,
-                  champTf: cTf,
+                  beltLayer: beltLayer,
+                  ovrTf: ovrTf,
                   w: cellW,
                   rowH: rowH,
                   baseFont: nameFont,
@@ -257,7 +253,6 @@ package wr3d.ui
             }
          }
 
-         // Sharp Vertical Scrollbar inside right edge of panel
          this._scrollTrackX = panelX + panelW - 7;
          this._scrollTrackY = gridY;
          this._scrollTrackH = gridH - 2;
@@ -269,45 +264,62 @@ package wr3d.ui
          this._scrollThumb = new Shape();
          this.addChild(this._scrollThumb);
 
-         // 3. Bottom-Right Sharp Superstar Attribute Card (sits cleanly below 3D torso)
-         var cardW:Number = Math.round(this._w * 0.36);
-         var cardH:Number = Math.round(this._h * 0.27);
-         var cardX:Number = this._w - padX - cardW;
+         // 3. Bottom-Right Sharp Superstar Attribute + Championship Card
+         this._cardW = Math.round(this._w * 0.36);
+         var cardH:Number = Math.round(this._h * 0.31);
+         this._cardX = this._w - padX - this._cardW;
          var cardY:Number = (this._h - footH - 14) - cardH;
 
          var cardBg:Shape = new Shape();
-         cardBg.graphics.beginFill(COL_OBSIDIAN, 0.90);
+         cardBg.graphics.beginFill(COL_OBSIDIAN, 0.92);
          cardBg.graphics.lineStyle(1, 0x2A3042, 0.9);
-         cardBg.graphics.drawRect(cardX, cardY, cardW, cardH);
+         cardBg.graphics.drawRect(this._cardX, cardY, this._cardW, cardH);
          cardBg.graphics.endFill();
          cardBg.graphics.beginFill(COL_CRIMSON, 1);
          cardBg.graphics.lineStyle(0, 0, 0);
-         cardBg.graphics.drawRect(cardX, cardY, cardW, 3);
+         cardBg.graphics.drawRect(this._cardX, cardY, this._cardW, 3);
          cardBg.graphics.endFill();
          cardBg.cacheAsBitmap = true;
          this.addChild(cardBg);
 
-         this._statNameTf = this.makeText("SUPERSTAR", Math.max(13, Math.round(cardH * 0.145)), COL_OFFWHITE, true, 0.4);
-         this._statNameTf.x = cardX + 14;
-         this._statNameTf.y = cardY + 10;
+         this._statNameTf = this.makeText("SUPERSTAR", Math.max(13, Math.round(cardH * 0.125)), COL_OFFWHITE, true, 0.4);
+         this._statNameTf.x = this._cardX + 14;
+         this._statNameTf.y = cardY + 9;
          this.addChild(this._statNameTf);
 
-         this._statOvrTf = this.makeText("OVR 85", Math.max(13, Math.round(cardH * 0.145)), COL_CRIMSON, true, 0.6);
-         this._statOvrTf.y = cardY + 10;
+         this._statOvrTf = this.makeText("OVR 85", Math.max(13, Math.round(cardH * 0.125)), COL_CRIMSON, true, 0.6);
+         this._statOvrTf.y = cardY + 9;
          this.addChild(this._statOvrTf);
 
+         // Gold Championship Title Banner (shows exact title(s) held!)
+         var bannerY:Number = cardY + Math.round(cardH * 0.23);
+         var bannerH:Number = Math.max(18, Math.round(cardH * 0.135));
+         this._titleBannerBg = new Shape();
+         this._titleBannerBg.graphics.beginFill(COL_GOLD, 0.16);
+         this._titleBannerBg.graphics.lineStyle(1, COL_GOLD, 0.75);
+         this._titleBannerBg.graphics.drawRect(this._cardX + 12, bannerY, this._cardW - 24, bannerH);
+         this._titleBannerBg.graphics.endFill();
+         this._titleBannerBg.visible = false;
+         this.addChild(this._titleBannerBg);
+
+         this._titleBannerTf = this.makeText("", Math.max(9, Math.round(bannerH * 0.56)), COL_GOLD, true, 0.8);
+         this._titleBannerTf.x = this._cardX + 18;
+         this._titleBannerTf.y = bannerY + Math.round((bannerH - this._titleBannerTf.textHeight) * 0.5) - 2;
+         this._titleBannerTf.visible = false;
+         this.addChild(this._titleBannerTf);
+
          var statLabels:Array = ["POP", "STR", "SKL", "AGI", "STA", "TGH"];
-         var sTop:Number = cardY + Math.round(cardH * 0.28);
-         var sStep:Number = Math.floor((cardH * 0.66) / statLabels.length);
-         var barX:Number = cardX + 54;
-         this._statBarMaxW = cardW - 102;
+         var sTop:Number = bannerY + bannerH + 7;
+         var sStep:Number = Math.floor((cardY + cardH - 8 - sTop) / statLabels.length);
+         var barX:Number = this._cardX + 54;
+         this._statBarMaxW = this._cardW - 102;
          var sFont:int = Math.max(9, Math.round(sStep * 0.68));
 
          for (var si:int = 0; si < statLabels.length; si++)
          {
             var sy:Number = sTop + si * sStep;
             var sl:TextField = this.makeText(statLabels[si], sFont, COL_MUTED, true, 0.8);
-            sl.x = cardX + 14;
+            sl.x = this._cardX + 14;
             sl.y = sy + Math.round((sStep - sl.textHeight) * 0.5) - 2;
             this.addChild(sl);
 
@@ -330,7 +342,6 @@ package wr3d.ui
             this._statVals.push(sv);
          }
 
-         // 4. Full-Width Obsidian Footer Strip (100% legible over bright 3D stage floor!)
          this.buildFooterBar(padX, this._h - footH, footH);
       }
 
@@ -397,7 +408,6 @@ package wr3d.ui
 
             cx = lTf.x + lTf.textWidth + 24;
          }
-
          bar.cacheAsBitmap = true;
          this.addChild(bar);
       }
@@ -416,14 +426,64 @@ package wr3d.ui
          return tf;
       }
 
-      private function isChampion(charId:int):Boolean
+      /**
+       * Returns list of ChampIcon frame numbers (1=World, 2=Midcard, 3/4=Tag, 5=GM) held by charId.
+       */
+      private function getHeldBeltFrames(charId:int):Array
       {
-         if (!this._host.fedChamp || !this._host.fedChamp[this._fed]) return false;
-         for (var b:int = 1; b <= 4; b++)
+         var out:Array = [];
+         if (this._host.fedChamp && this._host.fedChamp[this._fed])
          {
-            if (int(this._host.fedChamp[this._fed][b]) == charId) return true;
+            for (var b:int = 1; b <= 4; b++)
+            {
+               if (int(this._host.fedChamp[this._fed][b]) == charId)
+               {
+                  out.push(b);
+               }
+            }
          }
-         return false;
+         if (this._host.fedBooker && int(this._host.fedBooker[this._fed]) == charId)
+         {
+            out.push(5);
+         }
+         return out;
+      }
+
+      private function getHeldTitlesLabel(charId:int):String
+      {
+         var titles:Array = [];
+         if (this._host.fedChamp && this._host.fedChamp[this._fed])
+         {
+            if (int(this._host.fedChamp[this._fed][1]) == charId)
+            {
+               var b1:String = (this._host.fedBeltName && this._host.fedBeltName[this._fed] && this._host.fedBeltName[this._fed][1]) ? String(this._host.fedBeltName[this._fed][1]) : "World";
+               titles.push(b1 + " Champion");
+            }
+            if (int(this._host.fedChamp[this._fed][2]) == charId)
+            {
+               var b2:String = (this._host.fedBeltName && this._host.fedBeltName[this._fed] && this._host.fedBeltName[this._fed][2]) ? String(this._host.fedBeltName[this._fed][2]) : "Midcard";
+               titles.push(b2 + " Champion");
+            }
+            if (int(this._host.fedChamp[this._fed][3]) == charId || int(this._host.fedChamp[this._fed][4]) == charId)
+            {
+               titles.push("Tag Team Champion");
+            }
+         }
+         if (this._host.fedBooker && int(this._host.fedBooker[this._fed]) == charId)
+         {
+            titles.push("General Manager");
+         }
+         return titles.join("  •  ").toUpperCase();
+      }
+
+      private function computeOvr(charId:int):int
+      {
+         var sum:int = 0;
+         for (var s:int = 1; s <= 6; s++)
+         {
+            sum += this.safeStat(this._host.charStat, charId, s);
+         }
+         return Math.round(sum / 6);
       }
 
       private function renderVisibleCells():void
@@ -447,13 +507,44 @@ package wr3d.ui
             cell.rosterIdx = rIdx;
             var charId:int = int(this._host.fedRoster[this._fed][rIdx + 1]);
             var active:Boolean = (rIdx == this._selectedIndex);
-            var champ:Boolean = this.isChampion(charId);
             cell.bgAct.visible = active;
-            cell.champBg.visible = champ;
-            cell.champTf.visible = champ;
 
+            // 1. Tabular OVR on far right
+            var ovr:int = this.computeOvr(charId);
+            var ovrTf:TextField = cell.ovrTf as TextField;
+            ovrTf.text = String(ovr);
+            var oFmt:TextFormat = ovrTf.getTextFormat();
+            oFmt.color = active ? COL_OBSIDIAN : ((ovr >= 90) ? COL_GOLD : ((ovr >= 80) ? COL_OFFWHITE : COL_MUTED));
+            ovrTf.setTextFormat(oFmt);
+            ovrTf.x = cell.w - ovrTf.textWidth - 10;
+            ovrTf.y = Math.round((cell.rowH - ovrTf.textHeight) * 0.5) - 2;
+
+            // 2. Miniature real Championship Belt Icons left of OVR (no "C"!)
+            var beltLayer:Sprite = cell.beltLayer as Sprite;
+            while (beltLayer.numChildren > 0) beltLayer.removeChildAt(0);
+            var belts:Array = this.getHeldBeltFrames(charId);
+            var rightCursor:Number = ovrTf.x - 6;
+            for (var bi:int = belts.length - 1; bi >= 0; bi--)
+            {
+               var bClip:MovieClip = new ChampIcon();
+               bClip.gotoAndStop(int(belts[bi]));
+               var bb:Rectangle = bClip.getBounds(bClip);
+               if (bb.width > 0 && bb.height > 0)
+               {
+                  var bScale:Number = Math.min(26 / bb.width, (cell.rowH * 0.68) / bb.height);
+                  bClip.scaleX = bScale;
+                  bClip.scaleY = bScale;
+                  var bw:Number = bb.width * bScale;
+                  bClip.x = rightCursor - bw - bb.x * bScale;
+                  bClip.y = cell.rowH * 0.5 - (bb.y + bb.height * 0.5) * bScale;
+                  beltLayer.addChild(bClip);
+                  rightCursor -= (bw + 4);
+               }
+            }
+
+            // 3. Superstar Name fitted cleanly with guaranteed clearance from belts & OVR
             var cName:String = (this._host.charName && this._host.charName[charId]) ? String(this._host.charName[charId]) : ("Wrestler " + charId);
-            var maxW:Number = cell.w - (champ ? 42 : 20);
+            var maxW:Number = Math.max(40, rightCursor - 16);
             var tf:TextField = cell.nameTf as TextField;
             var fSize:int = int(cell.baseFont);
             var fmt:TextFormat = new TextFormat("_sans", fSize, active ? COL_OBSIDIAN : COL_OFFWHITE, true);
@@ -462,7 +553,6 @@ package wr3d.ui
             tf.text = cName;
             tf.setTextFormat(fmt);
 
-            // Shrink font cleanly if name exceeds available width (NEVER clips last letter!)
             while (tf.textWidth + 6 > maxW && fSize > 9)
             {
                fSize--;
@@ -513,9 +603,27 @@ package wr3d.ui
          }
          var ovr:int = Math.round(sum / stats.length);
          this._statOvrTf.text = "OVR " + ovr;
-         var cardW:Number = Math.round(this._w * 0.36);
-         var padX:Number = Math.round(this._w * 0.032);
-         this._statOvrTf.x = (this._w - padX) - this._statOvrTf.textWidth - 18;
+         this._statOvrTf.x = (this._cardX + this._cardW) - this._statOvrTf.textWidth - 16;
+
+         // Championship Title Banner (shows exact title(s) held!)
+         var titleStr:String = this.getHeldTitlesLabel(charId);
+         if (titleStr.length > 0)
+         {
+            this._titleBannerBg.visible = true;
+            this._titleBannerTf.visible = true;
+            this._titleBannerTf.scaleX = 1;
+            this._titleBannerTf.text = titleStr;
+            var maxBannerW:Number = this._cardW - 36;
+            if (this._titleBannerTf.textWidth + 6 > maxBannerW && maxBannerW > 40)
+            {
+               this._titleBannerTf.scaleX = maxBannerW / (this._titleBannerTf.textWidth + 6);
+            }
+         }
+         else
+         {
+            this._titleBannerBg.visible = false;
+            this._titleBannerTf.visible = false;
+         }
       }
 
       private function safeStat(arr:*, charId:int, statIdx:int):int
@@ -547,6 +655,9 @@ package wr3d.ui
          if (this._host.screenLoaded > 100 && this._host.pModel && this._host.pModel[1] != null)
          {
             this._host.UpdateProfilePortrait(1, charId);
+            // Reset anim timer so wrestler performs ONE brief basic gesture and then stands composed
+            this._host.pAnim[1] = 0;
+            this._host.pAnimTim[1] = 0;
          }
          if (changed && playSfx && this._host.sBrowse != null)
          {

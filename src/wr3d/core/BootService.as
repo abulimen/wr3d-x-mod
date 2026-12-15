@@ -28,6 +28,7 @@ package wr3d.core
    import wr3d.ui.Ps5DisplayMenu;
    import wr3d.ui.Ps5EditorUI;
    import wr3d.ui.Ps5MainMenu;
+   import wr3d.ui.Ps5MatchSetupUI;
    import wr3d.ui.Ps5OptionsMenu;
    import wr3d.ui.Ps5RosterMenu;
    import wr3d.ui.Ps5ScreenChrome;
@@ -5505,6 +5506,13 @@ package wr3d.core
          {
             this._host.gPen.visible = false;
          }
+         if (this._host.ps5MatchSetup != null)
+         {
+            this._host.ps5MatchSetup.destroy();
+            this._host.ps5MatchSetup = null;
+         }
+         this._host.ps5MatchSetup = new Ps5MatchSetupUI(this._host);
+         this._host.addChild(this._host.ps5MatchSetup);
          this._host.sPage.play();
          this._host.addEventListener(Event.ENTER_FRAME, this._host.MatchSetupScreen);
       }

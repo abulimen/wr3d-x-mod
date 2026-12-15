@@ -225,6 +225,8 @@ package Game_fla
 
       public var ps5Editor:Object;
 
+      public var ps5MatchSetup:Object;
+
       public var ps5Chrome:Object;
 
       public var offset:Number;
