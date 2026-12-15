@@ -904,7 +904,7 @@ package wr3d.ai
                }
                if (this._host.randy <= 1 && this._host.pRole[cyc] == 1 || this._host.pRole[cyc] == 3)
                {
-                  if (this._host.matchRules > 0 || this._host.matchCountOuts == 3 || this._host.arenaCage > 0)
+                  if (this._host.matchPreset != 27 && (this._host.matchRules > 0 || this._host.matchCountOuts == 3 || this._host.arenaCage > 0))
                   {
                      if (this._host.pGround[cyc] != this._host.iGround[this._host.v])
                      {
@@ -916,18 +916,22 @@ package wr3d.ai
          }
          if (this._host.pCarrying[cyc] > 0)
          {
-            this._host.chance = 100;
-            if (this._host.pRole[cyc] == 3 && this._host.matchState > 0 && this._host.matchRules >= 2)
+            var carryingLadderInLadderMatch:Boolean = (this._host.matchPreset == 27 && this._host.pRole[cyc] == 1 && this._host.GetLadderAI() && this._host.GetLadderAI().isLadderItem(this._host.pCarrying[cyc]));
+            if (!carryingLadderInLadderMatch)
             {
-               if (this._host.pGround[cyc] == this._host.arenaGround || (this._host.matchPreset == 26 && this._host.pGround[cyc] == 25))
+               this._host.chance = 100;
+               if (this._host.pRole[cyc] == 3 && this._host.matchState > 0 && this._host.matchRules >= 2)
                {
-                  this._host.chance /= 4;
+                  if (this._host.pGround[cyc] == this._host.arenaGround || (this._host.matchPreset == 26 && this._host.pGround[cyc] == 25))
+                  {
+                     this._host.chance /= 4;
+                  }
                }
-            }
-            this._host.randy = this._host.Rnd(0, this._host.chance);
-            if (this._host.randy <= 1)
-            {
-               this._host.pPickUp[cyc] = -1;
+               this._host.randy = this._host.Rnd(0, this._host.chance);
+               if (this._host.randy <= 1)
+               {
+                  this._host.pPickUp[cyc] = -1;
+               }
             }
             if (this._host.pAgenda[cyc] == 3)
             {
@@ -1046,61 +1050,186 @@ package wr3d.ai
                   this._host.pTZ[cyc] = (this._host.pZ[cyc] >= 0) ? edgeTarget : -edgeTarget;
                }
             }
-            // Ladder Match AI (matchPreset == 27): goal-oriented Fetch -> Clear -> Climb -> Emergency Intercept
-            if (this._host.matchPreset == 27)
+            // Full Ladder Match AI (matchPreset == 27): deterministic priority state machine
+            // Handles: Climb Alarm (preempts pins/holds/outside-ring), Carry-to-Center, Sneak Climb,
+            // Clear Base, Safe Broken-Ladder Auto-Repair, and Single-Owner Claimed Ringside/In-Ring Fetch.
+            if (this._host.matchPreset == 27 && this._host.GetLadderAI())
             {
-               var ladAct:int = this._host.GetSmartAI().chooseLadderMatchAction(cyc);
-               if (ladAct == 3)
+               var ladAI:ILadderMatchAIService = this._host.GetLadderAI();
+               var ladAct:int = ladAI.evaluateAction(cyc);
+               if (ladAct == LadderMatchAIService.ACT_KEEP_CLIMBING)
                {
-                  // Emergency Intercept: rush whoever is climbing the ladder!
-                  var climber:int = this._host.GetSmartAI().findClimbingOpponent(cyc);
+                  // Stay focused on reaching the top for the hanging belt/briefcase
+                  this._host.pGoalX[cyc] = 0;
+                  this._host.pGoalZ[cyc] = 0;
+                  this._host.pTX[cyc] = 0;
+                  this._host.pTZ[cyc] = 0;
+                  this._host.pAgenda[cyc] = 0;
+                  if (this._host.matchTrophy > 0)
+                  {
+                     this._host.pPickUp[cyc] = 100 + this._host.matchTrophy;
+                  }
+               }
+               else if (ladAct == LadderMatchAIService.ACT_CLIMB_ALARM_INTERCEPT)
+               {
+                  // Arena-Wide Climb Alarm: break pins, submissions, or sprint in from ringside!
+                  if (ladAI.shouldPreemptCurrentLock(cyc))
+                  {
+                     if (this._host.pPinning[cyc] > 0)
+                     {
+                        var pinnedVic:int = int(this._host.pPinning[cyc]);
+                        this._host.pPinning[cyc] = 0;
+                        if (pinnedVic > 0)
+                        {
+                           this._host.pPinner[pinnedVic] = 0;
+                        }
+                        this._host.ChangeAnim(cyc, 0);
+                     }
+                     if (this._host.pGrappling[cyc] > 0)
+                     {
+                        var heldVic:int = int(this._host.pGrappling[cyc]);
+                        this._host.ReleaseHoldEffects(cyc, heldVic, 1);
+                        this._host.pGrappling[cyc] = 0;
+                        if (heldVic > 0)
+                        {
+                           this._host.pGrappler[heldVic] = 0;
+                        }
+                     }
+                  }
+                  if (this._host.pCarrying[cyc] > 0)
+                  {
+                     this._host.pPickUp[cyc] = -1;
+                  }
+                  var climber:int = ladAI.getTargetClimber(cyc);
                   if (climber > 0)
                   {
                      this._host.pFoc[cyc] = climber;
                      this._host.v = climber;
-                     this._host.pTX[cyc] = this._host.pX[climber];
-                     this._host.pTZ[cyc] = this._host.pZ[climber];
+                     this._host.pAgenda[cyc] = 1;
                      this._host.pRun[cyc] = 1;
-                  }
-               }
-               else if (ladAct == 2)
-               {
-                  // Coast is clear: sprint to the centered ladder and climb for the prize!
-                  var climbLad:int = this._host.GetSmartAI().findBestLadderItem();
-                  if (climbLad > 0)
-                  {
-                     this._host.pTX[cyc] = this._host.iX[climbLad];
-                     this._host.pTZ[cyc] = this._host.iZ[climbLad];
-                     this._host.pRun[cyc] = 1;
-                     this._host.pPickUp[cyc] = 0;
-                  }
-               }
-               else if (ladAct == 4)
-               {
-                  // No ladder at center: fetch nearest ladder and steer toward (0, 0)
-                  var fetchLad:int = this._host.GetSmartAI().findBestLadderItem();
-                  if (fetchLad > 0)
-                  {
-                     if (this._host.pCarrying[cyc] > 0)
+                     if (Math.abs(this._host.pGround[cyc] - this._host.ringGround) >= 1.5)
                      {
+                        // Outside the ring -> sprint straight back into the ring!
+                        this._host.pGoalX[cyc] = 0;
+                        this._host.pGoalZ[cyc] = 0;
                         this._host.pTX[cyc] = 0;
                         this._host.pTZ[cyc] = 0;
                      }
                      else
                      {
-                        this._host.pTX[cyc] = this._host.iX[fetchLad];
-                        this._host.pTZ[cyc] = this._host.iZ[fetchLad];
+                        this._host.pGoalX[cyc] = this._host.pX[climber];
+                        this._host.pGoalZ[cyc] = this._host.pZ[climber];
+                        this._host.pTX[cyc] = this._host.pX[climber];
+                        this._host.pTZ[cyc] = this._host.pZ[climber];
+                     }
+                  }
+               }
+               else if (ladAct == LadderMatchAIService.ACT_CARRY_TO_CENTER)
+               {
+                  // Deliberately steer carried ladder into ring center (0,0) and set it upright!
+                  this._host.pAgenda[cyc] = 0;
+                  this._host.pGoalX[cyc] = 0;
+                  this._host.pGoalZ[cyc] = 0;
+                  this._host.pTX[cyc] = 0;
+                  this._host.pTZ[cyc] = 0;
+                  if (ladAI.shouldDropCarriedLadderAtCenter(cyc))
+                  {
+                     this._host.pPickUp[cyc] = -1;
+                  }
+                  else
+                  {
+                     this._host.pPickUp[cyc] = 0;
+                  }
+               }
+               else if (ladAct == LadderMatchAIService.ACT_SNEAK_CLIMB)
+               {
+                  // Rivals are stunned, outside, or distracted fighting -> rush centered ladder & mount!
+                  var cenLad:int = ladAI.getCenteredLadder();
+                  if (cenLad > 0)
+                  {
+                     this._host.pAgenda[cyc] = 0;
+                     this._host.pPickUp[cyc] = 0;
+                     this._host.pGoalX[cyc] = this._host.iX[cenLad];
+                     this._host.pGoalZ[cyc] = this._host.iZ[cenLad];
+                     this._host.pTX[cyc] = this._host.iX[cenLad];
+                     this._host.pTZ[cyc] = this._host.iZ[cenLad];
+                     this._host.pRun[cyc] = 1;
+                     if (Math.abs(this._host.pGround[cyc] - this._host.ringGround) < 1.5 && this._host.pPlatform[cyc] <= 8 && this._host.pCarrying[cyc] == 0)
+                     {
+                        var distCen:Number = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.iX[cenLad], this._host.iZ[cenLad]);
+                        if (distCen < 26 && (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
+                        {
+                           this._host.MountItem(cyc, cenLad);
+                        }
+                     }
+                  }
+               }
+               else if (ladAct == LadderMatchAIService.ACT_CLEAR_BASE)
+               {
+                  // Fight off standing rivals near the ladder base before climbing!
+                  var baseThreat:int = ladAI.getBaseThreat(cyc);
+                  if (baseThreat > 0)
+                  {
+                     this._host.pFoc[cyc] = baseThreat;
+                     this._host.v = baseThreat;
+                     this._host.pAgenda[cyc] = 1;
+                  }
+               }
+               else if (ladAct == LadderMatchAIService.ACT_REPAIR_LADDER)
+               {
+                  // Safely walk over to a broken in-ring ladder and fix it back upright!
+                  var repLad:int = ladAI.getClaimedLadder(cyc);
+                  if (repLad > 0)
+                  {
+                     this._host.pAgenda[cyc] = 0;
+                     this._host.pGoalX[cyc] = this._host.iX[repLad];
+                     this._host.pGoalZ[cyc] = this._host.iZ[repLad];
+                     this._host.pTX[cyc] = this._host.iX[repLad];
+                     this._host.pTZ[cyc] = this._host.iZ[repLad];
+                     this._host.pRun[cyc] = 1;
+                     if (Math.abs(this._host.pGround[cyc] - this._host.iGround[repLad]) < 2)
+                     {
+                        var distRep:Number = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.iX[repLad], this._host.iZ[repLad]);
+                        if (distRep < 30 && (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
+                        {
+                           ladAI.repairLadder(repLad);
+                           this._host.ProduceSound(this._host.iSound[this._host.iType[repLad]], this._host.iX[repLad], this._host.iZ[repLad], 0.7);
+                           this._host.RockItem(repLad, 0, 0);
+                        }
+                     }
+                  }
+               }
+               else if (ladAct == LadderMatchAIService.ACT_FETCH_LADDER)
+               {
+                  // Go fetch claimed off-center or ringside ladder and bring it to the ring!
+                  var fetchLad:int = ladAI.getClaimedLadder(cyc);
+                  if (fetchLad > 0)
+                  {
+                     this._host.pAgenda[cyc] = 3;
+                     this._host.pPickUp[cyc] = fetchLad;
+                     this._host.pGoalX[cyc] = this._host.iX[fetchLad];
+                     this._host.pGoalZ[cyc] = this._host.iZ[fetchLad];
+                     this._host.pTX[cyc] = this._host.iX[fetchLad];
+                     this._host.pTZ[cyc] = this._host.iZ[fetchLad];
+                     this._host.pRun[cyc] = 1;
+                     if (Math.abs(this._host.pGround[cyc] - this._host.iGround[fetchLad]) < 2 && this._host.pCarrying[cyc] == 0)
+                     {
+                        var distFetch:Number = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.iX[fetchLad], this._host.iZ[fetchLad]);
+                        if (distFetch < 26 && (this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 10 || this._host.pAnim[cyc] == 11))
+                        {
+                           this._host.ChangeAnim(cyc, 140);
+                        }
                      }
                   }
                }
             }
-            // #4 Anti-Special defense: back off/block while opponent's Special bar is active
-            if (this._host.GetSmartAI().shouldPlayDefensivelyAgainstSpecial(cyc, this._host.v))
+            // #4 Anti-Special defense: back off/block while opponent's Special bar is active (unless urgent Ladder Match action)
+            if (this._host.matchPreset != 27 && this._host.GetSmartAI().shouldPlayDefensivelyAgainstSpecial(cyc, this._host.v))
             {
                this._host.pRun[cyc] = 0;
             }
-            // #6 Stamina breather on Very Hard / Legendary: avoid sprinting when gassed
-            if (this._host.GetSmartAI().shouldTakeStaminaBreather(cyc))
+            // #6 Stamina breather on Very Hard / Legendary: avoid sprinting when gassed (unless urgent Ladder Match action)
+            if (this._host.matchPreset != 27 && this._host.GetSmartAI().shouldTakeStaminaBreather(cyc))
             {
                this._host.pRun[cyc] = 0;
             }

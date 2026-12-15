@@ -3130,6 +3130,16 @@ package Game_fla
          this._context.smartAI.resetMatch();
       }
 
+      public function GetLadderAI():wr3d.ai.ILadderMatchAIService
+      {
+         return this._context.ladderAI;
+      }
+
+      public function ResetLadderAI():void
+      {
+         this._context.ladderAI.resetMatch();
+      }
+
       public function GetWeightPhysics():wr3d.physics.IWeightPhysicsService
       {
          return this._context.weightPhysics;

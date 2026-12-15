@@ -147,6 +147,7 @@ package wr3d.match
          this._host.ResetLimbDamage();
          this._host.ResetImmuneAI();
          this._host.ResetSmartAI();
+         this._host.ResetLadderAI();
          this._host.ResetSignatureFinisher();
          if (this._host.gamMode == 1 && this._host.gamSchedule[this._host.gamDate] >= 4 && this._host.gamSchedule[this._host.gamDate] <= 6)
          {
@@ -2603,6 +2604,10 @@ package wr3d.match
          }
          if (this._host.matchState > 0)
          {
+            if (this._host.matchPreset == 27)
+            {
+               this._host.GetLadderAI().updateSnapshot();
+            }
             this._host.arena.getChildByName("Titantron").visible = false;
             if (this._host.ringShape > 0)
             {

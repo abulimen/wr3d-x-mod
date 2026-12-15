@@ -3788,6 +3788,17 @@ package wr3d.arena
       public function BreakItem(cyc:int, v:int):void
       {
          var lem:int = 0;
+         if (this._host.GetLadderAI() && this._host.GetLadderAI().isLadderItem(v))
+         {
+            if (!this._host.GetLadderAI().processLadderImpact(v))
+            {
+               // 10x harder-to-break ladders: loud metal clang + shake without snapping!
+               this._host.ProduceSound(this._host.iSound[this._host.iType[v]], this._host.iX[v], this._host.iZ[v], this._host.RndDec(0.5, 1));
+               this._host.RockItem(v, this._host.Rnd(-8, 8), this._host.Rnd(-8, 8));
+               this._host.entHardcore += this._host.iDamage[this._host.iType[v]] * 0.5;
+               return;
+            }
+         }
          this._host.ProduceSound(this._host.iSound[this._host.iType[v]], this._host.iX[v], this._host.iZ[v], this._host.RndDec(0.5, 1));
          this._host.iAnim[v] = 10;
          this._host.iAnimTim[v] = 0;

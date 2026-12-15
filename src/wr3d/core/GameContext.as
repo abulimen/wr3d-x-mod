@@ -2,6 +2,7 @@ package wr3d.core
 {
    import Game_fla.MainTimeline;
    import wr3d.ai.ImmuneRepertoireService;
+   import wr3d.ai.LadderMatchAIService;
    import wr3d.ai.SmartAIService;
    import wr3d.ai.TacticalAI;
    import wr3d.anim.AnimationService;
@@ -67,6 +68,7 @@ package wr3d.core
       public var ai:TacticalAI;
       public var immuneAI:ImmuneRepertoireService;
       public var smartAI:SmartAIService;
+      public var ladderAI:LadderMatchAIService;
       public var match:MatchService;
       public var career:CareerService;
       public var screens:ScreenService;
@@ -126,11 +128,13 @@ package wr3d.core
          this.limbDamage = new LimbDamageService(root);
          this.immuneAI = new ImmuneRepertoireService(root);
          this.smartAI = new SmartAIService(root);
+         this.ladderAI = new LadderMatchAIService(root);
          this.weightPhysics = new WeightPhysicsService(root);
          this.signatureFinisher = new SignatureFinisherService(root);
          register("ai", this.ai);
          register("immuneAI", this.immuneAI);
          register("smartAI", this.smartAI);
+         register("ladderAI", this.ladderAI);
          register("weightPhysics", this.weightPhysics);
          register("signatureFinisher", this.signatureFinisher);
          register("match", this.match);
