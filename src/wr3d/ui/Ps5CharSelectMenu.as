@@ -12,22 +12,22 @@ package wr3d.ui
    import flash.text.TextFormat;
 
    /**
-    * Ground-up PS5 / WWE 2K26 Superstar Select screen (screen == 11, frame10).
-    * Keeps WR3D's live 3D Flare3D wrestler model unobstructed on the right 44% of the viewport,
-    * with a clean 2-column scrollable obsidian roster list on the left and a sleek tabular
-    * Superstar Attribute card at bottom-right (zero muddy gold bars, zero cartoon emojis!).
+    * WWE 2K26 Broadcast-Style Superstar Select screen (screen == 11, frame10).
+    * Sharp broadcast geometry, zero clipped text, mathematically centered rows,
+    * open right 46% for WR3D's live 3D Flare3D wrestler preview, and a clean
+    * high-contrast obsidian footer bar.
     */
    public class Ps5CharSelectMenu extends Sprite
    {
       private static const COL_CRIMSON:uint = 0xE11924;
       private static const COL_OBSIDIAN:uint = 0x0A0B10;
-      private static const COL_PANEL_BG:uint = 0x0F121B;
-      private static const COL_ROW_EVEN:uint = 0x161A26;
-      private static const COL_ROW_ODD:uint = 0x121520;
-      private static const COL_BORDER:uint = 0x2B3246;
+      private static const COL_HEADER:uint = 0x1E222E;
+      private static const COL_PANEL:uint = 0x0E1018;
+      private static const COL_ROW_A:uint = 0x151824;
+      private static const COL_ROW_B:uint = 0x11141E;
       private static const COL_OFFWHITE:uint = 0xF4F5F7;
-      private static const COL_MUTED:uint = 0x9CA6B8;
-      private static const COL_GOLD:uint = 0xEAB308;
+      private static const COL_MUTED:uint = 0x9CA7BA;
+      private static const COL_GOLD:uint = 0xF5B324;
 
       private var _host:Object;
       private var _w:Number;
@@ -36,17 +36,24 @@ package wr3d.ui
 
       private var _fed:int;
       private var _rosterSize:int;
-      private var _selectedIndex:int;
-      private var _scrollRow:int;
-      private var _visibleRows:int;
       private var _cols:int;
+      private var _visibleRows:int;
+      private var _scrollRow:int;
+      private var _selectedIndex:int;
 
-      private var _listContainer:Sprite;
       private var _cells:Array;
+      private var _scrollThumb:Shape;
+      private var _scrollTrackX:Number;
+      private var _scrollTrackY:Number;
+      private var _scrollTrackH:Number;
+
+      // Bottom-right Superstar Attribute Card
       private var _statNameTf:TextField;
       private var _statOvrTf:TextField;
       private var _statBars:Array;
       private var _statVals:Array;
+      private var _statBarMaxW:Number;
+
       private var _input:Ps5KeyInput;
 
       public function Ps5CharSelectMenu(host:Object)
@@ -76,13 +83,13 @@ package wr3d.ui
 
       private function buildUI():void
       {
-         var padX:Number = Math.round(this._w * 0.035);
-         var topH:Number = Math.round(this._h * 0.125);
-         var leftPanelW:Number = Math.round(this._w * 0.54);
+         var padX:Number = Math.round(this._w * 0.032);
+         var topH:Number = Math.round(this._h * 0.115);
+         var footH:Number = Math.round(this._h * 0.075);
 
-         // 1. Top Broadcast Header Bar (leaves right 3D stage open below!)
+         // 1. Sharp Top Broadcast Header Bar
          var topBar:Shape = new Shape();
-         topBar.graphics.beginFill(COL_OBSIDIAN, 0.90);
+         topBar.graphics.beginFill(COL_OBSIDIAN, 0.94);
          topBar.graphics.drawRect(0, 0, this._w, topH);
          topBar.graphics.endFill();
          topBar.graphics.beginFill(COL_CRIMSON, 1);
@@ -91,14 +98,14 @@ package wr3d.ui
          topBar.cacheAsBitmap = true;
          this.addChild(topBar);
 
-         // Brand logo cleanly fitted on top-left
+         // Brand Logo neatly fitted on top-left
          var fedLogo:MovieClip = new FedClip();
          fedLogo.gotoAndStop(this._fed);
          var lb:Rectangle = fedLogo.getBounds(fedLogo);
          var logoRightX:Number = padX;
          if (lb.width > 0 && lb.height > 0)
          {
-            var sc:Number = Math.min((this._w * 0.12) / lb.width, (topH * 0.72) / lb.height);
+            var sc:Number = Math.min((this._w * 0.11) / lb.width, (topH * 0.68) / lb.height);
             fedLogo.scaleX = sc;
             fedLogo.scaleY = sc;
             fedLogo.x = padX - lb.x * sc;
@@ -107,233 +114,295 @@ package wr3d.ui
          }
          this.addChild(fedLogo);
 
-         var fName:String = (this._host.fedName && this._host.fedName[this._fed]) ? String(this._host.fedName[this._fed]) : "Roster";
-         var titleTf:TextField = this.makeText(fName + "  (" + this._rosterSize + ")", Math.round(this._h * 0.032), COL_OFFWHITE, true, 0.3);
+         var fName:String = (this._host.fedName && this._host.fedName[this._fed]) ? String(this._host.fedName[this._fed]).toUpperCase() : "ROSTER";
+         var titleTf:TextField = this.makeText(fName, Math.max(14, Math.round(topH * 0.36)), COL_OFFWHITE, true, 1.2);
          titleTf.x = logoRightX;
-         titleTf.y = Math.round((topH - titleTf.height) * 0.5);
+         titleTf.y = Math.round((topH - titleTf.textHeight) * 0.5) - 2;
          this.addChild(titleTf);
 
-         // Top-right buttons: Switch Roster & Back
-         var bw:Number = Math.round(this._w * 0.125);
-         var bh:Number = Math.round(topH * 0.56);
-         var btnY:Number = Math.round((topH - bh) * 0.5);
-         var backBtn:Sprite = this.makePillButton("Back", Math.round(this._w * 0.095), bh, true);
-         backBtn.x = this._w - padX - Math.round(this._w * 0.095);
+         var countTf:TextField = this.makeText(this._rosterSize + " SUPERSTARS", Math.max(10, Math.round(topH * 0.22)), COL_MUTED, true, 1.2);
+         countTf.x = titleTf.x + titleTf.textWidth + 18;
+         countTf.y = Math.round((topH - countTf.textHeight) * 0.5) - 1;
+         this.addChild(countTf);
+
+         // Top-right sharp console action buttons
+         var btnH:Number = Math.round(topH * 0.52);
+         var btnY:Number = Math.round((topH - btnH) * 0.5);
+         var backW:Number = Math.round(this._w * 0.095);
+         var switchW:Number = Math.round(this._w * 0.145);
+
+         var backBtn:Sprite = this.makeActionBtn("BACK", backW, btnH, true);
+         backBtn.x = this._w - padX - backW;
          backBtn.y = btnY;
          backBtn.addEventListener(MouseEvent.CLICK, this.onBackClick, false, 0, true);
          this.addChild(backBtn);
 
-         var rosterBtn:Sprite = this.makePillButton("Switch Roster", bw, bh, false);
-         rosterBtn.x = backBtn.x - bw - 10;
+         var rosterBtn:Sprite = this.makeActionBtn("SWITCH ROSTER", switchW, btnH, false);
+         rosterBtn.x = backBtn.x - switchW - 10;
          rosterBtn.y = btnY;
          rosterBtn.addEventListener(MouseEvent.CLICK, this.onSwitchRosterClick, false, 0, true);
          this.addChild(rosterBtn);
 
-         // 2. Left 54% Obsidian Superstar Grid Panel (NEVER overlaps the 3D wrestler on the right!)
-         var listTop:Number = topH + 16;
-         var listH:Number = Math.round(this._h * 0.76);
+         // 2. Left 54% Sharp Broadcast Roster Table (leaves Right 46% 100% open for 3D wrestler)
+         var panelX:Number = padX;
+         var panelY:Number = topH + 14;
+         var panelW:Number = Math.round(this._w * 0.545);
+         var panelH:Number = (this._h - footH - 14) - panelY;
+         var hdrH:Number = Math.round(this._h * 0.048);
+
          var panelBg:Shape = new Shape();
-         panelBg.graphics.beginFill(COL_PANEL_BG, 0.90);
-         panelBg.graphics.lineStyle(1, COL_BORDER, 0.8);
-         panelBg.graphics.drawRoundRect(padX, listTop, leftPanelW, listH, 8, 8);
-         panelBg.graphics.endFill();
+         var pg:Graphics = panelBg.graphics;
+         pg.beginFill(COL_PANEL, 0.94);
+         pg.lineStyle(1, 0x2A3042, 0.9);
+         pg.drawRect(panelX, panelY, panelW, panelH);
+         pg.endFill();
+         pg.beginFill(COL_HEADER, 1);
+         pg.lineStyle(0, 0, 0);
+         pg.drawRect(panelX, panelY, panelW, hdrH);
+         pg.endFill();
          panelBg.cacheAsBitmap = true;
          this.addChild(panelBg);
 
-         this._listContainer = new Sprite();
-         this._listContainer.x = padX + 12;
-         this._listContainer.y = listTop + 12;
-         this.addChild(this._listContainer);
+         var hdrTf:TextField = this.makeText("SELECT SUPERSTAR", Math.max(10, Math.round(hdrH * 0.44)), COL_OFFWHITE, true, 1.8);
+         hdrTf.x = panelX + 14;
+         hdrTf.y = panelY + Math.round((hdrH - hdrTf.textHeight) * 0.5) - 2;
+         this.addChild(hdrTf);
 
-         var innerW:Number = leftPanelW - 24;
-         var innerH:Number = listH - 24;
-         var colGap:Number = 8;
-         var rowGap:Number = 4;
-         var cellW:Number = Math.floor((innerW - colGap * (this._cols - 1)) / this._cols);
-         var cellH:Number = Math.floor((innerH - rowGap * (this._visibleRows - 1)) / this._visibleRows);
+         // 2-Column Roster Rows inside panel
+         var innerPad:Number = 8;
+         var gridX:Number = panelX + innerPad;
+         var gridY:Number = panelY + hdrH + 6;
+         var gridW:Number = panelW - innerPad * 2 - 10;
+         var gridH:Number = (panelY + panelH - 6) - gridY;
+         var colGap:Number = 6;
+         var cellW:Number = Math.floor((gridW - colGap) / this._cols);
+         var cellH:Number = Math.floor(gridH / this._visibleRows);
+         var nameFont:int = Math.max(11, Math.min(15, Math.round(cellH * 0.44)));
 
-         for (var slot:int = 0; slot < this._visibleRows * this._cols; slot++)
+         for (var r:int = 0; r < this._visibleRows; r++)
          {
-            var r:int = int(slot / this._cols);
-            var c:int = slot % this._cols;
-            var cell:Sprite = this.createCell(slot, c * (cellW + colGap), r * (cellH + rowGap), cellW, cellH);
-            this._listContainer.addChild(cell);
-            this._cells.push({
-               sprite: cell,
-               bgActive: cell.getChildByName("bgActive") as Shape,
-               nameTf: cell.getChildByName("nameTf") as TextField,
-               champBadge: cell.getChildByName("champBadge") as TextField,
-               rosterIdx: -1
-            });
+            for (var c:int = 0; c < this._cols; c++)
+            {
+               var slot:int = r * this._cols + c;
+               var sp:Sprite = new Sprite();
+               sp.name = "cell_" + slot;
+               sp.buttonMode = true;
+               sp.mouseChildren = false;
+               sp.x = gridX + c * (cellW + colGap);
+               sp.y = gridY + r * cellH;
+
+               var rowH:Number = cellH - 2;
+               var bgNorm:Shape = new Shape();
+               bgNorm.graphics.beginFill((r % 2 == 0) ? COL_ROW_A : COL_ROW_B, 0.96);
+               bgNorm.graphics.drawRect(0, 0, cellW, rowH);
+               bgNorm.graphics.endFill();
+               sp.addChild(bgNorm);
+
+               // WWE 2K26 Sharp White Active Row with Crimson Top/Bottom Accent
+               var bgAct:Shape = new Shape();
+               bgAct.graphics.beginFill(COL_OFFWHITE, 1);
+               bgAct.graphics.drawRect(0, 0, cellW, rowH);
+               bgAct.graphics.endFill();
+               bgAct.graphics.beginFill(COL_CRIMSON, 1);
+               bgAct.graphics.drawRect(0, 0, cellW, 2);
+               bgAct.graphics.drawRect(0, rowH - 2, cellW, 2);
+               bgAct.graphics.endFill();
+               bgAct.visible = false;
+               sp.addChild(bgAct);
+
+               // Use fixed-width TextField with generous padding so bold glyphs NEVER clip!
+               var nTf:TextField = new TextField();
+               nTf.selectable = false;
+               nTf.mouseEnabled = false;
+               nTf.antiAliasType = AntiAliasType.ADVANCED;
+               nTf.autoSize = TextFieldAutoSize.NONE;
+               nTf.width = cellW - 32;
+               nTf.height = rowH;
+               var nFmt:TextFormat = new TextFormat("_sans", nameFont, COL_OFFWHITE, true);
+               nFmt.letterSpacing = 0.2;
+               nTf.defaultTextFormat = nFmt;
+               nTf.x = 12;
+               sp.addChild(nTf);
+
+               // Compact gold C champion badge on right
+               var cBg:Shape = new Shape();
+               var cbSize:Number = Math.max(14, Math.round(rowH * 0.56));
+               cBg.graphics.beginFill(COL_GOLD, 1);
+               cBg.graphics.drawRect(cellW - cbSize - 8, Math.round((rowH - cbSize) * 0.5), cbSize, cbSize);
+               cBg.graphics.endFill();
+               cBg.visible = false;
+               sp.addChild(cBg);
+
+               var cTf:TextField = this.makeText("C", Math.max(9, Math.round(cbSize * 0.68)), COL_OBSIDIAN, true, 0);
+               cTf.x = Math.round(cellW - cbSize - 8 + (cbSize - cTf.textWidth) * 0.5) - 2;
+               cTf.y = Math.round((rowH - cTf.textHeight) * 0.5) - 2;
+               cTf.visible = false;
+               sp.addChild(cTf);
+
+               sp.addEventListener(MouseEvent.MOUSE_OVER, this.onCellHover, false, 0, true);
+               sp.addEventListener(MouseEvent.CLICK, this.onCellClick, false, 0, true);
+               this.addChild(sp);
+
+               this._cells.push({
+                  sprite: sp,
+                  bgAct: bgAct,
+                  nameTf: nTf,
+                  champBg: cBg,
+                  champTf: cTf,
+                  w: cellW,
+                  rowH: rowH,
+                  baseFont: nameFont,
+                  rosterIdx: -1
+               });
+            }
          }
 
-         // 3. Compact Superstar Attribute Card at Bottom-Right (cleanly below/beside 3D wrestler)
-         this.buildStatsCard(padX + leftPanelW + 20, Math.round(this._h * 0.61), this._w - (padX * 2 + leftPanelW + 20), Math.round(this._h * 0.295));
+         // Sharp Vertical Scrollbar inside right edge of panel
+         this._scrollTrackX = panelX + panelW - 7;
+         this._scrollTrackY = gridY;
+         this._scrollTrackH = gridH - 2;
+         var sTrack:Shape = new Shape();
+         sTrack.graphics.beginFill(0xFFFFFF, 0.08);
+         sTrack.graphics.drawRect(this._scrollTrackX, this._scrollTrackY, 3, this._scrollTrackH);
+         sTrack.graphics.endFill();
+         this.addChild(sTrack);
+         this._scrollThumb = new Shape();
+         this.addChild(this._scrollThumb);
 
-         // 4. Bottom keycap legend
-         this.buildPromptBar(padX, Math.round(this._h * 0.925));
-      }
+         // 3. Bottom-Right Sharp Superstar Attribute Card (sits cleanly below 3D torso)
+         var cardW:Number = Math.round(this._w * 0.36);
+         var cardH:Number = Math.round(this._h * 0.27);
+         var cardX:Number = this._w - padX - cardW;
+         var cardY:Number = (this._h - footH - 14) - cardH;
 
-      private function createCell(slot:int, x:Number, y:Number, w:Number, h:Number):Sprite
-      {
-         var sp:Sprite = new Sprite();
-         sp.x = x;
-         sp.y = y;
-         sp.buttonMode = true;
-         sp.mouseChildren = false;
-         sp.name = "cell_" + slot;
+         var cardBg:Shape = new Shape();
+         cardBg.graphics.beginFill(COL_OBSIDIAN, 0.90);
+         cardBg.graphics.lineStyle(1, 0x2A3042, 0.9);
+         cardBg.graphics.drawRect(cardX, cardY, cardW, cardH);
+         cardBg.graphics.endFill();
+         cardBg.graphics.beginFill(COL_CRIMSON, 1);
+         cardBg.graphics.lineStyle(0, 0, 0);
+         cardBg.graphics.drawRect(cardX, cardY, cardW, 3);
+         cardBg.graphics.endFill();
+         cardBg.cacheAsBitmap = true;
+         this.addChild(cardBg);
 
-         var bgBase:Shape = new Shape();
-         bgBase.graphics.beginFill((int(slot / 2) % 2 == 0) ? COL_ROW_EVEN : COL_ROW_ODD, 0.94);
-         bgBase.graphics.drawRoundRect(0, 0, w, h, 4, 4);
-         bgBase.graphics.endFill();
-         sp.addChild(bgBase);
+         this._statNameTf = this.makeText("SUPERSTAR", Math.max(13, Math.round(cardH * 0.145)), COL_OFFWHITE, true, 0.4);
+         this._statNameTf.x = cardX + 14;
+         this._statNameTf.y = cardY + 10;
+         this.addChild(this._statNameTf);
 
-         var bgActive:Shape = new Shape();
-         bgActive.name = "bgActive";
-         bgActive.graphics.beginFill(COL_OFFWHITE, 1);
-         bgActive.graphics.lineStyle(2, COL_CRIMSON, 1);
-         bgActive.graphics.drawRoundRect(0, 0, w, h, 4, 4);
-         bgActive.graphics.endFill();
-         bgActive.visible = false;
-         sp.addChild(bgActive);
+         this._statOvrTf = this.makeText("OVR 85", Math.max(13, Math.round(cardH * 0.145)), COL_CRIMSON, true, 0.6);
+         this._statOvrTf.y = cardY + 10;
+         this.addChild(this._statOvrTf);
 
-         var fSize:int = Math.max(11, Math.round(h * 0.44));
-         var nameTf:TextField = this.makeText("", fSize, COL_OFFWHITE, true, 0.2);
-         nameTf.name = "nameTf";
-         nameTf.x = 10;
-         nameTf.y = Math.round((h - nameTf.height) * 0.5);
-         sp.addChild(nameTf);
+         var statLabels:Array = ["POP", "STR", "SKL", "AGI", "STA", "TGH"];
+         var sTop:Number = cardY + Math.round(cardH * 0.28);
+         var sStep:Number = Math.floor((cardH * 0.66) / statLabels.length);
+         var barX:Number = cardX + 54;
+         this._statBarMaxW = cardW - 102;
+         var sFont:int = Math.max(9, Math.round(sStep * 0.68));
 
-         var champBadge:TextField = this.makeText("C", Math.max(10, fSize - 2), COL_GOLD, true, 0);
-         champBadge.name = "champBadge";
-         champBadge.x = w - 20;
-         champBadge.y = Math.round((h - champBadge.height) * 0.5);
-         champBadge.visible = false;
-         sp.addChild(champBadge);
-
-         sp.addEventListener(MouseEvent.MOUSE_OVER, this.onCellHover, false, 0, true);
-         sp.addEventListener(MouseEvent.CLICK, this.onCellClick, false, 0, true);
-         return sp;
-      }
-
-      private function buildStatsCard(x:Number, y:Number, w:Number, h:Number):void
-      {
-         var card:Sprite = new Sprite();
-         card.x = x;
-         card.y = y;
-
-         var bg:Shape = new Shape();
-         bg.graphics.beginFill(COL_PANEL_BG, 0.90);
-         bg.graphics.lineStyle(1, COL_BORDER, 0.85);
-         bg.graphics.drawRoundRect(0, 0, w, h, 8, 8);
-         bg.graphics.endFill();
-         bg.graphics.beginFill(COL_CRIMSON, 1);
-         bg.graphics.lineStyle(0, 0, 0);
-         bg.graphics.drawRect(1, 1, w - 2, 3);
-         bg.graphics.endFill();
-         card.addChild(bg);
-
-         var pad:Number = 14;
-         this._statNameTf = this.makeText("", Math.round(this._h * 0.028), COL_OFFWHITE, true, 0.2);
-         this._statNameTf.x = pad;
-         this._statNameTf.y = 10;
-         card.addChild(this._statNameTf);
-
-         this._statOvrTf = this.makeText("", Math.round(this._h * 0.028), COL_CRIMSON, true, 0.4);
-         this._statOvrTf.y = 10;
-         card.addChild(this._statOvrTf);
-
-         var labels:Array = ["POP", "STR", "SKL", "AGI", "STA", "TGH"];
-         var startY:Number = Math.round(h * 0.26);
-         var rowH:Number = Math.floor((h - startY - 10) / labels.length);
-         var barX:Number = pad + 42;
-         var barW:Number = w - barX - 46;
-
-         for (var i:int = 0; i < labels.length; i++)
+         for (var si:int = 0; si < statLabels.length; si++)
          {
-            var ry:Number = startY + i * rowH;
-            var lTf:TextField = this.makeText(labels[i], Math.max(10, Math.round(rowH * 0.62)), COL_MUTED, true, 0.5);
-            lTf.x = pad;
-            lTf.y = ry;
-            card.addChild(lTf);
+            var sy:Number = sTop + si * sStep;
+            var sl:TextField = this.makeText(statLabels[si], sFont, COL_MUTED, true, 0.8);
+            sl.x = cardX + 14;
+            sl.y = sy + Math.round((sStep - sl.textHeight) * 0.5) - 2;
+            this.addChild(sl);
 
             var track:Shape = new Shape();
-            track.graphics.beginFill(0x232838, 1);
-            track.graphics.drawRoundRect(barX, ry + Math.round(rowH * 0.3), barW, 5, 2, 2);
+            track.graphics.beginFill(0xFFFFFF, 0.10);
+            track.graphics.drawRect(barX, sy + Math.round(sStep * 0.5) - 2, this._statBarMaxW, 5);
             track.graphics.endFill();
-            card.addChild(track);
+            this.addChild(track);
 
             var fill:Shape = new Shape();
             fill.x = barX;
-            fill.y = ry + Math.round(rowH * 0.3);
-            card.addChild(fill);
-            this._statBars.push({shape: fill, maxW: barW});
+            fill.y = sy + Math.round(sStep * 0.5) - 2;
+            this.addChild(fill);
+            this._statBars.push(fill);
 
-            var vTf:TextField = this.makeText("0", Math.max(10, Math.round(rowH * 0.62)), COL_OFFWHITE, true, 0.2);
-            vTf.x = barX + barW + 10;
-            vTf.y = ry;
-            card.addChild(vTf);
-            this._statVals.push(vTf);
+            var sv:TextField = this.makeText("80", sFont, COL_OFFWHITE, true, 0.4);
+            sv.x = barX + this._statBarMaxW + 10;
+            sv.y = sy + Math.round((sStep - sv.textHeight) * 0.5) - 2;
+            this.addChild(sv);
+            this._statVals.push(sv);
          }
 
-         this.addChild(card);
+         // 4. Full-Width Obsidian Footer Strip (100% legible over bright 3D stage floor!)
+         this.buildFooterBar(padX, this._h - footH, footH);
       }
 
-      private function makePillButton(label:String, w:Number, h:Number, crimsonBorder:Boolean):Sprite
+      private function makeActionBtn(label:String, w:Number, h:Number, primary:Boolean):Sprite
       {
          var sp:Sprite = new Sprite();
          sp.buttonMode = true;
          sp.mouseChildren = false;
          var bg:Shape = new Shape();
-         bg.graphics.beginFill(COL_PANEL_BG, 0.94);
-         bg.graphics.lineStyle(1.5, crimsonBorder ? COL_CRIMSON : COL_BORDER, 0.95);
-         bg.graphics.drawRoundRect(0, 0, w, h, 6, 6);
+         bg.graphics.beginFill(primary ? COL_CRIMSON : COL_HEADER, 0.96);
+         bg.graphics.lineStyle(1, primary ? COL_CRIMSON : 0x3A4258, 1);
+         bg.graphics.drawRect(0, 0, w, h);
          bg.graphics.endFill();
          sp.addChild(bg);
-         var tf:TextField = this.makeText(label, Math.round(this._h * 0.020), COL_OFFWHITE, true, 0.3);
-         tf.x = Math.round((w - tf.width) * 0.5);
-         tf.y = Math.round((h - tf.height) * 0.5);
+         var tf:TextField = this.makeText(label, Math.max(10, Math.round(h * 0.40)), COL_OFFWHITE, true, 1.0);
+         tf.x = Math.round((w - tf.textWidth) * 0.5) - 2;
+         tf.y = Math.round((h - tf.textHeight) * 0.5) - 2;
          sp.addChild(tf);
          return sp;
       }
 
-      private function buildPromptBar(leftX:Number, yPos:Number):void
+      private function buildFooterBar(leftX:Number, yTop:Number, footH:Number):void
       {
          var bar:Sprite = new Sprite();
-         var items:Array = [
-            {k: "Arrows", l: "Browse"},
-            {k: "Enter", l: "Select Superstar"},
-            {k: "F", l: "Switch Roster"},
-            {k: "Esc", l: "Back"}
+         var bg:Shape = new Shape();
+         bg.graphics.beginFill(COL_OBSIDIAN, 0.92);
+         bg.graphics.drawRect(0, yTop, this._w, footH);
+         bg.graphics.endFill();
+         bg.graphics.beginFill(0xFFFFFF, 0.08);
+         bg.graphics.drawRect(0, yTop, this._w, 1);
+         bg.graphics.endFill();
+         bar.addChild(bg);
+
+         var prompts:Array = [
+            {key: "ARROWS", label: "BROWSE"},
+            {key: "ENTER", label: "SELECT"},
+            {key: "F", label: "SWITCH ROSTER"},
+            {key: "ESC", label: "BACK"}
          ];
          var cx:Number = leftX;
-         var fSize:int = Math.round(this._h * 0.018);
-         for (var i:int = 0; i < items.length; i++)
+         var fSize:int = Math.max(10, Math.round(footH * 0.34));
+         var pillH:Number = Math.round(footH * 0.54);
+         var pillY:Number = yTop + Math.round((footH - pillH) * 0.5);
+
+         for (var i:int = 0; i < prompts.length; i++)
          {
-            var it:Object = items[i];
-            var kTf:TextField = this.makeText(it.k, Math.max(10, fSize - 2), COL_OBSIDIAN, true, 0.2);
-            var bw:Number = kTf.width + 12;
-            var bh:Number = kTf.height + 4;
-            var pill:Shape = new Shape();
-            pill.graphics.beginFill(COL_OFFWHITE, 0.9);
-            pill.graphics.drawRoundRect(cx, yPos, bw, bh, 4, 4);
-            pill.graphics.endFill();
-            bar.addChild(pill);
-            kTf.x = cx + 6;
-            kTf.y = yPos + 2;
+            var p:Object = prompts[i];
+            var kTf:TextField = this.makeText(p.key, Math.max(9, fSize - 1), COL_OBSIDIAN, true, 0.6);
+            var kw:Number = Math.max(22, Math.round(kTf.textWidth + 14));
+            var kBg:Shape = new Shape();
+            kBg.graphics.beginFill(COL_OFFWHITE, 0.95);
+            kBg.graphics.drawRect(cx, pillY, kw, pillH);
+            kBg.graphics.endFill();
+            bar.addChild(kBg);
+
+            kTf.x = Math.round(cx + (kw - kTf.textWidth) * 0.5) - 2;
+            kTf.y = Math.round(pillY + (pillH - kTf.textHeight) * 0.5) - 2;
             bar.addChild(kTf);
-            var lTf:TextField = this.makeText(it.l, fSize, COL_MUTED, false, 0.2);
-            lTf.x = cx + bw + 7;
-            lTf.y = yPos + 2;
+
+            var lTf:TextField = this.makeText(p.label, fSize, COL_OFFWHITE, true, 1.0);
+            lTf.x = cx + kw + 8;
+            lTf.y = Math.round(pillY + (pillH - lTf.textHeight) * 0.5) - 2;
             bar.addChild(lTf);
-            cx = lTf.x + lTf.width + Math.round(this._w * 0.022);
+
+            cx = lTf.x + lTf.textWidth + 24;
          }
+
          bar.cacheAsBitmap = true;
          this.addChild(bar);
       }
 
-      private function makeText(str:String, size:int, color:uint, bold:Boolean, letterSpacing:Number):TextField
+      private function makeText(str:String, size:int, color:uint, bold:Boolean, spacing:Number):TextField
       {
          var tf:TextField = new TextField();
          tf.selectable = false;
@@ -341,48 +410,33 @@ package wr3d.ui
          tf.antiAliasType = AntiAliasType.ADVANCED;
          tf.autoSize = TextFieldAutoSize.LEFT;
          var fmt:TextFormat = new TextFormat("_sans", size, color, bold, false);
-         fmt.letterSpacing = letterSpacing;
+         fmt.letterSpacing = spacing;
          tf.defaultTextFormat = fmt;
          tf.text = str;
          return tf;
       }
 
-      private function focusIndex(idx:int, playSfx:Boolean):void
+      private function isChampion(charId:int):Boolean
       {
-         if (this._rosterSize <= 0) return;
-         if (idx < 0) idx = this._rosterSize - 1;
-         if (idx >= this._rosterSize) idx = 0;
-
-         var changed:Boolean = (idx != this._selectedIndex);
-         this._selectedIndex = idx;
-         this._host.foc = idx + 1;
-
-         // Keep selected row visible in scrollable window
-         var selRow:int = int(idx / this._cols);
-         if (selRow < this._scrollRow) this._scrollRow = selRow;
-         if (selRow >= this._scrollRow + this._visibleRows) this._scrollRow = selRow - this._visibleRows + 1;
-
-         this.renderGrid();
-         var charId:int = int(this._host.fedRoster[this._fed][idx + 1]);
-         this.updateStats(charId);
-
-         if (this._host.UpdateProfilePortrait != null && charId > 0)
+         if (!this._host.fedChamp || !this._host.fedChamp[this._fed]) return false;
+         for (var b:int = 1; b <= 4; b++)
          {
-            this._host.UpdateProfilePortrait(1, charId);
+            if (int(this._host.fedChamp[this._fed][b]) == charId) return true;
          }
-         if (changed && playSfx && this._host.sBrowse != null)
-         {
-            this._host.sBrowse.play();
-         }
+         return false;
       }
 
-      private function renderGrid():void
+      private function renderVisibleCells():void
       {
-         var startSlot:int = this._scrollRow * this._cols;
+         var totalRows:int = Math.ceil(this._rosterSize / this._cols);
+         var maxScroll:int = Math.max(0, totalRows - this._visibleRows);
+         if (this._scrollRow > maxScroll) this._scrollRow = maxScroll;
+         if (this._scrollRow < 0) this._scrollRow = 0;
+
          for (var i:int = 0; i < this._cells.length; i++)
          {
             var cell:Object = this._cells[i];
-            var rIdx:int = startSlot + i;
+            var rIdx:int = this._scrollRow * this._cols + i;
             if (rIdx >= this._rosterSize)
             {
                cell.sprite.visible = false;
@@ -393,59 +447,129 @@ package wr3d.ui
             cell.rosterIdx = rIdx;
             var charId:int = int(this._host.fedRoster[this._fed][rIdx + 1]);
             var active:Boolean = (rIdx == this._selectedIndex);
-            cell.bgActive.visible = active;
+            var champ:Boolean = this.isChampion(charId);
+            cell.bgAct.visible = active;
+            cell.champBg.visible = champ;
+            cell.champTf.visible = champ;
 
-            var nm:String = (this._host.charName && this._host.charName[charId]) ? String(this._host.charName[charId]) : "";
-            cell.nameTf.text = nm;
-            var fmt:TextFormat = cell.nameTf.getTextFormat();
-            fmt.color = active ? COL_OBSIDIAN : COL_OFFWHITE;
-            cell.nameTf.setTextFormat(fmt);
+            var cName:String = (this._host.charName && this._host.charName[charId]) ? String(this._host.charName[charId]) : ("Wrestler " + charId);
+            var maxW:Number = cell.w - (champ ? 42 : 20);
+            var tf:TextField = cell.nameTf as TextField;
+            var fSize:int = int(cell.baseFont);
+            var fmt:TextFormat = new TextFormat("_sans", fSize, active ? COL_OBSIDIAN : COL_OFFWHITE, true);
+            fmt.letterSpacing = 0.2;
+            tf.defaultTextFormat = fmt;
+            tf.text = cName;
+            tf.setTextFormat(fmt);
 
-            var isChamp:Boolean = (this._host.TitleHolder != null && int(this._host.TitleHolder(charId)) > 0);
-            cell.champBadge.visible = isChamp;
+            // Shrink font cleanly if name exceeds available width (NEVER clips last letter!)
+            while (tf.textWidth + 6 > maxW && fSize > 9)
+            {
+               fSize--;
+               fmt.size = fSize;
+               tf.setTextFormat(fmt);
+            }
+            tf.width = maxW + 6;
+            tf.height = tf.textHeight + 6;
+            tf.y = Math.round((cell.rowH - tf.textHeight) * 0.5) - 2;
+         }
+
+         this._scrollThumb.graphics.clear();
+         if (totalRows > this._visibleRows && maxScroll > 0)
+         {
+            var thumbH:Number = Math.max(24, this._scrollTrackH * (this._visibleRows / totalRows));
+            var thumbY:Number = this._scrollTrackY + (this._scrollTrackH - thumbH) * (this._scrollRow / maxScroll);
+            this._scrollThumb.graphics.beginFill(COL_CRIMSON, 1);
+            this._scrollThumb.graphics.drawRect(this._scrollTrackX, thumbY, 3, thumbH);
+            this._scrollThumb.graphics.endFill();
          }
       }
 
-      private function updateStats(charId:int):void
+      private function updateStatsCard(charId:int):void
       {
-         if (charId <= 0 || !this._host.charStat || !this._host.charStat[charId]) return;
-         var nm:String = String(this._host.charName[charId]);
-         this._statNameTf.text = nm;
+         var name:String = (this._host.charName && this._host.charName[charId]) ? String(this._host.charName[charId]) : "SUPERSTAR";
+         this._statNameTf.text = name.toUpperCase();
 
+         var stats:Array = [
+            this.safeStat(this._host.charStat, charId, 1),
+            this.safeStat(this._host.charStat, charId, 2),
+            this.safeStat(this._host.charStat, charId, 3),
+            this.safeStat(this._host.charStat, charId, 4),
+            this.safeStat(this._host.charStat, charId, 5),
+            this.safeStat(this._host.charStat, charId, 6)
+         ];
          var sum:int = 0;
-         for (var i:int = 0; i < 6; i++)
+         for (var i:int = 0; i < stats.length; i++)
          {
-            var v:int = int(this._host.charStat[charId][i + 1]);
+            var v:int = int(stats[i]);
             sum += v;
-            var barObj:Object = this._statBars[i];
-            var fill:Shape = barObj.shape as Shape;
+            var fill:Shape = this._statBars[i] as Shape;
             fill.graphics.clear();
-            var col:uint = (v >= 85) ? COL_CRIMSON : 0xD4DCE8;
+            var col:uint = (v >= 90) ? COL_GOLD : ((v >= 80) ? COL_CRIMSON : 0xCBD5E1);
             fill.graphics.beginFill(col, 1);
-            fill.graphics.drawRoundRect(0, 0, Math.max(2, Math.round(barObj.maxW * (Math.min(100, v) / 100))), 5, 2, 2);
+            fill.graphics.drawRect(0, 0, Math.max(3, this._statBarMaxW * (v / 100)), 5);
             fill.graphics.endFill();
             (this._statVals[i] as TextField).text = String(v);
          }
-         var ovr:int = Math.round(sum / 6);
+         var ovr:int = Math.round(sum / stats.length);
          this._statOvrTf.text = "OVR " + ovr;
-         this._statOvrTf.x = this._statBars[0].maxW + 42 + 14 + 34 - this._statOvrTf.width;
+         var cardW:Number = Math.round(this._w * 0.36);
+         var padX:Number = Math.round(this._w * 0.032);
+         this._statOvrTf.x = (this._w - padX) - this._statOvrTf.textWidth - 18;
+      }
+
+      private function safeStat(arr:*, charId:int, statIdx:int):int
+      {
+         if (!arr || !arr[charId]) return 70;
+         var v:int = int(arr[charId][statIdx]);
+         if (v < 0) v = 0;
+         if (v > 100) v = 100;
+         return v;
+      }
+
+      private function focusIndex(idx:int, playSfx:Boolean):void
+      {
+         if (this._rosterSize <= 0) return;
+         if (idx < 0) idx = 0;
+         if (idx >= this._rosterSize) idx = this._rosterSize - 1;
+         var changed:Boolean = (idx != this._selectedIndex);
+         this._selectedIndex = idx;
+         this._host.foc = idx + 1;
+
+         var row:int = Math.floor(idx / this._cols);
+         if (row < this._scrollRow) this._scrollRow = row;
+         else if (row >= this._scrollRow + this._visibleRows) this._scrollRow = row - this._visibleRows + 1;
+
+         this.renderVisibleCells();
+         var charId:int = int(this._host.fedRoster[this._fed][idx + 1]);
+         this.updateStatsCard(charId);
+
+         if (this._host.screenLoaded > 100 && this._host.pModel && this._host.pModel[1] != null)
+         {
+            this._host.UpdateProfilePortrait(1, charId);
+         }
+         if (changed && playSfx && this._host.sBrowse != null)
+         {
+            this._host.sBrowse.play();
+         }
       }
 
       private function selectCurrent():void
       {
-         if (this._selectedIndex < 0 || this._selectedIndex >= this._rosterSize) return;
+         if (this._rosterSize <= 0) return;
          var charId:int = int(this._host.fedRoster[this._fed][this._selectedIndex + 1]);
-         if (charId > 0)
-         {
-            this._host.SelectCharacter(charId);
-         }
+         this._host.SelectCharacter(charId);
       }
 
       private function goBack():void
       {
          if (this._host.sBack != null) this._host.sBack.play();
          if (this._host.screenAgenda == 2) this._host.screen = 14;
-         else if (this._host.screenAgenda == 7) { this._host.cueChar[this._host.matchCastSlot] = 0; this._host.screen = 14; }
+         else if (this._host.screenAgenda == 7)
+         {
+            this._host.cueChar[this._host.matchCastSlot] = 0;
+            this._host.screen = 14;
+         }
          else if (this._host.screenAgenda == 4) this._host.screen = 60;
          else if (this._host.screenAgenda == 5 || this._host.screenAgenda == 8 || (this._host.screenAgenda == 1 && this._host.gamMode == 2)) this._host.screen = 20;
          else this._host.screen = 10;
@@ -478,10 +602,7 @@ package wr3d.ui
          if (!this._active) return;
          var slot:int = int((e.currentTarget as Sprite).name.substr(5));
          var rIdx:int = int(this._cells[slot].rosterIdx);
-         if (rIdx >= 0 && rIdx != this._selectedIndex)
-         {
-            this.focusIndex(rIdx, true);
-         }
+         if (rIdx >= 0 && rIdx != this._selectedIndex) this.focusIndex(rIdx, true);
       }
 
       private function onCellClick(e:MouseEvent):void
@@ -496,12 +617,6 @@ package wr3d.ui
          }
       }
 
-      private function onBackClick(e:MouseEvent):void
-      {
-         if (!this._active) return;
-         this.goBack();
-      }
-
       private function onSwitchRosterClick(e:MouseEvent):void
       {
          if (!this._active) return;
@@ -509,10 +624,20 @@ package wr3d.ui
          this._host.screen = 10;
       }
 
+      private function onBackClick(e:MouseEvent):void
+      {
+         if (!this._active) return;
+         this.goBack();
+      }
+
       public function destroy():void
       {
          this._active = false;
-         if (this._input != null) this._input.destroy();
+         if (this._input != null)
+         {
+            this._input.destroy();
+            this._input = null;
+         }
          if (this.parent != null) this.parent.removeChild(this);
       }
    }

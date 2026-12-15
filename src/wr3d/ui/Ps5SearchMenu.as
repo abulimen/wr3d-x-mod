@@ -100,67 +100,57 @@ package wr3d.ui
          wash.cacheAsBitmap = true;
          this.addChild(wash);
 
-         var padX:Number = Math.round(this._w * 0.045);
+         var padX:Number = Math.round(this._w * 0.04);
+         var footH:Number = Math.round(this._h * 0.072);
          var panelW:Number = this._w - padX * 2;
-         var panelY:Number = Math.round(this._h * 0.055);
-         var panelH:Number = Math.round(this._h * 0.845);
+         var panelY:Number = Math.round(this._h * 0.045);
+         var panelH:Number = (this._h - footH - 14) - panelY;
+         var hdrH:Number = Math.round(this._h * 0.076);
 
-         // 2. Double-Bezel Machined Obsidian Container
+         // 2. Sharp Broadcast Obsidian Container (WWE 2K26 geometry, zero bubbly SaaS boxes)
          var bezel:Shape = new Shape();
          var g:Graphics = bezel.graphics;
-         // Outer shell
-         g.beginFill(COL_BEZEL, 0.94);
-         g.lineStyle(1, 0xFFFFFF, 0.11);
-         g.drawRoundRect(padX, panelY, panelW, panelH, 16, 16);
+         g.beginFill(COL_CORE, 0.96);
+         g.lineStyle(1, 0x2B3144, 1);
+         g.drawRect(padX, panelY, panelW, panelH);
          g.endFill();
-         // Concentric inner core
-         g.beginFill(COL_CORE, 0.98);
-         g.lineStyle(1, 0xFFFFFF, 0.05);
-         g.drawRoundRect(padX + 6, panelY + 6, panelW - 12, panelH - 12, 11, 11);
+         g.beginFill(COL_BEZEL, 1);
+         g.lineStyle(0, 0, 0);
+         g.drawRect(padX, panelY, panelW, hdrH);
+         g.endFill();
+         g.beginFill(COL_CRIMSON, 1);
+         g.drawRect(padX, panelY, panelW, 3);
          g.endFill();
          bezel.cacheAsBitmap = true;
          this.addChild(bezel);
 
-         var innerX:Number = padX + 24;
-         var innerW:Number = panelW - 48;
-         var curY:Number = panelY + 20;
+         var innerX:Number = padX + 18;
+         var innerW:Number = panelW - 36;
 
-         // 3. Header: Eyebrow + Title + Result Count Pill + Back Pill
-         var accent:Shape = new Shape();
-         accent.graphics.beginFill(COL_CRIMSON, 1);
-         accent.graphics.drawRoundRect(innerX, curY + 2, 4, Math.round(this._h * 0.054), 2, 2);
-         accent.graphics.endFill();
-         this.addChild(accent);
-
-         var eyeTf:TextField = this.makeText("ROSTER DIRECTORY", Math.max(9, Math.round(this._h * 0.014)), COL_CRIMSON, true, 2.0);
-         eyeTf.x = innerX + 14;
-         eyeTf.y = curY;
-         this.addChild(eyeTf);
-
-         var titleTf:TextField = this.makeText("Superstar Search", Math.round(this._h * 0.036), COL_OFFWHITE, true, 0.4);
-         titleTf.x = innerX + 14;
-         titleTf.y = curY + Math.round(this._h * 0.018);
+         // 3. Header: Title + Result Count + Sharp Back Button
+         var titleTf:TextField = this.makeText("SUPERSTAR SEARCH", Math.max(14, Math.round(hdrH * 0.40)), COL_OFFWHITE, true, 1.4);
+         titleTf.x = innerX;
+         titleTf.y = panelY + Math.round((hdrH - titleTf.textHeight) * 0.5) - 2;
          this.addChild(titleTf);
 
-         this._countTf = this.makeText("", Math.max(10, Math.round(this._h * 0.017)), COL_MUTED, true, 0.8);
-         this._countTf.x = titleTf.x + titleTf.width + 18;
-         this._countTf.y = titleTf.y + Math.round((titleTf.height - this._countTf.height) * 0.6);
+         this._countTf = this.makeText("", Math.max(10, Math.round(hdrH * 0.25)), COL_MUTED, true, 1.0);
+         this._countTf.x = titleTf.x + titleTf.textWidth + 18;
+         this._countTf.y = panelY + Math.round((hdrH - this._countTf.textHeight) * 0.5) - 1;
          this.addChild(this._countTf);
 
-         // Back pill button
-         var bh:Number = Math.round(this._h * 0.048);
-         var bw:Number = Math.round(this._w * 0.115);
-         var backBtn:Sprite = this.makePillButton("Back", bw, bh, true);
+         var bh:Number = Math.round(hdrH * 0.56);
+         var bw:Number = Math.round(this._w * 0.105);
+         var backBtn:Sprite = this.makePillButton("BACK", bw, bh, true);
          backBtn.x = innerX + innerW - bw;
-         backBtn.y = curY + 4;
+         backBtn.y = panelY + Math.round((hdrH - bh) * 0.5);
          backBtn.addEventListener(MouseEvent.CLICK, this.onBackClick, false, 0, true);
          this.addChild(backBtn);
 
-         // 4. Interactive A-Z Single-Row Letter Pill Strip
-         var azY:Number = curY + Math.round(this._h * 0.075);
+         // 4. Interactive A-Z Single-Row Filter Strip
+         var azY:Number = panelY + hdrH + 10;
          var azGap:Number = 3;
          var pillW:Number = Math.floor((innerW - azGap * 25) / 26);
-         var pillH:Number = Math.round(this._h * 0.052);
+         var pillH:Number = Math.max(22, Math.round(this._h * 0.048));
          var azFont:int = Math.max(10, Math.round(pillH * 0.46));
 
          for (var li:int = 0; li < 26; li++)
@@ -174,21 +164,21 @@ package wr3d.ui
             pSp.y = azY;
 
             var bgNorm:Shape = new Shape();
-            bgNorm.graphics.beginFill(COL_PILL_BG, 0.9);
-            bgNorm.graphics.drawRoundRect(0, 0, pillW, pillH, 5, 5);
+            bgNorm.graphics.beginFill(COL_PILL_BG, 0.95);
+            bgNorm.graphics.drawRect(0, 0, pillW, pillH);
             bgNorm.graphics.endFill();
             pSp.addChild(bgNorm);
 
             var bgAct:Shape = new Shape();
             bgAct.graphics.beginFill(COL_CRIMSON, 1);
-            bgAct.graphics.drawRoundRect(0, 0, pillW, pillH, 5, 5);
+            bgAct.graphics.drawRect(0, 0, pillW, pillH);
             bgAct.graphics.endFill();
             bgAct.visible = false;
             pSp.addChild(bgAct);
 
             var lTf:TextField = this.makeText(ch, azFont, COL_MUTED, true, 0);
-            lTf.x = Math.round((pillW - lTf.width) * 0.5);
-            lTf.y = Math.round((pillH - lTf.height) * 0.5);
+            lTf.x = Math.round((pillW - lTf.textWidth) * 0.5) - 2;
+            lTf.y = Math.round((pillH - lTf.textHeight) * 0.5) - 2;
             pSp.addChild(lTf);
 
             pSp.addEventListener(MouseEvent.CLICK, this.onLetterClick, false, 0, true);
@@ -196,23 +186,15 @@ package wr3d.ui
             this._letterPills.push({letter: ch, sprite: pSp, bgAct: bgAct, tf: lTf});
          }
 
-         // Divider hairline under A-Z strip
-         var divY:Number = azY + pillH + 12;
-         var div:Shape = new Shape();
-         div.graphics.beginFill(0xFFFFFF, 0.08);
-         div.graphics.drawRect(innerX, divY, innerW, 1);
-         div.graphics.endFill();
-         this.addChild(div);
-
          // 5. 2-Column Scrollable Superstar Results Grid
-         var gridY:Number = divY + 12;
-         var gridH:Number = (panelY + panelH - 18) - gridY;
-         var gridW:Number = innerW - 14;
-         var colGap:Number = 10;
+         var gridY:Number = azY + pillH + 10;
+         var gridH:Number = (panelY + panelH - 12) - gridY;
+         var gridW:Number = innerW - 12;
+         var colGap:Number = 8;
          var cellW:Number = Math.floor((gridW - colGap) / 2);
          var cellH:Number = Math.floor(gridH / this._visibleRows);
-         var nameFont:int = Math.max(11, Math.round(cellH * 0.44));
-         var fedFont:int = Math.max(9, Math.round(cellH * 0.31));
+         var nameFont:int = Math.max(11, Math.min(15, Math.round(cellH * 0.44)));
+         var fedFont:int = Math.max(9, Math.min(11, Math.round(cellH * 0.30)));
 
          for (var r:int = 0; r < this._visibleRows; r++)
          {
@@ -226,32 +208,36 @@ package wr3d.ui
                sp.x = innerX + c * (cellW + colGap);
                sp.y = gridY + r * cellH;
 
+               var rowH:Number = cellH - 2;
                var rNorm:Shape = new Shape();
-               rNorm.graphics.beginFill((r % 2 == 0) ? COL_ROW_EVEN : COL_ROW_ODD, 0.92);
-               rNorm.graphics.drawRoundRect(0, 1, cellW, cellH - 3, 5, 5);
+               rNorm.graphics.beginFill((r % 2 == 0) ? COL_ROW_EVEN : COL_ROW_ODD, 0.96);
+               rNorm.graphics.drawRect(0, 0, cellW, rowH);
                rNorm.graphics.endFill();
                sp.addChild(rNorm);
 
                var rAct:Shape = new Shape();
                rAct.graphics.beginFill(COL_OFFWHITE, 1);
-               rAct.graphics.drawRoundRect(0, 1, cellW, cellH - 3, 5, 5);
+               rAct.graphics.drawRect(0, 0, cellW, rowH);
                rAct.graphics.endFill();
                rAct.graphics.beginFill(COL_CRIMSON, 1);
-               rAct.graphics.drawRect(0, 1, 5, cellH - 3);
+               rAct.graphics.drawRect(0, 0, cellW, 2);
+               rAct.graphics.drawRect(0, rowH - 2, cellW, 2);
                rAct.graphics.endFill();
                rAct.visible = false;
                sp.addChild(rAct);
 
-               var nTf:TextField = this.makeText("", nameFont, COL_OFFWHITE, true, 0.2);
-               nTf.x = 14;
-               nTf.y = Math.round((cellH - 2 - nTf.height) * 0.5);
+               var nTf:TextField = new TextField();
+               nTf.selectable = false;
+               nTf.mouseEnabled = false;
+               nTf.antiAliasType = AntiAliasType.ADVANCED;
+               nTf.autoSize = TextFieldAutoSize.NONE;
+               nTf.x = 12;
                sp.addChild(nTf);
 
                var fBadge:Shape = new Shape();
                sp.addChild(fBadge);
 
-               var fTf:TextField = this.makeText("", fedFont, COL_MUTED, true, 0.6);
-               fTf.y = Math.round((cellH - 2 - fTf.height) * 0.5);
+               var fTf:TextField = this.makeText("", fedFont, COL_MUTED, true, 0.5);
                sp.addChild(fTf);
 
                sp.addEventListener(MouseEvent.MOUSE_OVER, this.onCellHover, false, 0, true);
@@ -265,33 +251,32 @@ package wr3d.ui
                   fedBadge: fBadge,
                   fedTf: fTf,
                   w: cellW,
-                  h: cellH,
+                  h: rowH,
+                  baseFont: nameFont,
                   resultIdx: -1
                });
             }
          }
 
-         // Empty state text
          this._emptyTf = this.makeText("No superstars found for this letter.", Math.round(this._h * 0.025), COL_MUTED, true, 0.4);
-         this._emptyTf.x = innerX + Math.round((gridW - this._emptyTf.width) * 0.5);
-         this._emptyTf.y = gridY + Math.round((gridH - this._emptyTf.height) * 0.4);
+         this._emptyTf.x = innerX + Math.round((gridW - this._emptyTf.textWidth) * 0.5);
+         this._emptyTf.y = gridY + Math.round((gridH - this._emptyTf.textHeight) * 0.4);
          this._emptyTf.visible = false;
          this.addChild(this._emptyTf);
 
-         // Vertical scrollbar
-         this._scrollTrackX = innerX + innerW - 6;
-         this._scrollTrackY = gridY + 2;
-         this._scrollTrackH = gridH - 4;
+         this._scrollTrackX = innerX + innerW - 5;
+         this._scrollTrackY = gridY;
+         this._scrollTrackH = gridH - 2;
          var track:Shape = new Shape();
-         track.graphics.beginFill(0xFFFFFF, 0.07);
-         track.graphics.drawRoundRect(this._scrollTrackX, this._scrollTrackY, 5, this._scrollTrackH, 3, 3);
+         track.graphics.beginFill(0xFFFFFF, 0.08);
+         track.graphics.drawRect(this._scrollTrackX, this._scrollTrackY, 3, this._scrollTrackH);
          track.graphics.endFill();
          this.addChild(track);
          this._scrollThumb = new Shape();
          this.addChild(this._scrollThumb);
 
-         // 6. Bottom console prompt bar
-         this.buildPromptBar(padX, Math.round(this._h * 0.928));
+         // 6. Full-width obsidian bottom footer strip
+         this.buildPromptBar(padX, this._h - footH, footH);
       }
 
       private function makePillButton(label:String, w:Number, h:Number, primary:Boolean):Sprite
@@ -300,21 +285,29 @@ package wr3d.ui
          sp.buttonMode = true;
          sp.mouseChildren = false;
          var bg:Shape = new Shape();
-         bg.graphics.beginFill(primary ? COL_CRIMSON : COL_PILL_BG, 0.95);
-         bg.graphics.lineStyle(1, 0xFFFFFF, primary ? 0.25 : 0.14);
-         bg.graphics.drawRoundRect(0, 0, w, h, h * 0.5, h * 0.5);
+         bg.graphics.beginFill(primary ? COL_CRIMSON : COL_PILL_BG, 0.96);
+         bg.graphics.drawRect(0, 0, w, h);
          bg.graphics.endFill();
          sp.addChild(bg);
-         var tf:TextField = this.makeText(label, Math.max(10, Math.round(h * 0.44)), COL_OFFWHITE, true, 0.5);
-         tf.x = Math.round((w - tf.width) * 0.5);
-         tf.y = Math.round((h - tf.height) * 0.5);
+         var tf:TextField = this.makeText(label, Math.max(10, Math.round(h * 0.42)), COL_OFFWHITE, true, 1.0);
+         tf.x = Math.round((w - tf.textWidth) * 0.5) - 2;
+         tf.y = Math.round((h - tf.textHeight) * 0.5) - 2;
          sp.addChild(tf);
          return sp;
       }
 
-      private function buildPromptBar(leftX:Number, yPos:Number):void
+      private function buildPromptBar(leftX:Number, yTop:Number, footH:Number):void
       {
          var bar:Sprite = new Sprite();
+         var bg:Shape = new Shape();
+         bg.graphics.beginFill(COL_OBSIDIAN, 0.92);
+         bg.graphics.drawRect(0, yTop, this._w, footH);
+         bg.graphics.endFill();
+         bg.graphics.beginFill(0xFFFFFF, 0.08);
+         bg.graphics.drawRect(0, yTop, this._w, 1);
+         bg.graphics.endFill();
+         bar.addChild(bg);
+
          var prompts:Array = [
             {key: "A-Z", label: "FILTER LETTER"},
             {key: "ARROWS", label: "NAVIGATE"},
@@ -322,26 +315,27 @@ package wr3d.ui
             {key: "ESC", label: "BACK"}
          ];
          var cx:Number = leftX;
-         var fSize:int = Math.max(10, Math.round(this._h * 0.018));
+         var fSize:int = Math.max(9, Math.round(footH * 0.32));
+         var pillH:Number = Math.round(footH * 0.54);
+         var pillY:Number = yTop + Math.round((footH - pillH) * 0.5);
          for (var i:int = 0; i < prompts.length; i++)
          {
             var p:Object = prompts[i];
-            var bTf:TextField = this.makeText(p.key, Math.max(9, fSize - 2), COL_OBSIDIAN, true, 0.6);
-            var bw:Number = bTf.width + 12;
-            var bh:Number = bTf.height + 4;
+            var bTf:TextField = this.makeText(p.key, Math.max(8, fSize - 1), COL_OBSIDIAN, true, 0.5);
+            var bw:Number = Math.max(24, Math.round(bTf.textWidth + 14));
             var pill:Shape = new Shape();
-            pill.graphics.beginFill(COL_OFFWHITE, 0.92);
-            pill.graphics.drawRoundRect(cx, yPos, bw, bh, 4, 4);
+            pill.graphics.beginFill(COL_OFFWHITE, 0.94);
+            pill.graphics.drawRect(cx, pillY, bw, pillH);
             pill.graphics.endFill();
             bar.addChild(pill);
-            bTf.x = cx + 6;
-            bTf.y = yPos + 2;
+            bTf.x = Math.round(cx + (bw - bTf.textWidth) * 0.5) - 2;
+            bTf.y = Math.round(pillY + (pillH - bTf.textHeight) * 0.5) - 2;
             bar.addChild(bTf);
-            var lTf:TextField = this.makeText(p.label, fSize, COL_OFFWHITE, true, 1.0);
-            lTf.x = cx + bw + 7;
-            lTf.y = yPos + 1;
+            var lTf:TextField = this.makeText(p.label, fSize, COL_OFFWHITE, true, 0.9);
+            lTf.x = cx + bw + 8;
+            lTf.y = Math.round(pillY + (pillH - lTf.textHeight) * 0.5) - 2;
             bar.addChild(lTf);
-            cx = lTf.x + lTf.width + Math.round(this._w * 0.022);
+            cx = lTf.x + lTf.textWidth + 24;
          }
          bar.cacheAsBitmap = true;
          this.addChild(bar);
@@ -436,36 +430,39 @@ package wr3d.ui
             fFmt.color = active ? COL_OFFWHITE : COL_MUTED;
             cell.fedTf.setTextFormat(fFmt);
 
-            var badgeW:Number = Math.min(cell.w * 0.36, cell.fedTf.width + 12);
-            if (cell.fedTf.width > badgeW - 8)
+            var badgeW:Number = Math.min(cell.w * 0.36, cell.fedTf.textWidth + 16);
+            cell.fedTf.scaleX = 1;
+            if (cell.fedTf.textWidth > badgeW - 8)
             {
-               cell.fedTf.scaleX = (badgeW - 8) / cell.fedTf.width;
+               cell.fedTf.scaleX = (badgeW - 8) / (cell.fedTf.textWidth + 4);
             }
-            else
-            {
-               cell.fedTf.scaleX = 1;
-            }
-            var bx:Number = cell.w - badgeW - 10;
-            var bh:Number = cell.fedTf.height + 4;
-            var by:Number = Math.round((cell.h - 2 - bh) * 0.5);
+            var bx:Number = cell.w - badgeW - 8;
+            var bh:Number = Math.min(cell.h - 6, cell.fedTf.textHeight + 6);
+            var by:Number = Math.round((cell.h - bh) * 0.5);
             cell.fedBadge.graphics.clear();
-            cell.fedBadge.graphics.beginFill(active ? COL_CRIMSON : COL_PILL_BG, 0.95);
-            cell.fedBadge.graphics.drawRoundRect(bx, by, badgeW, bh, 4, 4);
+            cell.fedBadge.graphics.beginFill(active ? COL_CRIMSON : COL_PILL_BG, 0.96);
+            cell.fedBadge.graphics.drawRect(bx, by, badgeW, bh);
             cell.fedBadge.graphics.endFill();
-            cell.fedTf.x = Math.round(bx + (badgeW - cell.fedTf.width) * 0.5);
-            cell.fedTf.y = by + 2;
+            cell.fedTf.x = Math.round(bx + (badgeW - cell.fedTf.textWidth * cell.fedTf.scaleX) * 0.5) - 2;
+            cell.fedTf.y = Math.round(by + (bh - cell.fedTf.textHeight) * 0.5) - 2;
 
-            cell.nameTf.scaleX = 1;
-            cell.nameTf.text = nameStr;
-            var maxNameW:Number = bx - 22;
-            if (cell.nameTf.width > maxNameW && maxNameW > 20)
+            var maxNameW:Number = bx - 20;
+            var ntf:TextField = cell.nameTf as TextField;
+            var fsz:int = int(cell.baseFont);
+            var nFmt:TextFormat = new TextFormat("_sans", fsz, active ? COL_OBSIDIAN : COL_OFFWHITE, true);
+            nFmt.letterSpacing = 0.2;
+            ntf.defaultTextFormat = nFmt;
+            ntf.text = nameStr;
+            ntf.setTextFormat(nFmt);
+            while (ntf.textWidth + 6 > maxNameW && fsz > 9)
             {
-               cell.nameTf.scaleX = maxNameW / cell.nameTf.width;
+               fsz--;
+               nFmt.size = fsz;
+               ntf.setTextFormat(nFmt);
             }
-            var nFmt:TextFormat = cell.nameTf.getTextFormat();
-            nFmt.color = active ? COL_OBSIDIAN : COL_OFFWHITE;
-            cell.nameTf.setTextFormat(nFmt);
-            cell.nameTf.y = Math.round((cell.h - 2 - cell.nameTf.height) * 0.5);
+            ntf.width = maxNameW + 6;
+            ntf.height = ntf.textHeight + 6;
+            ntf.y = Math.round((cell.h - ntf.textHeight) * 0.5) - 2;
          }
 
          // Update scrollbar thumb

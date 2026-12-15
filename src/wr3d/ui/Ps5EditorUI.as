@@ -10,25 +10,22 @@ package wr3d.ui
    import flash.text.TextFormat;
 
    /**
-    * Ground-up PS5 / WWE 2K26 Superstar Creator UI (screen == 60, frame20).
-    * Completely replaces all legacy WR3D gold bars, cartoon arrows, raw RGB bars,
-    * and floating Comic Sans text across every Editor page (Overview, Profile,
-    * Attributes, Gestures, Costumes, Attire Parts, RGB Sliders, Moves, Relationships,
-    * Entrance, and Alphabet Picker) with a machined double-bezel right-hand inspector
-    * while leaving the left 46% completely open for the live 3D spotlight wrestler(s).
+    * WWE 2K26 Broadcast-Style Superstar Creator UI (screen == 60, frame20).
+    * Sharp broadcast geometry (zero bubbly SaaS cards, zero text collisions or clipping),
+    * slate header bar, white/crimson active row highlight, precision RGB tint sliders,
+    * tier-colored attribute bars, and full edge-triggered keyboard + mouse support.
     */
    public class Ps5EditorUI extends Sprite
    {
       private static const COL_CRIMSON:uint = 0xE11924;
       private static const COL_OBSIDIAN:uint = 0x0A0B10;
-      private static const COL_BEZEL:uint = 0x181C29;
-      private static const COL_CORE:uint = 0x0C0F18;
-      private static const COL_ROW_EVEN:uint = 0x141825;
-      private static const COL_ROW_ODD:uint = 0x10141F;
-      private static const COL_PILL:uint = 0x1C2132;
+      private static const COL_HEADER:uint = 0x1E222E;
+      private static const COL_PANEL:uint = 0x0D1018;
+      private static const COL_ROW_A:uint = 0x151824;
+      private static const COL_ROW_B:uint = 0x11141E;
       private static const COL_OFFWHITE:uint = 0xF4F5F7;
       private static const COL_MUTED:uint = 0x9BA6B8;
-      private static const COL_GOLD:uint = 0xF59E0B;
+      private static const COL_GOLD:uint = 0xF5B324;
       private static const COL_EMERALD:uint = 0x22C55E;
 
       private var _host:Object;
@@ -45,20 +42,19 @@ package wr3d.ui
       private var _innerW:Number;
       private var _contentTop:Number;
       private var _contentBottom:Number;
+      private var _footH:Number;
 
       // Persistent chrome
       private var _headerTitle:TextField;
       private var _charNameTag:TextField;
       private var _warningTf:TextField;
-      private var _costBadge:Sprite;
-      private var _costTf:TextField;
       private var _contentLayer:Sprite;
 
       // Dynamic page cache
       private var _lastPage:int;
       private var _lastBoxCount:int;
-      private var _rows:Array;       // [{boxIdx, sprite, bgAct, lblTf, valTf, arrowL, arrowR, barFill, isAction, isPrimary, w, h, x, y}]
-      private var _sliders:Array;    // [{idx(1..3), sprite, trackBg, fill, thumb, valTf, activeGlow, trackX, trackW}]
+      private var _rows:Array;
+      private var _sliders:Array;
       private var _swatch:Shape;
       private var _copyBar:Sprite;
 
@@ -118,162 +114,148 @@ package wr3d.ui
 
       private function buildChrome():void
       {
-         // 1. Top-Left Floating Back Pill (leaves left 46% 3D stage unobstructed)
-         var padX:Number = Math.round(this._w * 0.03);
-         var topY:Number = Math.round(this._h * 0.042);
-         var backW:Number = Math.round(this._w * 0.125);
-         var backH:Number = Math.round(this._h * 0.052);
+         var padX:Number = Math.round(this._w * 0.032);
+         this._footH = Math.round(this._h * 0.072);
+
+         // 1. Top-Left Sharp Broadcast Back Button (proper proportions, zero squished text)
+         var backH:Number = Math.max(28, Math.round(this._h * 0.056));
+         var backW:Number = Math.max(108, Math.round(this._w * 0.115));
          var backBtn:Sprite = new Sprite();
          backBtn.buttonMode = true;
          backBtn.mouseChildren = false;
          backBtn.x = padX;
-         backBtn.y = topY;
+         backBtn.y = Math.round(this._h * 0.04);
+
          var bBg:Shape = new Shape();
-         bBg.graphics.beginFill(COL_BEZEL, 0.90);
-         bBg.graphics.lineStyle(1, 0xFFFFFF, 0.14);
-         bBg.graphics.drawRoundRect(0, 0, backW, backH, backH * 0.5, backH * 0.5);
+         bBg.graphics.beginFill(COL_OBSIDIAN, 0.90);
+         bBg.graphics.lineStyle(1, 0x333A4E, 1);
+         bBg.graphics.drawRect(0, 0, backW, backH);
          bBg.graphics.endFill();
          backBtn.addChild(bBg);
 
-         var escDot:Shape = new Shape();
-         escDot.graphics.beginFill(COL_CRIMSON, 1);
-         escDot.graphics.drawRoundRect(6, 5, Math.round(backH * 0.95), backH - 10, (backH - 10) * 0.5, (backH - 10) * 0.5);
-         escDot.graphics.endFill();
-         backBtn.addChild(escDot);
+         var keyW:Number = Math.round(backW * 0.36);
+         var kBg:Shape = new Shape();
+         kBg.graphics.beginFill(COL_CRIMSON, 1);
+         kBg.graphics.drawRect(0, 0, keyW, backH);
+         kBg.graphics.endFill();
+         backBtn.addChild(kBg);
 
-         var escTf:TextField = this.makeText("ESC", Math.max(9, Math.round(backH * 0.36)), COL_OFFWHITE, true, 0.4);
-         escTf.x = 6 + Math.round((backH * 0.95 - escTf.width) * 0.5);
-         escTf.y = Math.round((backH - escTf.height) * 0.5);
+         var escTf:TextField = this.makeText("ESC", Math.max(9, Math.round(backH * 0.36)), COL_OFFWHITE, true, 0.6);
+         escTf.x = Math.round((keyW - escTf.textWidth) * 0.5) - 2;
+         escTf.y = Math.round((backH - escTf.textHeight) * 0.5) - 2;
          backBtn.addChild(escTf);
 
-         var bkTf:TextField = this.makeText("BACK", Math.max(10, Math.round(backH * 0.40)), COL_OFFWHITE, true, 1.0);
-         bkTf.x = Math.round(backH * 0.95 + 16);
-         bkTf.y = Math.round((backH - bkTf.height) * 0.5);
+         var bkTf:TextField = this.makeText("BACK", Math.max(10, Math.round(backH * 0.38)), COL_OFFWHITE, true, 1.2);
+         bkTf.x = keyW + Math.round((backW - keyW - bkTf.textWidth) * 0.5) - 2;
+         bkTf.y = Math.round((backH - bkTf.textHeight) * 0.5) - 2;
          backBtn.addChild(bkTf);
 
          backBtn.addEventListener(MouseEvent.CLICK, this.onBackClick, false, 0, true);
          this.addChild(backBtn);
 
-         // Optional Career Cost Pill (bottom-left)
-         this._costBadge = new Sprite();
-         this._costBadge.x = padX;
-         this._costBadge.y = Math.round(this._h * 0.86);
-         this._costBadge.visible = false;
-         var cBg:Shape = new Shape();
-         cBg.graphics.beginFill(COL_BEZEL, 0.92);
-         cBg.graphics.lineStyle(1, COL_GOLD, 0.5);
-         cBg.graphics.drawRoundRect(0, 0, Math.round(this._w * 0.18), Math.round(this._h * 0.055), 8, 8);
-         cBg.graphics.endFill();
-         this._costBadge.addChild(cBg);
-         this._costTf = this.makeText("", Math.max(11, Math.round(this._h * 0.022)), COL_GOLD, true, 0.6);
-         this._costTf.x = 12;
-         this._costTf.y = Math.round((this._h * 0.055 - this._costTf.height) * 0.5);
-         this._costBadge.addChild(this._costTf);
-         this.addChild(this._costBadge);
+         // 2. Right-Hand Sharp Broadcast Inspector Panel (WWE 2K26 Session Settings geometry)
+         this._panelX = Math.round(this._w * 0.455);
+         this._panelY = Math.round(this._h * 0.04);
+         this._panelW = Math.round(this._w * 0.515);
+         this._panelH = (this._h - this._footH - 14) - this._panelY;
+         var hdrH:Number = Math.round(this._h * 0.072);
 
-         // 2. Right-Hand Double-Bezel Machined Obsidian Inspector Panel
-         this._panelX = Math.round(this._w * 0.465);
-         this._panelY = Math.round(this._h * 0.042);
-         this._panelW = Math.round(this._w * 0.505);
-         this._panelH = Math.round(this._h * 0.865);
-
-         var bezel:Shape = new Shape();
-         var g:Graphics = bezel.graphics;
-         // Subtle outer elevation shadow
-         g.beginFill(0x000000, 0.45);
-         g.drawRoundRect(this._panelX + 4, this._panelY + 6, this._panelW, this._panelH, 16, 16);
+         var panelBg:Shape = new Shape();
+         var g:Graphics = panelBg.graphics;
+         g.beginFill(COL_PANEL, 0.95);
+         g.lineStyle(1, 0x2B3144, 1);
+         g.drawRect(this._panelX, this._panelY, this._panelW, this._panelH);
          g.endFill();
-         // Outer machined bezel
-         g.beginFill(COL_BEZEL, 0.93);
-         g.lineStyle(1, 0xFFFFFF, 0.12);
-         g.drawRoundRect(this._panelX, this._panelY, this._panelW, this._panelH, 16, 16);
+         // Slate header bar
+         g.beginFill(COL_HEADER, 1);
+         g.lineStyle(0, 0, 0);
+         g.drawRect(this._panelX, this._panelY, this._panelW, hdrH);
          g.endFill();
-         // Concentric inner obsidian core
-         g.beginFill(COL_CORE, 0.97);
-         g.lineStyle(1, 0xFFFFFF, 0.05);
-         g.drawRoundRect(this._panelX + 6, this._panelY + 6, this._panelW - 12, this._panelH - 12, 11, 11);
+         // Razor crimson top rule
+         g.beginFill(COL_CRIMSON, 1);
+         g.drawRect(this._panelX, this._panelY, this._panelW, 3);
          g.endFill();
-         bezel.cacheAsBitmap = true;
-         this.addChild(bezel);
+         panelBg.cacheAsBitmap = true;
+         this.addChild(panelBg);
 
-         this._innerX = this._panelX + 20;
-         this._innerW = this._panelW - 40;
-         var hdrY:Number = this._panelY + 18;
+         this._innerX = this._panelX + 12;
+         this._innerW = this._panelW - 24;
 
-         // Header inside panel
-         var accent:Shape = new Shape();
-         accent.graphics.beginFill(COL_CRIMSON, 1);
-         accent.graphics.drawRoundRect(this._innerX, hdrY + 2, 4, Math.round(this._h * 0.052), 2, 2);
-         accent.graphics.endFill();
-         this.addChild(accent);
-
-         var eyeTf:TextField = this.makeText("SUPERSTAR CREATOR", Math.max(9, Math.round(this._h * 0.0135)), COL_CRIMSON, true, 1.8);
-         eyeTf.x = this._innerX + 12;
-         eyeTf.y = hdrY;
+         var eyeTf:TextField = this.makeText("SUPERSTAR CREATOR", Math.max(8, Math.round(hdrH * 0.22)), COL_CRIMSON, true, 1.6);
+         eyeTf.x = this._innerX + 2;
+         eyeTf.y = this._panelY + Math.round(hdrH * 0.14);
          this.addChild(eyeTf);
 
-         this._headerTitle = this.makeText("Overview", Math.round(this._h * 0.032), COL_OFFWHITE, true, 0.3);
-         this._headerTitle.x = this._innerX + 12;
-         this._headerTitle.y = hdrY + Math.round(this._h * 0.017);
+         this._headerTitle = this.makeText("OVERVIEW", Math.max(13, Math.round(hdrH * 0.36)), COL_OFFWHITE, true, 1.0);
+         this._headerTitle.x = this._innerX + 2;
+         this._headerTitle.y = this._panelY + Math.round(hdrH * 0.44);
          this.addChild(this._headerTitle);
 
-         this._charNameTag = this.makeText("", Math.max(10, Math.round(this._h * 0.018)), COL_MUTED, true, 0.5);
-         this._charNameTag.y = hdrY + Math.round(this._h * 0.024);
+         this._charNameTag = this.makeText("", Math.max(10, Math.round(hdrH * 0.27)), COL_MUTED, true, 1.0);
+         this._charNameTag.y = this._panelY + Math.round((hdrH - this._charNameTag.textHeight) * 0.5) - 1;
          this.addChild(this._charNameTag);
 
-         var divY:Number = hdrY + Math.round(this._h * 0.068);
-         var div:Shape = new Shape();
-         div.graphics.beginFill(0xFFFFFF, 0.08);
-         div.graphics.drawRect(this._innerX, divY, this._innerW, 1);
-         div.graphics.endFill();
-         this.addChild(div);
-
-         this._contentTop = divY + 12;
-         this._contentBottom = this._panelY + this._panelH - 18;
+         this._contentTop = this._panelY + hdrH + 10;
+         this._contentBottom = this._panelY + this._panelH - 10;
 
          this._contentLayer = new Sprite();
          this.addChild(this._contentLayer);
 
-         // Contract / notice warning bar below panel if needed
-         this._warningTf = this.makeText("", Math.max(10, Math.round(this._h * 0.016)), COL_CRIMSON, true, 0.4);
-         this._warningTf.y = Math.round(this._h * 0.935);
+         // Contract notice text (bottom-left above footer)
+         this._warningTf = this.makeText("", Math.max(10, Math.round(this._h * 0.017)), COL_CRIMSON, true, 0.4);
+         this._warningTf.x = padX;
+         this._warningTf.y = this._h - this._footH - 26;
          this._warningTf.visible = false;
          this.addChild(this._warningTf);
 
-         // Bottom console prompt bar (aligned under inspector)
-         this.buildPromptBar(this._panelX, Math.round(this._h * 0.932));
+         // 3. Full-Width High-Contrast Obsidian Footer Strip (NEVER clips off screen edge!)
+         this.buildFooterBar(padX, this._h - this._footH, this._footH);
       }
 
-      private function buildPromptBar(leftX:Number, yPos:Number):void
+      private function buildFooterBar(leftX:Number, yTop:Number, footH:Number):void
       {
          var bar:Sprite = new Sprite();
+         var bg:Shape = new Shape();
+         bg.graphics.beginFill(COL_OBSIDIAN, 0.92);
+         bg.graphics.drawRect(0, yTop, this._w, footH);
+         bg.graphics.endFill();
+         bg.graphics.beginFill(0xFFFFFF, 0.08);
+         bg.graphics.drawRect(0, yTop, this._w, 1);
+         bg.graphics.endFill();
+         bar.addChild(bg);
+
          var prompts:Array = [
-            {key: "^ v", label: "NAV"},
-            {key: "< >", label: "ADJUST"},
+            {key: "UP / DOWN", label: "NAVIGATE"},
+            {key: "LEFT / RIGHT", label: "ADJUST"},
             {key: "ENTER", label: "SELECT"},
             {key: "ESC", label: "BACK"}
          ];
          var cx:Number = leftX;
-         var fSize:int = Math.max(9, Math.round(this._h * 0.0165));
+         var fSize:int = Math.max(9, Math.round(footH * 0.32));
+         var pillH:Number = Math.round(footH * 0.54);
+         var pillY:Number = yTop + Math.round((footH - pillH) * 0.5);
+
          for (var i:int = 0; i < prompts.length; i++)
          {
             var p:Object = prompts[i];
-            var bTf:TextField = this.makeText(p.key, Math.max(8, fSize - 2), COL_OBSIDIAN, true, 0.5);
-            var bw:Number = bTf.width + 10;
-            var bh:Number = bTf.height + 3;
-            var pill:Shape = new Shape();
-            pill.graphics.beginFill(COL_OFFWHITE, 0.90);
-            pill.graphics.drawRoundRect(cx, yPos, bw, bh, 4, 4);
-            pill.graphics.endFill();
-            bar.addChild(pill);
-            bTf.x = cx + 5;
-            bTf.y = yPos + 1;
-            bar.addChild(bTf);
-            var lTf:TextField = this.makeText(p.label, fSize, COL_OFFWHITE, true, 0.8);
-            lTf.x = cx + bw + 6;
-            lTf.y = yPos + 1;
+            var kTf:TextField = this.makeText(p.key, Math.max(8, fSize - 1), COL_OBSIDIAN, true, 0.5);
+            var kw:Number = Math.max(24, Math.round(kTf.textWidth + 14));
+            var kBg:Shape = new Shape();
+            kBg.graphics.beginFill(COL_OFFWHITE, 0.94);
+            kBg.graphics.drawRect(cx, pillY, kw, pillH);
+            kBg.graphics.endFill();
+            bar.addChild(kBg);
+
+            kTf.x = Math.round(cx + (kw - kTf.textWidth) * 0.5) - 2;
+            kTf.y = Math.round(pillY + (pillH - kTf.textHeight) * 0.5) - 2;
+            bar.addChild(kTf);
+
+            var lTf:TextField = this.makeText(p.label, fSize, COL_OFFWHITE, true, 0.9);
+            lTf.x = cx + kw + 8;
+            lTf.y = Math.round(pillY + (pillH - lTf.textHeight) * 0.5) - 2;
             bar.addChild(lTf);
-            cx = lTf.x + lTf.width + Math.round(this._w * 0.018);
+
+            cx = lTf.x + lTf.textWidth + 24;
          }
          bar.cacheAsBitmap = true;
          this.addChild(bar);
@@ -293,42 +275,63 @@ package wr3d.ui
          return tf;
       }
 
+      /**
+       * Fits a label cleanly inside maxW by reducing font size if needed (never clips or collides!).
+       */
+      private function fitText(tf:TextField, str:String, baseSize:int, color:uint, maxW:Number, spacing:Number):void
+      {
+         var sz:int = baseSize;
+         var fmt:TextFormat = new TextFormat("_sans", sz, color, true, false);
+         fmt.letterSpacing = spacing;
+         tf.defaultTextFormat = fmt;
+         tf.text = str;
+         tf.setTextFormat(fmt);
+         while (tf.textWidth + 6 > maxW && sz > 9)
+         {
+            sz--;
+            fmt.size = sz;
+            tf.setTextFormat(fmt);
+         }
+         tf.width = Math.min(maxW + 6, tf.textWidth + 8);
+         tf.height = tf.textHeight + 6;
+      }
+
       private function getSectionTitle(page:int):String
       {
-         if (page == 0) return "Superstar Overview";
-         if (page == 110) return "Profile";
-         if (page == 120) return "Attributes";
-         if (page == 130) return "Gestures";
-         if (page == 140) return "Attire Slots";
-         if (page == 141) return "Attire Parts";
-         if (page == 150) return "Moveset";
-         if (page == 151) return "Standing Attacks";
-         if (page == 152) return "Aerial & Crush";
-         if (page == 153) return "Front Grapples";
-         if (page == 154) return "Power & Special";
-         if (page == 155) return "Rear Grapples";
-         if (page == 156) return "Aerial & Corner";
-         if (page == 157) return "Ground Moves";
-         if (page == 160) return "Relationships";
-         if (page == 170) return "Entrance";
-         if (page == -1) return "Select Option";
-         if (page == 18) return "Attire — Hair";
-         if (page == 3) return "Attire — Face";
-         if (page == 2) return "Attire — Body";
-         if (page == 8) return "Attire — Right Shoulder";
-         if (page == 11) return "Attire — Left Shoulder";
-         if (page == 9) return "Attire — Right Forearm";
-         if (page == 12) return "Attire — Left Forearm";
-         if (page == 1) return "Attire — Upper Legs";
-         if (page == 5) return "Attire — Lower Legs";
-         return "Customize";
+         if (page == 0) return "OVERVIEW";
+         if (page == 110) return "PROFILE";
+         if (page == 120) return "ATTRIBUTES";
+         if (page == 130) return "GESTURES";
+         if (page == 140) return "ATTIRE SLOTS";
+         if (page == 141) return "ATTIRE PARTS";
+         if (page == 150) return "MOVESET";
+         if (page == 151) return "STANDING ATTACKS";
+         if (page == 152) return "AERIAL & CRUSH";
+         if (page == 153) return "FRONT GRAPPLES";
+         if (page == 154) return "POWER & SPECIAL";
+         if (page == 155) return "REAR GRAPPLES";
+         if (page == 156) return "AERIAL & CORNER";
+         if (page == 157) return "GROUND MOVES";
+         if (page == 160) return "RELATIONSHIPS";
+         if (page == 170) return "ENTRANCE";
+         if (page == -1) return "SELECT OPTION";
+         if (page == 18) return "ATTIRE — HAIR";
+         if (page == 3) return "ATTIRE — FACE";
+         if (page == 2) return "ATTIRE — BODY";
+         if (page == 8) return "ATTIRE — RIGHT SHOULDER";
+         if (page == 11) return "ATTIRE — LEFT SHOULDER";
+         if (page == 9) return "ATTIRE — RIGHT FOREARM";
+         if (page == 12) return "ATTIRE — LEFT FOREARM";
+         if (page == 1) return "ATTIRE — UPPER LEGS";
+         if (page == 5) return "ATTIRE — LOWER LEGS";
+         return "CUSTOMIZE";
       }
 
       private function cleanLabel(raw:String):String
       {
-         if (raw == "<<< Save <<<") return "Save Changes";
-         if (raw == ">>> Test >>>") return "Test Entrance";
-         return raw;
+         if (raw == "<<< Save <<<") return "SAVE CHANGES";
+         if (raw == ">>> Test >>>") return "TEST ENTRANCE";
+         return raw.toUpperCase();
       }
 
       private function hasRGBSliders(page:int):Boolean
@@ -356,7 +359,6 @@ package wr3d.ui
 
          var availH:Number = this._contentBottom - this._contentTop;
 
-         // MODE 1: Scrollable Alphabet Move / Relationship Picker (screenPage == -1)
          if (page == -1)
          {
             this.buildAlphabetList(availH);
@@ -365,7 +367,6 @@ package wr3d.ui
 
          var curY:Number = this._contentTop;
 
-         // Optional RGB Color Tinting Card at top of Costume Part pages
          if (this.hasRGBSliders(page))
          {
             curY = this.buildRgbCard(curY);
@@ -373,11 +374,10 @@ package wr3d.ui
 
          if (count <= 0) return;
 
-         // Reserve space for Quick Copy bar on Costumes page (140)
-         var bottomReserve:Number = (page == 140) ? Math.round(this._h * 0.12) : 0;
+         var bottomReserve:Number = (page == 140) ? Math.round(this._h * 0.13) : 0;
          var rowsAvailH:Number = (this._contentBottom - bottomReserve) - curY;
 
-         // Group boxes into visual lines (detect paired 2-column buttons sharing menuY)
+         // Group paired 2-column buttons sharing menuY (e.g. Right/Left Shoulder)
          var lines:Array = [];
          var i:int = 1;
          while (i <= count)
@@ -395,18 +395,12 @@ package wr3d.ui
          }
 
          var lineCount:int = lines.length;
-         var gapY:Number = Math.min(8, Math.max(4, Math.floor(rowsAvailH * 0.02)));
-         var rowH:Number = Math.min(Math.round(this._h * 0.088), Math.floor((rowsAvailH - gapY * (lineCount - 1)) / Math.max(1, lineCount)));
+         var gapY:Number = 3;
+         var maxRowH:Number = Math.round(this._h * 0.082);
+         var rowH:Number = Math.min(maxRowH, Math.floor((rowsAvailH - gapY * (lineCount - 1)) / Math.max(1, lineCount)));
          if (rowH < 24) rowH = 24;
 
-         // Center vertically if few items (like Costumes 3 slots)
-         var totalUsedH:Number = lineCount * rowH + (lineCount - 1) * gapY;
-         if (totalUsedH < rowsAvailH * 0.72)
-         {
-            curY += Math.round((rowsAvailH - totalUsedH) * 0.30);
-         }
-
-         var colGap:Number = 10;
+         var colGap:Number = 6;
          for (var li:int = 0; li < lineCount; li++)
          {
             var group:Array = lines[li];
@@ -417,35 +411,34 @@ package wr3d.ui
                var boxIdx:int = int(group[gi]);
                var rx:Number = this._innerX + gi * (cellW + colGap);
                var ry:Number = curY + li * (rowH + gapY);
-               this.createRowItem(boxIdx, rx, ry, cellW, rowH, li);
+               this.createRowItem(boxIdx, rx, ry, cellW, rowH, li, isPair);
             }
          }
 
          if (page == 140)
          {
-            this.buildCostumeCopyBar(this._contentBottom - bottomReserve + 8);
+            this.buildCostumeCopyBar(this._contentBottom - bottomReserve + 10);
          }
       }
 
       private function buildRgbCard(startY:Number):Number
       {
-         var cardH:Number = Math.round(this._h * 0.22);
+         var cardH:Number = Math.round(this._h * 0.215);
          var bg:Shape = new Shape();
-         bg.graphics.beginFill(COL_ROW_EVEN, 0.92);
-         bg.graphics.lineStyle(1, 0xFFFFFF, 0.08);
-         bg.graphics.drawRoundRect(this._innerX, startY, this._innerW, cardH, 10, 10);
+         bg.graphics.beginFill(COL_ROW_A, 0.96);
+         bg.graphics.lineStyle(1, 0x282E40, 1);
+         bg.graphics.drawRect(this._innerX, startY, this._innerW, cardH);
          bg.graphics.endFill();
          this._contentLayer.addChild(bg);
 
          var titleTf:TextField = this.makeText("COLOR TINT", Math.max(9, Math.round(this._h * 0.014)), COL_MUTED, true, 1.5);
-         titleTf.x = this._innerX + 14;
-         titleTf.y = startY + 8;
+         titleTf.x = this._innerX + 12;
+         titleTf.y = startY + 7;
          this._contentLayer.addChild(titleTf);
 
-         // Live color swatch preview pill on top-right of tint card
          this._swatch = new Shape();
-         this._swatch.x = this._innerX + this._innerW - 58;
-         this._swatch.y = startY + 7;
+         this._swatch.x = this._innerX + this._innerW - 56;
+         this._swatch.y = startY + 6;
          this._contentLayer.addChild(this._swatch);
 
          var channels:Array = [
@@ -453,10 +446,9 @@ package wr3d.ui
             {idx: 2, lbl: "G", col: 0x22C55E},
             {idx: 3, lbl: "B", col: 0x3B82F6}
          ];
-         var sTop:Number = startY + Math.round(cardH * 0.25);
-         var sStep:Number = Math.round((cardH * 0.70) / 3);
-         var trackX:Number = this._innerX + 38;
-         var trackW:Number = this._innerW - 102;
+         var sTop:Number = startY + Math.round(cardH * 0.26);
+         var sStep:Number = Math.floor((cardH * 0.70) / 3);
+         var trackW:Number = this._innerW - 110;
 
          for (var ci:int = 0; ci < 3; ci++)
          {
@@ -466,32 +458,32 @@ package wr3d.ui
             var sp:Sprite = new Sprite();
             sp.name = "sld_" + ch.idx;
             sp.buttonMode = true;
-            sp.x = this._innerX + 8;
+            sp.x = this._innerX + 6;
             sp.y = sy;
 
             var hitBg:Shape = new Shape();
             hitBg.graphics.beginFill(0xFFFFFF, 0.001);
-            hitBg.graphics.drawRect(0, 0, this._innerW - 16, sStep);
+            hitBg.graphics.drawRect(0, 0, this._innerW - 12, sStep);
             hitBg.graphics.endFill();
             sp.addChild(hitBg);
 
             var activeGlow:Shape = new Shape();
-            activeGlow.graphics.beginFill(0xFFFFFF, 0.08);
-            activeGlow.graphics.lineStyle(1, COL_CRIMSON, 0.9);
-            activeGlow.graphics.drawRoundRect(0, 0, this._innerW - 16, sStep - 2, 5, 5);
+            activeGlow.graphics.beginFill(0xFFFFFF, 0.09);
+            activeGlow.graphics.lineStyle(1, COL_CRIMSON, 1);
+            activeGlow.graphics.drawRect(0, 0, this._innerW - 12, sStep - 2);
             activeGlow.graphics.endFill();
             activeGlow.visible = false;
             sp.addChild(activeGlow);
 
-            var lTf:TextField = this.makeText(ch.lbl, Math.max(10, Math.round(sStep * 0.50)), ch.col, true, 0);
+            var lTf:TextField = this.makeText(ch.lbl, Math.max(10, Math.round(sStep * 0.48)), ch.col, true, 0);
             lTf.x = 8;
-            lTf.y = Math.round((sStep - lTf.height) * 0.5);
+            lTf.y = Math.round((sStep - lTf.textHeight) * 0.5) - 2;
             sp.addChild(lTf);
 
             var localTrackX:Number = 30;
             var trackBg:Shape = new Shape();
-            trackBg.graphics.beginFill(0x090B12, 0.95);
-            trackBg.graphics.drawRoundRect(localTrackX, Math.round(sStep * 0.5) - 3, trackW, 6, 3, 3);
+            trackBg.graphics.beginFill(0x080A10, 1);
+            trackBg.graphics.drawRect(localTrackX, Math.round(sStep * 0.5) - 3, trackW, 6);
             trackBg.graphics.endFill();
             sp.addChild(trackBg);
 
@@ -500,15 +492,14 @@ package wr3d.ui
 
             var thumb:Shape = new Shape();
             thumb.graphics.beginFill(COL_OFFWHITE, 1);
-            thumb.graphics.lineStyle(2, ch.col, 1);
-            thumb.graphics.drawCircle(0, 0, 6);
+            thumb.graphics.drawRect(-3, -6, 6, 12);
             thumb.graphics.endFill();
             thumb.y = Math.round(sStep * 0.5);
             sp.addChild(thumb);
 
-            var vTf:TextField = this.makeText("100%", Math.max(10, Math.round(sStep * 0.45)), COL_OFFWHITE, true, 0.3);
+            var vTf:TextField = this.makeText("100%", Math.max(10, Math.round(sStep * 0.44)), COL_OFFWHITE, true, 0.3);
             vTf.x = localTrackX + trackW + 10;
-            vTf.y = Math.round((sStep - vTf.height) * 0.5);
+            vTf.y = Math.round((sStep - vTf.textHeight) * 0.5) - 2;
             sp.addChild(vTf);
 
             sp.addEventListener(MouseEvent.MOUSE_DOWN, this.onSliderDown, false, 0, true);
@@ -528,10 +519,10 @@ package wr3d.ui
             });
          }
 
-         return startY + cardH + 10;
+         return startY + cardH + 8;
       }
 
-      private function createRowItem(boxIdx:int, rx:Number, ry:Number, rw:Number, rh:Number, lineIdx:int):void
+      private function createRowItem(boxIdx:int, rx:Number, ry:Number, rw:Number, rh:Number, lineIdx:int, isPair:Boolean):void
       {
          var rawTitle:String = (this._host.menuTitle && this._host.menuTitle[boxIdx]) ? String(this._host.menuTitle[boxIdx]) : "";
          var label:String = this.cleanLabel(rawTitle);
@@ -546,76 +537,75 @@ package wr3d.ui
          sp.x = rx;
          sp.y = ry;
 
-         // Idle background
+         // Sharp flat broadcast row
          var bgNorm:Shape = new Shape();
          if (isPrimary)
          {
-            bgNorm.graphics.beginFill(COL_CRIMSON, 0.92);
-            bgNorm.graphics.lineStyle(1, 0xFFFFFF, 0.20);
-            bgNorm.graphics.drawRoundRect(0, 0, rw, rh, 8, 8);
+            bgNorm.graphics.beginFill(COL_CRIMSON, 0.94);
+            bgNorm.graphics.drawRect(0, 0, rw, rh);
             bgNorm.graphics.endFill();
          }
          else
          {
-            bgNorm.graphics.beginFill((lineIdx % 2 == 0) ? COL_ROW_EVEN : COL_ROW_ODD, 0.94);
-            bgNorm.graphics.lineStyle(1, 0xFFFFFF, 0.06);
-            bgNorm.graphics.drawRoundRect(0, 0, rw, rh, 7, 7);
+            bgNorm.graphics.beginFill((lineIdx % 2 == 0) ? COL_ROW_A : COL_ROW_B, 0.96);
+            bgNorm.graphics.drawRect(0, 0, rw, rh);
             bgNorm.graphics.endFill();
          }
          sp.addChild(bgNorm);
 
-         // Focused background (WWE 2K26 crisp white row + crimson left indicator)
+         // WWE 2K26 Sharp White Active Row with 2px Crimson Top & Bottom Edge
          var bgAct:Shape = new Shape();
          bgAct.graphics.beginFill(COL_OFFWHITE, 1);
-         bgAct.graphics.drawRoundRect(0, 0, rw, rh, 7, 7);
+         bgAct.graphics.drawRect(0, 0, rw, rh);
          bgAct.graphics.endFill();
          bgAct.graphics.beginFill(COL_CRIMSON, 1);
-         bgAct.graphics.drawRect(0, 0, 5, rh);
+         bgAct.graphics.drawRect(0, 0, rw, 2);
+         bgAct.graphics.drawRect(0, rh - 2, rw, 2);
          bgAct.graphics.endFill();
          bgAct.visible = false;
          sp.addChild(bgAct);
 
-         // Optional Attribute Bar fill (for Attributes screenPage == 120)
          var barFill:Shape = new Shape();
          sp.addChild(barFill);
 
-         var fontSize:int = Math.max(11, Math.min(18, Math.round(rh * 0.42)));
-         var lblTf:TextField = this.makeText(label, fontSize, isPrimary ? COL_OFFWHITE : COL_MUTED, true, 0.4);
-         lblTf.x = 16;
-         lblTf.y = Math.round((rh - lblTf.height) * 0.5);
+         var baseFont:int = Math.max(11, Math.min(isPair ? 13 : 15, Math.round(rh * 0.40)));
+         var lblTf:TextField = new TextField();
+         lblTf.selectable = false;
+         lblTf.mouseEnabled = false;
+         lblTf.antiAliasType = AntiAliasType.ADVANCED;
+         lblTf.autoSize = TextFieldAutoSize.NONE;
+         lblTf.x = 14;
+         var maxLblW:Number = isAction ? (rw - 42) : Math.round(rw * 0.44);
+         this.fitText(lblTf, label, baseFont, isPrimary ? COL_OFFWHITE : (isAction ? COL_OFFWHITE : COL_MUTED), maxLblW, 0.6);
+         lblTf.y = Math.round((rh - lblTf.textHeight) * 0.5) - 2;
          sp.addChild(lblTf);
 
-         var valTf:TextField = this.makeText("", fontSize, COL_OFFWHITE, true, 0.4);
-         valTf.y = Math.round((rh - valTf.height) * 0.5);
+         var valTf:TextField = new TextField();
+         valTf.selectable = false;
+         valTf.mouseEnabled = false;
+         valTf.antiAliasType = AntiAliasType.ADVANCED;
+         valTf.autoSize = TextFieldAutoSize.NONE;
          sp.addChild(valTf);
 
-         // Button-in-Button trailing circle chevron for action buttons OR < > arrows for value rows
-         var arrowL:TextField = this.makeText("<", fontSize, COL_OBSIDIAN, true, 0);
-         arrowL.x = Math.round(rw * 0.52);
-         arrowL.y = Math.round((rh - arrowL.height) * 0.5);
+         var arrowL:TextField = this.makeText("<", baseFont, COL_OBSIDIAN, true, 0);
+         arrowL.x = Math.round(rw * 0.50);
+         arrowL.y = Math.round((rh - arrowL.textHeight) * 0.5) - 2;
          arrowL.visible = false;
          sp.addChild(arrowL);
 
-         var arrowR:TextField = this.makeText(">", fontSize, COL_OBSIDIAN, true, 0);
-         arrowR.x = rw - 22;
-         arrowR.y = Math.round((rh - arrowR.height) * 0.5);
+         var arrowR:TextField = this.makeText(">", baseFont, COL_OBSIDIAN, true, 0);
+         arrowR.x = rw - 20;
+         arrowR.y = Math.round((rh - arrowR.textHeight) * 0.5) - 2;
          arrowR.visible = false;
          sp.addChild(arrowR);
 
-         var chevCircle:Shape = null;
+         // Minimal razor chevron on right for action rows (zero bulky circles!)
          var chevTf:TextField = null;
          if (isAction)
          {
-            var cr:Number = Math.max(9, Math.round(rh * 0.28));
-            chevCircle = new Shape();
-            chevCircle.graphics.beginFill(isPrimary ? 0x000000 : 0xFFFFFF, isPrimary ? 0.22 : 0.08);
-            chevCircle.graphics.drawCircle(rw - cr - 12, rh * 0.5, cr);
-            chevCircle.graphics.endFill();
-            sp.addChild(chevCircle);
-
-            chevTf = this.makeText(">", Math.max(10, Math.round(cr * 1.15)), COL_OFFWHITE, true, 0);
-            chevTf.x = Math.round(rw - cr - 12 - chevTf.width * 0.5);
-            chevTf.y = Math.round(rh * 0.5 - chevTf.height * 0.5);
+            chevTf = this.makeText(">", baseFont, isPrimary ? COL_OFFWHITE : COL_MUTED, true, 0);
+            chevTf.x = rw - 22;
+            chevTf.y = Math.round((rh - chevTf.textHeight) * 0.5) - 2;
             sp.addChild(chevTf);
          }
 
@@ -635,6 +625,7 @@ package wr3d.ui
             barFill: barFill,
             isAction: isAction,
             isPrimary: isPrimary,
+            baseFont: baseFont,
             w: rw,
             h: rh,
             x: rx,
@@ -645,19 +636,19 @@ package wr3d.ui
       private function buildCostumeCopyBar(yPos:Number):void
       {
          this._copyBar = new Sprite();
-         var lbl:TextField = this.makeText("QUICK COPY ATTIRE", Math.max(9, Math.round(this._h * 0.0135)), COL_MUTED, true, 1.4);
+         var lbl:TextField = this.makeText("QUICK COPY ATTIRE", Math.max(9, Math.round(this._h * 0.014)), COL_MUTED, true, 1.4);
          lbl.x = this._innerX;
          lbl.y = yPos;
          this._copyBar.addChild(lbl);
 
          var items:Array = [
-            {arrow: 1, text: "Wrestling -> Casual"},
-            {arrow: 2, text: "Casual -> Wrestling"},
-            {arrow: 3, text: "Casual -> Referee"}
+            {arrow: 1, text: "WRESTLING > CASUAL"},
+            {arrow: 2, text: "CASUAL > WRESTLING"},
+            {arrow: 3, text: "CASUAL > REFEREE"}
          ];
-         var gap:Number = 8;
+         var gap:Number = 6;
          var bw:Number = Math.floor((this._innerW - gap * 2) / 3);
-         var bh:Number = Math.round(this._h * 0.048);
+         var bh:Number = Math.max(26, Math.round(this._h * 0.048));
          var by:Number = yPos + 18;
 
          for (var i:int = 0; i < 3; i++)
@@ -671,16 +662,20 @@ package wr3d.ui
             btn.y = by;
 
             var bg:Shape = new Shape();
-            bg.graphics.beginFill(COL_PILL, 0.94);
-            bg.graphics.lineStyle(1, 0xFFFFFF, 0.12);
-            bg.graphics.drawRoundRect(0, 0, bw, bh, 6, 6);
+            bg.graphics.beginFill(COL_HEADER, 0.96);
+            bg.graphics.lineStyle(1, 0x343C52, 1);
+            bg.graphics.drawRect(0, 0, bw, bh);
             bg.graphics.endFill();
             btn.addChild(bg);
 
-            var tf:TextField = this.makeText(it.text, Math.max(9, Math.round(bh * 0.38)), COL_OFFWHITE, true, 0.2);
-            if (tf.width > bw - 10) tf.scaleX = (bw - 10) / tf.width;
-            tf.x = Math.round((bw - tf.width) * 0.5);
-            tf.y = Math.round((bh - tf.height) * 0.5);
+            var tf:TextField = new TextField();
+            tf.selectable = false;
+            tf.mouseEnabled = false;
+            tf.antiAliasType = AntiAliasType.ADVANCED;
+            tf.autoSize = TextFieldAutoSize.NONE;
+            this.fitText(tf, it.text, Math.max(9, Math.round(bh * 0.36)), COL_OFFWHITE, bw - 10, 0.4);
+            tf.x = Math.round((bw - tf.textWidth) * 0.5) - 2;
+            tf.y = Math.round((bh - tf.textHeight) * 0.5) - 2;
             btn.addChild(tf);
 
             btn.addEventListener(MouseEvent.CLICK, this.onCopyClick, false, 0, true);
@@ -691,9 +686,9 @@ package wr3d.ui
 
       private function buildAlphabetList(availH:Number):void
       {
-         var listW:Number = this._innerW - 12;
+         var listW:Number = this._innerW - 10;
          var rowH:Number = Math.floor(availH / this._alphaVisible);
-         var fontSize:int = Math.max(11, Math.min(16, Math.round(rowH * 0.48)));
+         var fontSize:int = Math.max(11, Math.min(14, Math.round(rowH * 0.46)));
 
          for (var i:int = 0; i < this._alphaVisible; i++)
          {
@@ -704,54 +699,54 @@ package wr3d.ui
             sp.x = this._innerX;
             sp.y = this._contentTop + i * rowH;
 
+            var rh:Number = rowH - 2;
             var bgNorm:Shape = new Shape();
-            bgNorm.graphics.beginFill((i % 2 == 0) ? COL_ROW_EVEN : COL_ROW_ODD, 0.92);
-            bgNorm.graphics.drawRoundRect(0, 1, listW, rowH - 3, 5, 5);
+            bgNorm.graphics.beginFill((i % 2 == 0) ? COL_ROW_A : COL_ROW_B, 0.96);
+            bgNorm.graphics.drawRect(0, 0, listW, rh);
             bgNorm.graphics.endFill();
             sp.addChild(bgNorm);
 
             var bgAct:Shape = new Shape();
             bgAct.graphics.beginFill(COL_OFFWHITE, 1);
-            bgAct.graphics.drawRoundRect(0, 1, listW, rowH - 3, 5, 5);
+            bgAct.graphics.drawRect(0, 0, listW, rh);
             bgAct.graphics.endFill();
             bgAct.graphics.beginFill(COL_CRIMSON, 1);
-            bgAct.graphics.drawRect(0, 1, 5, rowH - 3);
+            bgAct.graphics.drawRect(0, 0, listW, 2);
+            bgAct.graphics.drawRect(0, rh - 2, listW, 2);
             bgAct.graphics.endFill();
             bgAct.visible = false;
             sp.addChild(bgAct);
 
-            var tf:TextField = this.makeText("", fontSize, COL_OFFWHITE, true, 0.3);
-            tf.x = 16;
-            tf.y = Math.round((rowH - 2 - tf.height) * 0.5);
+            var tf:TextField = new TextField();
+            tf.selectable = false;
+            tf.mouseEnabled = false;
+            tf.antiAliasType = AntiAliasType.ADVANCED;
+            tf.autoSize = TextFieldAutoSize.NONE;
+            tf.x = 14;
             sp.addChild(tf);
 
             sp.addEventListener(MouseEvent.MOUSE_OVER, this.onAlphaHover, false, 0, true);
             sp.addEventListener(MouseEvent.CLICK, this.onAlphaClick, false, 0, true);
             this._contentLayer.addChild(sp);
-            this._alphaRows.push({sprite: sp, bgAct: bgAct, tf: tf, optIdx: -1, w: listW, h: rowH});
+            this._alphaRows.push({sprite: sp, bgAct: bgAct, tf: tf, optIdx: -1, w: listW, rh: rh, baseFont: fontSize});
          }
 
-         this._alphaTrackX = this._innerX + this._innerW - 5;
-         this._alphaTrackY = this._contentTop + 2;
-         this._alphaTrackH = availH - 4;
+         this._alphaTrackX = this._innerX + this._innerW - 4;
+         this._alphaTrackY = this._contentTop;
+         this._alphaTrackH = availH - 2;
          var track:Shape = new Shape();
-         track.graphics.beginFill(0xFFFFFF, 0.07);
-         track.graphics.drawRoundRect(this._alphaTrackX, this._alphaTrackY, 4, this._alphaTrackH, 2, 2);
+         track.graphics.beginFill(0xFFFFFF, 0.08);
+         track.graphics.drawRect(this._alphaTrackX, this._alphaTrackY, 3, this._alphaTrackH);
          track.graphics.endFill();
          this._contentLayer.addChild(track);
          this._alphaThumb = new Shape();
          this._contentLayer.addChild(this._alphaThumb);
       }
 
-      /**
-       * Called inside EditScreen right AFTER MenuCycle() to inject clean PS5 actions
-       * into EditScreen's battle-tested menuClicked / cExit / alphabet handlers.
-       */
       public function applyPendingActions():void
       {
          if (!this._active) return;
 
-         // Pause keyboard nav while typing inside NameBox
          var typingName:Boolean = (this._host.stage != null && this._host.NameBox != null && this._host.stage.focus == this._host.NameBox);
          if (this._input != null)
          {
@@ -759,7 +754,6 @@ package wr3d.ui
             this._input.tick();
          }
 
-         // Clear legacy invisible menuBox clicks so only PS5 UI controls fire
          for (var k:int = 1; k <= int(this._host.no_boxes); k++)
          {
             this._host.menuClicked[k] = 0;
@@ -819,22 +813,16 @@ package wr3d.ui
          }
       }
 
-      /**
-       * Called at the end of each EditScreen tick: hides all legacy WR3D boxes/arrows/sliders/text
-       * and updates our PS5 inspector rows, bars, sliders, and NameBox position.
-       */
       public function syncAndRender():void
       {
          if (!this._active) return;
          this.visible = true;
 
-         // Keep Ps5EditorUI on top of legacy display objects (except NameBox when visible)
          if (this.parent == this._host)
          {
             this._host.setChildIndex(this, this._host.numChildren - 1);
          }
 
-         // 1. Hide ALL legacy Editor chrome so zero gold bars / red arrows / Comic Sans bleed through
          var i:int = 0;
          for (i = 0; i <= 3; i++)
          {
@@ -863,17 +851,14 @@ package wr3d.ui
             this.rebuildPageContent();
          }
 
-         // Update superstar name tag in header
          var cid:int = int(this._host.editChar);
          var cName:String = (cid > 0 && this._host.charName && this._host.charName[cid]) ? String(this._host.charName[cid]) : "";
          this._charNameTag.text = cName.toUpperCase();
-         this._charNameTag.x = this._innerX + this._innerW - this._charNameTag.width;
+         this._charNameTag.x = this._innerX + this._innerW - this._charNameTag.textWidth - 6;
 
-         // Contract notice
          if (this._host.stringer && String(this._host.stringer).length > 0 && String(this._host.stringer).indexOf("contract") >= 0)
          {
             this._warningTf.text = String(this._host.stringer);
-            this._warningTf.x = Math.round(this._w * 0.03);
             this._warningTf.visible = true;
          }
          else
@@ -883,20 +868,17 @@ package wr3d.ui
 
          var foc:int = int(this._host.foc);
 
-         // MODE 1: Alphabet Picker
          if (page == -1)
          {
             this.syncAlphabetList(foc);
             return;
          }
 
-         // Update RGB Sliders if present
          if (this._sliders.length == 3)
          {
             this.syncRgbSliders(foc);
          }
 
-         // Update every row
          for (i = 0; i < this._rows.length; i++)
          {
             var r:Object = this._rows[i];
@@ -910,20 +892,17 @@ package wr3d.ui
             var rawVal:String = (this._host.menuVariable && this._host.menuVariable[bIdx] != null) ? String(this._host.menuVariable[bIdx]) : "";
             var isNameRow:Boolean = ((page == 110 || page == 160) && bIdx == 1);
 
-            var lblFmt:TextFormat = r.lblTf.getTextFormat();
-            if (active) lblFmt.color = COL_OBSIDIAN;
-            else if (r.isPrimary) lblFmt.color = COL_OFFWHITE;
-            else lblFmt.color = r.isAction ? COL_OFFWHITE : COL_MUTED;
-            r.lblTf.setTextFormat(lblFmt);
+            var lblFmt:TextFormat = (r.lblTf as TextField).getTextFormat();
+            lblFmt.color = active ? COL_OBSIDIAN : (r.isPrimary ? COL_OFFWHITE : (r.isAction ? COL_OFFWHITE : COL_MUTED));
+            (r.lblTf as TextField).setTextFormat(lblFmt);
 
             if (r.chevTf != null)
             {
-               var cFmt:TextFormat = r.chevTf.getTextFormat();
-               cFmt.color = active ? COL_OBSIDIAN : COL_OFFWHITE;
-               r.chevTf.setTextFormat(cFmt);
+               var cFmt:TextFormat = (r.chevTf as TextField).getTextFormat();
+               cFmt.color = active ? COL_OBSIDIAN : (r.isPrimary ? COL_OFFWHITE : COL_MUTED);
+               (r.chevTf as TextField).setTextFormat(cFmt);
             }
 
-            // Attributes horizontal rating bar (screenPage == 120)
             r.barFill.graphics.clear();
             if (page == 120 && rawVal.indexOf("%") >= 0)
             {
@@ -931,65 +910,54 @@ package wr3d.ui
                if (pct < 0) pct = 0;
                if (pct > 100) pct = 100;
                var bx:Number = Math.round(r.w * 0.46);
-               var bwMax:Number = Math.round(r.w * 0.34);
-               var bh:Number = 6;
+               var bwMax:Number = Math.round(r.w * 0.30);
+               var bh:Number = 5;
                var by:Number = Math.round((r.h - bh) * 0.5);
                var tierCol:uint = (pct >= 90) ? COL_GOLD : ((pct >= 75) ? COL_EMERALD : 0x64748B);
                r.barFill.graphics.beginFill(active ? 0x1E293B : 0x090B12, active ? 0.25 : 0.9);
-               r.barFill.graphics.drawRoundRect(bx, by, bwMax, bh, 3, 3);
+               r.barFill.graphics.drawRect(bx, by, bwMax, bh);
                r.barFill.graphics.endFill();
                r.barFill.graphics.beginFill(tierCol, 1);
-               r.barFill.graphics.drawRoundRect(bx, by, Math.max(4, bwMax * (pct / 100)), bh, 3, 3);
+               r.barFill.graphics.drawRect(bx, by, Math.max(4, bwMax * (pct / 100)), bh);
                r.barFill.graphics.endFill();
             }
 
             if (!r.isAction && !isNameRow)
             {
-               r.valTf.scaleX = 1;
-               r.valTf.text = rawVal;
-               var maxValW:Number = (page == 120) ? (r.w * 0.16) : (r.w * 0.40);
-               if (r.valTf.width > maxValW && maxValW > 20)
-               {
-                  r.valTf.scaleX = maxValW / r.valTf.width;
-               }
+               var maxValW:Number = (page == 120) ? (r.w * 0.16) : (r.w * 0.38);
+               var vtf:TextField = r.valTf as TextField;
+               this.fitText(vtf, rawVal.toUpperCase(), int(r.baseFont), active ? COL_OBSIDIAN : COL_OFFWHITE, maxValW, 0.4);
                if (page == 120)
                {
-                  r.valTf.x = r.w - r.valTf.width - 28;
+                  vtf.x = r.w - vtf.textWidth - 28;
                }
                else
                {
-                  r.valTf.x = Math.round(r.w * 0.74 - r.valTf.width * 0.5);
+                  vtf.x = Math.round(r.w * 0.73 - vtf.textWidth * 0.5) - 2;
                }
-               r.valTf.y = Math.round((r.h - r.valTf.height) * 0.5);
-               var vFmt:TextFormat = r.valTf.getTextFormat();
-               vFmt.color = active ? COL_OBSIDIAN : COL_OFFWHITE;
-               r.valTf.setTextFormat(vFmt);
+               vtf.y = Math.round((r.h - vtf.textHeight) * 0.5) - 2;
                r.arrowL.visible = active && enabled;
                r.arrowR.visible = active && enabled;
-               if (page == 120)
-               {
-                  r.arrowL.x = Math.round(r.w * 0.42);
-               }
+               if (page == 120) r.arrowL.x = Math.round(r.w * 0.41);
             }
             else
             {
-               r.valTf.text = "";
+               (r.valTf as TextField).text = "";
                r.arrowL.visible = false;
                r.arrowR.visible = false;
             }
 
-            // Cleanly dock WR3D's editable NameBox right inside our Profile/Team Name row
             if (isNameRow && this._host.NameBox != null && this._host.NameBox.visible)
             {
                var nb:TextField = this._host.NameBox;
                nb.scaleX = 1;
                nb.scaleY = 1;
                nb.embedFonts = false;
-               nb.width = Math.round(r.w * 0.54);
-               nb.height = Math.max(24, Math.round(r.h * 0.72));
-               nb.x = r.x + Math.round(r.w * 0.42);
-               nb.y = r.y + Math.round((r.h - nb.height) * 0.5) + 2;
-               var nbFmt:TextFormat = new TextFormat("_sans", Math.max(12, Math.round(r.h * 0.42)), active ? COL_OBSIDIAN : COL_OFFWHITE, true);
+               nb.width = Math.round(r.w * 0.50);
+               nb.height = Math.max(22, Math.round(r.h * 0.68));
+               nb.x = r.x + Math.round(r.w * 0.46);
+               nb.y = r.y + Math.round((r.h - nb.height) * 0.5) + 1;
+               var nbFmt:TextFormat = new TextFormat("_sans", Math.max(11, int(r.baseFont)), active ? COL_OBSIDIAN : COL_OFFWHITE, true);
                nbFmt.align = "center";
                nb.defaultTextFormat = nbFmt;
                nb.setTextFormat(nbFmt);
@@ -1018,11 +986,11 @@ package wr3d.ui
             if (isNaN(v)) v = 1.0;
             var pct:int = Math.round(v * 100);
             var norm:Number = Math.max(0, Math.min(1, v / 2.0));
-            var fw:Number = Math.max(4, s.trackW * norm);
+            var fw:Number = Math.max(3, s.trackW * norm);
 
             s.fill.graphics.clear();
             s.fill.graphics.beginFill(s.col, 1);
-            s.fill.graphics.drawRoundRect(s.localTrackX, s.midY - 3, fw, 6, 3, 3);
+            s.fill.graphics.drawRect(s.localTrackX, s.midY - 3, fw, 6);
             s.fill.graphics.endFill();
 
             s.thumb.x = s.localTrackX + fw;
@@ -1039,7 +1007,7 @@ package wr3d.ui
             this._swatch.graphics.clear();
             this._swatch.graphics.beginFill(hex, 1);
             this._swatch.graphics.lineStyle(1, 0xFFFFFF, 0.35);
-            this._swatch.graphics.drawRoundRect(0, 0, 44, 16, 4, 4);
+            this._swatch.graphics.drawRect(0, 0, 44, 15);
             this._swatch.graphics.endFill();
          }
       }
@@ -1072,12 +1040,9 @@ package wr3d.ui
             r.optIdx = idx;
             var active:Boolean = (idx == foc);
             r.bgAct.visible = active;
-            r.tf.scaleX = 1;
-            r.tf.text = String(this._host.GetListName(idx));
-            if (r.tf.width > r.w - 28) r.tf.scaleX = (r.w - 28) / r.tf.width;
-            var fmt:TextFormat = r.tf.getTextFormat();
-            fmt.color = active ? COL_OBSIDIAN : COL_OFFWHITE;
-            r.tf.setTextFormat(fmt);
+            var tf:TextField = r.tf as TextField;
+            this.fitText(tf, String(this._host.GetListName(idx)), int(r.baseFont), active ? COL_OBSIDIAN : COL_OFFWHITE, r.w - 28, 0.3);
+            tf.y = Math.round((r.rh - tf.textHeight) * 0.5) - 2;
          }
 
          this._alphaThumb.graphics.clear();
@@ -1085,8 +1050,8 @@ package wr3d.ui
          {
             var th:Number = Math.max(24, this._alphaTrackH * (this._alphaVisible / total));
             var ty:Number = this._alphaTrackY + (this._alphaTrackH - th) * (this._alphaScroll / maxScroll);
-            this._alphaThumb.graphics.beginFill(COL_CRIMSON, 0.9);
-            this._alphaThumb.graphics.drawRoundRect(this._alphaTrackX, ty, 4, th, 2, 2);
+            this._alphaThumb.graphics.beginFill(COL_CRIMSON, 1);
+            this._alphaThumb.graphics.drawRect(this._alphaTrackX, ty, 3, th);
             this._alphaThumb.graphics.endFill();
          }
       }
