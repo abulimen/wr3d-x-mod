@@ -19,6 +19,8 @@ package wr3d.ui
       private var _host:Object;
       private var _callback:Function;
       private var _allowSearchKey:Boolean;
+      private var _arrowsOnly:Boolean;
+      private var _paused:Boolean;
       private var _keysDown:Object;
       private var _heldDir:String;
       private var _holdStartMs:int;
@@ -29,12 +31,14 @@ package wr3d.ui
       private var _prevPadAct:Boolean;
       private var _prevPadBack:Boolean;
 
-      public function Ps5KeyInput(stage:Stage, host:Object, onAction:Function, allowSearchKey:Boolean = false)
+      public function Ps5KeyInput(stage:Stage, host:Object, onAction:Function, allowSearchKey:Boolean = false, arrowsOnly:Boolean = false)
       {
          this._stage = stage;
          this._host = host;
          this._callback = onAction;
          this._allowSearchKey = allowSearchKey;
+         this._arrowsOnly = arrowsOnly;
+         this._paused = false;
          this._keysDown = {};
          this._heldDir = "";
          this._holdStartMs = 0;
@@ -52,8 +56,19 @@ package wr3d.ui
          }
       }
 
+      public function setPaused(p:Boolean):void
+      {
+         this._paused = p;
+         if (p)
+         {
+            this._heldDir = "";
+            this._keysDown = {};
+         }
+      }
+
       private function onKeyDown(e:KeyboardEvent):void
       {
+         if (this._paused) return;
          var kc:uint = e.keyCode;
          if (this._keysDown[kc])
          {
@@ -71,15 +86,15 @@ package wr3d.ui
             this._callback(dir);
             return;
          }
-         if (kc == Keyboard.ENTER || kc == Keyboard.SPACE)
+         if (kc == Keyboard.ENTER || (!this._arrowsOnly && kc == Keyboard.SPACE))
          {
             this._callback("select");
          }
-         else if (kc == Keyboard.ESCAPE || kc == Keyboard.BACKSPACE)
+         else if (kc == Keyboard.ESCAPE || (!this._arrowsOnly && kc == Keyboard.BACKSPACE))
          {
             this._callback("back");
          }
-         else if (kc == Keyboard.O || kc == Keyboard.Y)
+         else if (!this._arrowsOnly && (kc == Keyboard.O || kc == Keyboard.Y))
          {
             this._callback("options");
          }
@@ -87,7 +102,7 @@ package wr3d.ui
          {
             this._callback("search");
          }
-         else if (kc == Keyboard.F)
+         else if (!this._arrowsOnly && kc == Keyboard.F)
          {
             this._callback("roster");
          }
@@ -107,15 +122,16 @@ package wr3d.ui
 
       private function keyToDir(kc:uint):String
       {
-         if (kc == Keyboard.LEFT || kc == Keyboard.A) return "left";
-         if (kc == Keyboard.RIGHT || kc == Keyboard.D) return "right";
-         if (kc == Keyboard.UP || kc == Keyboard.W) return "up";
-         if (kc == Keyboard.DOWN || (!this._allowSearchKey && kc == Keyboard.S)) return "down";
+         if (kc == Keyboard.LEFT || (!this._arrowsOnly && kc == Keyboard.A)) return "left";
+         if (kc == Keyboard.RIGHT || (!this._arrowsOnly && kc == Keyboard.D)) return "right";
+         if (kc == Keyboard.UP || (!this._arrowsOnly && kc == Keyboard.W)) return "up";
+         if (kc == Keyboard.DOWN || (!this._arrowsOnly && !this._allowSearchKey && kc == Keyboard.S)) return "down";
          return "";
       }
 
       public function tick():void
       {
+         if (this._paused) return;
          var now:int = getTimer();
 
          // 1. Clean framerate-independent hold-to-repeat for keyboard arrows

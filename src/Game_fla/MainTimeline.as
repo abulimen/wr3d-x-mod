@@ -221,6 +221,10 @@ package Game_fla
 
       public var ps5CharSelect:Object;
 
+      public var ps5Search:Object;
+
+      public var ps5Editor:Object;
+
       public var ps5Chrome:Object;
 
       public var offset:Number;

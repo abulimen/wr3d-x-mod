@@ -26,10 +26,12 @@ package wr3d.core
    import wr3d.ui.MenuAssets;
    import wr3d.ui.Ps5CharSelectMenu;
    import wr3d.ui.Ps5DisplayMenu;
+   import wr3d.ui.Ps5EditorUI;
    import wr3d.ui.Ps5MainMenu;
    import wr3d.ui.Ps5OptionsMenu;
    import wr3d.ui.Ps5RosterMenu;
    import wr3d.ui.Ps5ScreenChrome;
+   import wr3d.ui.Ps5SearchMenu;
    import wr3d.ui.Ps5ShowsMenu;
    import flash.media.*;
    import flash.net.*;
@@ -5515,29 +5517,6 @@ package wr3d.core
          this._host.keytim = 10;
          this._host.camX = 0;
          this._host.camY = 0;
-         this._host.gBackground = this.createHdMenuBg(MenuAssets.BG_STEEL_CAGE);
-         this._host.addChild(this._host.gBackground);
-         this._host.menuArrow[0] = new BackArrow();
-         this._host.addChild(this._host.menuArrow[0]);
-         this._host.menuArrow[0].scaleX = this._host.resX;
-         this._host.menuArrow[0].scaleY = this._host.resY;
-         this._host.menuArrow[0].x = 55 * this._host.resX;
-         this._host.menuArrow[0].y = 45 * this._host.resY;
-         this._host.ChangeColour(this._host.menuArrow[0], 1.25, 0.1, 0.1);
-         this._host.menuArrow[0].alpha = 0.05;
-         this._host.gSearchIcon = new SearchIcon();
-         this._host.addChild(this._host.gSearchIcon);
-         this._host.gSearchIcon.scaleX = this._host.resX;
-         this._host.gSearchIcon.scaleY = this._host.resY;
-         this._host.gSearchIcon.x = 121 * this._host.resX;
-         this._host.gSearchIcon.y = 33 * this._host.resY;
-         this._host.gAlphabet = new Alphabet();
-         this._host.addChild(this._host.gAlphabet);
-         this._host.gAlphabet.scaleX = this._host.resX;
-         this._host.gAlphabet.scaleY = this._host.resY;
-         this._host.gAlphabet.x = 342 * this._host.resX;
-         this._host.gAlphabet.y = 58 * this._host.resY;
-         this._host.LoadTextFields(100);
          this._host.searchCriteria = "A";
          this._host.oldCriteria = "";
          this._host.no_results = 0;
@@ -5545,6 +5524,13 @@ package wr3d.core
          this._host.foc = 0;
          this._host.oldFoc = this._host.foc;
          this._host.searchChar = 0;
+         if (this._host.ps5Search != null)
+         {
+            this._host.ps5Search.destroy();
+            this._host.ps5Search = null;
+         }
+         this._host.ps5Search = new Ps5SearchMenu(this._host);
+         this._host.addChild(this._host.ps5Search);
          this._host.addEventListener(Event.ENTER_FRAME, this._host.SearchScreen);
       }
 
@@ -6305,6 +6291,13 @@ package wr3d.core
             this._host.textInputField.text = this._host.textInput;
             this._host.textInputField.visible = false;
          }
+         if (this._host.ps5Editor != null)
+         {
+            this._host.ps5Editor.destroy();
+            this._host.ps5Editor = null;
+         }
+         this._host.ps5Editor = new Ps5EditorUI(this._host);
+         this._host.addChild(this._host.ps5Editor);
          this._host.setChildIndex(this._host.gLoading, this._host.numChildren - 1);
          this._host.addEventListener(Event.ENTER_FRAME, this._host.EditScreen);
       }

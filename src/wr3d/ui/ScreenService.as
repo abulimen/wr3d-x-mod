@@ -732,6 +732,10 @@ package wr3d.ui
                }
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
          }
       }
 
@@ -3667,6 +3671,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             this._host.cyc = 1;
             while (this._host.cyc <= 3)
             {
@@ -3863,6 +3871,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             this._host.gotim += 1;
             if (this._host.screen != 2)
             {
@@ -3985,6 +3997,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             this._host.gotim += 1;
             if (this._host.screen != 3)
             {
@@ -4122,6 +4138,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             if (this._host.gotim < 0)
             {
                --this._host.gotim;
@@ -4232,6 +4252,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             if (this._host.gotim < 0)
             {
                --this._host.gotim;
@@ -4325,6 +4349,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             this._host.gotim += 1;
             if (this._host.screen != 12)
             {
@@ -6444,6 +6472,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             this._host.gPen.x = this._host.cMouseX;
             this._host.gPen.y = this._host.cMouseY;
             if (this._host.gPen.x < this._host.screenWidth / 2)
@@ -6781,6 +6813,18 @@ package wr3d.ui
          var colour:uint = 0;
          if (this._host.screenPaused == 0)
          {
+            if (this._host.ps5Search != null)
+            {
+               this._host.ps5Search.tick();
+               if (this._host.screen != 17)
+               {
+                  this._host.ps5Search.destroy();
+                  this._host.ps5Search = null;
+                  this._host.removeEventListener(Event.ENTER_FRAME, this._host.SearchScreen);
+                  this._host._router.go("Redirect");
+               }
+               return;
+            }
             this._host.ResetText();
             if (this._host.menuArrow[0].alpha < 0.75)
             {
@@ -7687,6 +7731,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             if (this._host.focChar == 0)
             {
                this._host.focChar = this._host.gamChar;
@@ -8414,10 +8462,11 @@ package wr3d.ui
                      {
                         this._host.range = 40;
                      }
-                     if (this._host.ReachedCord(this._host.cMouseSX, this._host.cMouseSY, this._host.menuArrow[this._host.cyc].x, this._host.menuArrow[this._host.cyc].y, this._host.range * this._host.resX) || this._host.cExit > 0 && this._host.cyc == 0)
+                     if ((this._host.ps5Editor == null && this._host.ReachedCord(this._host.cMouseSX, this._host.cMouseSY, this._host.menuArrow[this._host.cyc].x, this._host.menuArrow[this._host.cyc].y, this._host.range * this._host.resX)) || this._host.cExit > 0 && this._host.cyc == 0)
                      {
                         if (this._host.cyc == 0)
                         {
+                           this._host.cExit = 0;
                            this._host.sBack.play();
                            this._host.keytim = 5;
                            this._host.menuArrow[this._host.cyc].alpha = 0.05;
@@ -9748,6 +9797,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             if (this._host.screenPage == 110 || this._host.screenPage == 160)
             {
                this._host.NameBox.y = this._host.menuBox[1].y - 10;
@@ -10249,6 +10302,10 @@ package wr3d.ui
             }
             this._host.cMouseOldX = this._host.cMouseX;
             this._host.cMouseOldY = this._host.cMouseY;
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.syncAndRender();
+            }
             if (this._host.go != 0)
             {
                if (this._host.chThemePlaying != 1)
@@ -10369,6 +10426,11 @@ package wr3d.ui
                   {
                      this._host.screen = 61;
                   }
+               }
+               if (this._host.ps5Editor != null)
+               {
+                  this._host.ps5Editor.destroy();
+                  this._host.ps5Editor = null;
                }
                this._host.removeEventListener(Event.ENTER_FRAME, this._host.EditScreen);
                this._host._router.go("Redirect");
@@ -10496,6 +10558,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             if (this._host.screenPage == 1)
             {
                if (this._host.gInfo.alpha > 0.5)
@@ -12243,6 +12309,10 @@ package wr3d.ui
                --this._host.keytim;
             }
             this._host.MenuCycle();
+            if (this._host.ps5Editor != null)
+            {
+               this._host.ps5Editor.applyPendingActions();
+            }
             for (this._host.cyc = 1; this._host.cyc <= this._host.no_plays; ++this._host.cyc)
             {
                this._host.pModel[this._host.cyc].x = this._host.pX[this._host.cyc];
