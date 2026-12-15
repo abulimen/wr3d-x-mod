@@ -30,6 +30,10 @@ package wr3d.ai
       private var _host:Object;
       // Per-wrestler delayed collapse countdown in frames (45..75 ticks = 3..5s at 15fps)
       private var _collapseTimer:Array;
+      private var _lastAnim:Array;
+      private var _lastAnimTim:Array;
+      private var _stagnantTicks:Array;
+      private var _orphanMoveTicks:Array;
 
       public function SmartAIService(host:Object)
       {
@@ -40,6 +44,10 @@ package wr3d.ai
       public function resetMatch():void
       {
          this._collapseTimer = [];
+         this._lastAnim = [];
+         this._lastAnimTim = [];
+         this._stagnantTicks = [];
+         this._orphanMoveTicks = [];
       }
 
       private function isHeel(cyc:int):Boolean
@@ -656,6 +664,175 @@ package wr3d.ai
          var ax:Number = Math.abs(Number(this._host.pX[aiCyc]));
          var az:Number = Math.abs(Number(this._host.pZ[aiCyc]));
          return (ax >= edge * 0.65 || az >= edge * 0.65);
+      }
+
+      private function recoverWrestler(cyc:int):void
+      {
+         if (this._host.pGrappling)
+         {
+            var vic:int = int(this._host.pGrappling[cyc]);
+            if (vic > 0 && this._host.pGrappler && int(this._host.pGrappler[vic]) == cyc)
+            {
+               this._host.pGrappler[vic] = 0;
+               if (this._host.pStretched) this._host.pStretched[vic] = 0;
+            }
+            this._host.pGrappling[cyc] = 0;
+         }
+         if (this._host.pGrappler)
+         {
+            var grp:int = int(this._host.pGrappler[cyc]);
+            if (grp > 0 && this._host.pGrappling && int(this._host.pGrappling[grp]) == cyc)
+            {
+               this._host.pGrappling[grp] = 0;
+            }
+            this._host.pGrappler[cyc] = 0;
+         }
+         if (this._host.pStretched) this._host.pStretched[cyc] = 0;
+         if (this._host.pPinning)
+         {
+            var pv:int = int(this._host.pPinning[cyc]);
+            if (pv > 0 && this._host.pPinner && int(this._host.pPinner[pv]) == cyc)
+            {
+               this._host.pPinner[pv] = 0;
+            }
+            this._host.pPinning[cyc] = 0;
+         }
+         if (this._host.pPinner)
+         {
+            var pr:int = int(this._host.pPinner[cyc]);
+            if (pr > 0 && this._host.pPinning && int(this._host.pPinning[pr]) == cyc)
+            {
+               this._host.pPinning[pr] = 0;
+            }
+            this._host.pPinner[cyc] = 0;
+         }
+         if (this._host.pTravel) this._host.pTravel[cyc] = 0;
+         if (this._host.pExcusedPlays) this._host.pExcusedPlays[cyc] = 0;
+         if (this._host.pExcusedWorld) this._host.pExcusedWorld[cyc] = 0;
+         if (this._host.pExcusedItems) this._host.pExcusedItems[cyc] = 0;
+
+         var airborne:Boolean = (this._host.pY && this._host.pGround && Number(this._host.pY[cyc]) > Number(this._host.pGround[cyc]) + 2);
+         var safeAnim:int = airborne ? 58 : 0;
+         if (this._host.ChangeAnim != null)
+         {
+            this._host.ChangeAnim(cyc, safeAnim);
+         }
+         else if (this._host.pAnim)
+         {
+            this._host.pAnim[cyc] = safeAnim;
+            if (this._host.pAnimTim) this._host.pAnimTim[cyc] = 0;
+         }
+         this._stagnantTicks[cyc] = 0;
+         this._orphanMoveTicks[cyc] = 0;
+      }
+
+      /**
+       * Per-frame Grapple/Pin Desync & Frozen-Animation Watchdog:
+       * Fixes WR3D's classic mid-move interruption freeze (wrestlers stuck standing or floating upside down).
+       */
+      public function sanitizeFrozenWrestlers():void
+      {
+         if (!this._host || !this._host.pActive || !this._host.pAnim)
+         {
+            return;
+         }
+         var nPlays:int = int(this._host.no_plays);
+         for (var cyc:int = 1; cyc <= nPlays; cyc++)
+         {
+            if (int(this._host.pActive[cyc]) <= 0)
+            {
+               continue;
+            }
+            var anim:int = int(this._host.pAnim[cyc]);
+            var animTim:Number = this._host.pAnimTim ? Number(this._host.pAnimTim[cyc]) : 0;
+            var grappling:int = this._host.pGrappling ? int(this._host.pGrappling[cyc]) : 0;
+            var grappler:int = this._host.pGrappler ? int(this._host.pGrappler[cyc]) : 0;
+            var pinning:int = this._host.pPinning ? int(this._host.pPinning[cyc]) : 0;
+            var pinner:int = this._host.pPinner ? int(this._host.pPinner[cyc]) : 0;
+            var stretched:int = this._host.pStretched ? int(this._host.pStretched[cyc]) : 0;
+
+            // 1. Detect asymmetric grapple pair desync immediately
+            if (grappling > 0)
+            {
+               var partnerGrappler:int = (this._host.pGrappler && this._host.pGrappler[grappling] != null) ? int(this._host.pGrappler[grappling]) : 0;
+               if (grappling == cyc || partnerGrappler != cyc || anim < 200)
+               {
+                  this.recoverWrestler(cyc);
+                  if (grappling != cyc && grappling > 0 && int(this._host.pAnim[grappling]) >= 200)
+                  {
+                     this.recoverWrestler(grappling);
+                  }
+                  continue;
+               }
+            }
+            if (grappler > 0)
+            {
+               var ownerGrappling:int = (this._host.pGrappling && this._host.pGrappling[grappler] != null) ? int(this._host.pGrappling[grappler]) : 0;
+               var ownerAnim:int = int(this._host.pAnim[grappler]);
+               if (grappler == cyc || ownerGrappling != cyc || ownerAnim < 200)
+               {
+                  this.recoverWrestler(cyc);
+                  continue;
+               }
+            }
+
+            // 2. Detect broken pin pair desync immediately
+            if (pinning > 0)
+            {
+               var pinPinner:int = (this._host.pPinner && this._host.pPinner[pinning] != null) ? int(this._host.pPinner[pinning]) : 0;
+               if (pinning == cyc || pinPinner != cyc || anim != 100)
+               {
+                  this.recoverWrestler(cyc);
+                  continue;
+               }
+            }
+            if (pinner > 0)
+            {
+               var pinOwner:int = (this._host.pPinning && this._host.pPinning[pinner] != null) ? int(this._host.pPinning[pinner]) : 0;
+               if (pinner == cyc || pinOwner != cyc || int(this._host.pAnim[pinner]) != 100)
+               {
+                  this.recoverWrestler(cyc);
+                  continue;
+               }
+            }
+
+            // 3. Detect orphan paired-move anim (200..599 with no grapple partner, or 700..799 floating with no grappler)
+            var isOrphanMove:Boolean = (anim >= 200 && anim < 600 && grappling == 0 && grappler == 0);
+            var isFloatingOrphan:Boolean = (anim >= 700 && anim < 800 && grappler == 0 && this._host.pY && this._host.pGround && Number(this._host.pY[cyc]) > Number(this._host.pGround[cyc]) + 2);
+            if (isOrphanMove || isFloatingOrphan)
+            {
+               var ot:int = (this._orphanMoveTicks[cyc] != null ? int(this._orphanMoveTicks[cyc]) : 0) + 1;
+               this._orphanMoveTicks[cyc] = ot;
+               if (ot >= 15)
+               {
+                  this.recoverWrestler(cyc);
+                  continue;
+               }
+            }
+            else
+            {
+               this._orphanMoveTicks[cyc] = 0;
+            }
+
+            // 4. Stagnant animation watchdog (active anim >= 50 frozen on exact same frame for 45 ticks = 3s)
+            var isRestingState:Boolean = (anim < 50) || (anim >= 90 && anim <= 101) || (anim >= 130 && anim <= 139) || (stretched != 0);
+            if (!isRestingState && this._lastAnim[cyc] != null && int(this._lastAnim[cyc]) == anim && Number(this._lastAnimTim[cyc]) == animTim)
+            {
+               var st:int = (this._stagnantTicks[cyc] != null ? int(this._stagnantTicks[cyc]) : 0) + 1;
+               this._stagnantTicks[cyc] = st;
+               if (st >= 45)
+               {
+                  this.recoverWrestler(cyc);
+                  continue;
+               }
+            }
+            else
+            {
+               this._stagnantTicks[cyc] = 0;
+            }
+            this._lastAnim[cyc] = anim;
+            this._lastAnimTim[cyc] = animTim;
+         }
       }
    }
 }

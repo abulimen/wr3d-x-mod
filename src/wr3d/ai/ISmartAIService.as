@@ -28,5 +28,6 @@ package wr3d.ai
       function findClimbingOpponent(aiCyc:int):int;
       function shouldPrioritizeRopeElimination(aiCyc:int, victimCyc:int):Boolean;
       function shouldRetreatToCenterInRumble(aiCyc:int):Boolean;
+      function sanitizeFrozenWrestlers():void;
    }
 }

@@ -390,5 +390,47 @@ package
          host.pX[2] = 82; host.pZ[2] = 5;
          this.assertEqual(svc.shouldRetreatToCenterInRumble(2), true, "weakened AI near ropes retreats toward ring center");
       }
+
+      public function testSanitizeFrozenWrestlersRecoversBrokenGrapplesAndStuckAnims():void
+      {
+         var host:Object = this.makeHost(3);
+         host.no_plays = 2;
+         host.pActive = [0, 1, 1];
+         host.pAnim = [0, 245, 706];
+         host.pAnimTim = [0, 12, 12];
+         host.pGrappling = [0, 2, 0];
+         host.pGrappler = [0, 0, 0]; // Desynced! P1 thinks it's grappling P2, P2 has pGrappler=0
+         host.pPinning = [0, 0, 0];
+         host.pPinner = [0, 0, 0];
+         host.pStretched = [0, 0, 0];
+         host.pTravel = [0, 0, 0];
+         host.pY = [0, 25.5, 45]; // P2 is floating upside down in mid-air!
+         host.pGround = [0, 25.5, 25.5];
+         host.pExcusedPlays = [0, 1, 1];
+         host.pExcusedWorld = [0, 1, 1];
+         host.pExcusedItems = [0, 1, 1];
+         host.ChangeAnim = function(cyc:int, anim:int):void {
+            host.pAnim[cyc] = anim;
+            host.pAnimTim[cyc] = 0;
+         };
+
+         var svc:SmartAIService = new SmartAIService(host);
+         svc.sanitizeFrozenWrestlers();
+
+         this.assertEqual(host.pGrappling[1], 0, "broken grapple link on P1 cleared");
+         this.assertEqual(host.pAnim[1], 0, "desynced P1 move anim recovered to idle");
+         this.assertEqual(host.pAnim[2], 58, "floating desynced P2 transitions to safe fall-to-mat anim 58");
+
+         // Now test stagnant move anim (pAnim=230 with pGrappling=0 stuck for 16 ticks)
+         host.pAnim[1] = 230;
+         host.pAnimTim[1] = 5;
+         host.pGrappling[1] = 0;
+         host.pY[1] = 25.5;
+         for (var t:int = 0; t < 16; t++)
+         {
+            svc.sanitizeFrozenWrestlers();
+         }
+         this.assertEqual(host.pAnim[1], 0, "orphan move anim without grapple partner unfreezes");
+      }
    }
 }
