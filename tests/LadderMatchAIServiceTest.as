@@ -80,6 +80,7 @@ package
          host.pY[1] = 45;
          // P2 is busy pinning P3! P4 is outside the ring!
          host.pPinning[2] = 3;
+         host.pStretched = [0, 0, 0, 0, 0];
          host.pX[2] = 60; host.pZ[2] = 10;
          host.pX[3] = 65; host.pZ[3] = 10;
          host.pDT[3] = 50; // P3 is stunned!
@@ -90,7 +91,15 @@ package
          for (var t:int = 0; t < 4; t++) { svc.updateSnapshot(); }
 
          this.assertEqual(svc.evaluateAction(2), LadderMatchAIService.ACT_CLIMB_ALARM_INTERCEPT, "P2 drops pin to intercept climber");
-         this.assertEqual(svc.shouldPreemptCurrentLock(2), true, "P2 MUST force-release active pin/submission");
+         this.assertEqual(svc.shouldPreemptCurrentLock(2), true, "P2 MUST force-release active pin");
+         // Mid-throw move (anim 225, not stretched) must NOT be interrupted mid-air!
+         host.pPinning[2] = 0;
+         host.pGrappling[2] = 3;
+         host.pAnim[2] = 225;
+         this.assertEqual(svc.shouldPreemptCurrentLock(2), false, "mid-throw move must NOT be preempted mid-air");
+         // Active submission (pStretched != 0) MUST be preempted!
+         host.pStretched[3] = 1;
+         this.assertEqual(svc.shouldPreemptCurrentLock(2), true, "active submission MUST be preempted");
          this.assertEqual(svc.evaluateAction(3), LadderMatchAIService.ACT_STUNNED, "stunned P3 cannot magically sprint");
          this.assertEqual(svc.evaluateAction(4), LadderMatchAIService.ACT_CLIMB_ALARM_INTERCEPT, "outside-ring P4 rushes back in to stop climber");
       }

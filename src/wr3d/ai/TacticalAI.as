@@ -1072,7 +1072,7 @@ package wr3d.ai
                }
                else if (ladAct == LadderMatchAIService.ACT_CLIMB_ALARM_INTERCEPT)
                {
-                  // Arena-Wide Climb Alarm: break pins, submissions, or sprint in from ringside!
+                  // Arena-Wide Climb Alarm: break pins, lockups, submissions, or sprint in from ringside!
                   if (ladAI.shouldPreemptCurrentLock(cyc))
                   {
                      if (this._host.pPinning[cyc] > 0)
@@ -1082,18 +1082,26 @@ package wr3d.ai
                         if (pinnedVic > 0)
                         {
                            this._host.pPinner[pinnedVic] = 0;
+                           this._host.ChangeAnim(pinnedVic, 90);
                         }
                         this._host.ChangeAnim(cyc, 0);
                      }
-                     if (this._host.pGrappling[cyc] > 0)
+                     else if (this._host.pGrappling[cyc] > 0)
                      {
                         var heldVic:int = int(this._host.pGrappling[cyc]);
-                        this._host.ReleaseHoldEffects(cyc, heldVic, 1);
+                        var wasGroundOrSub:Boolean = (this._host.pAnim[cyc] >= 300 || (heldVic > 0 && this._host.pStretched[heldVic] != 0));
                         this._host.pGrappling[cyc] = 0;
                         if (heldVic > 0)
                         {
                            this._host.pGrappler[heldVic] = 0;
+                           this._host.pStretched[heldVic] = 0;
+                           this._host.pTravel[heldVic] = 0;
+                           // Always transition victim to a safe standalone anim (90 lying or 0 standing),
+                           // NEVER a stale paired pReleaseAnim that dereferences pGrappler[v] == 0!
+                           this._host.ChangeAnim(heldVic, wasGroundOrSub ? 90 : 0);
                         }
+                        this._host.pTravel[cyc] = 0;
+                        this._host.ChangeAnim(cyc, 0);
                      }
                   }
                   if (this._host.pCarrying[cyc] > 0)

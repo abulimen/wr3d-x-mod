@@ -672,8 +672,20 @@ package wr3d.ai
             return false;
          }
          var pinning:int = this._host.pPinning ? int(this._host.pPinning[aiCyc]) : 0;
+         if (pinning > 0)
+         {
+            return true;
+         }
          var grappling:int = this._host.pGrappling ? int(this._host.pGrappling[aiCyc]) : 0;
-         return pinning > 0 || grappling > 0;
+         if (grappling > 0)
+         {
+            // Only preempt lockups (201/301) or active submission holds (pStretched != 0),
+            // NEVER mid-throw/mid-reversal animations where victim is paired in mid-air!
+            var anim:int = this._host.pAnim ? int(this._host.pAnim[aiCyc]) : 0;
+            var stretched:int = (this._host.pStretched && this._host.pStretched[grappling] != null) ? int(this._host.pStretched[grappling]) : 0;
+            return anim == 201 || anim == 301 || stretched != 0;
+         }
+         return false;
       }
 
       public function shouldDropCarriedLadderAtCenter(aiCyc:int):Boolean
