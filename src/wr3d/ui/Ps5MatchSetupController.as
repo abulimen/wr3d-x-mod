@@ -87,18 +87,24 @@ package wr3d.ui
             {key: "ESC", label: "EXIT"}
          ];
          var padX:Number = Math.round(this._w * 0.032);
-         var footH:Number = Math.round(this._h * 0.068);
+         var footH:Number = Math.max(22, Math.round(this._h * 0.052));
          var yTop:Number = this._h - footH;
-         var pillH:Number = Math.round(footH * 0.52);
+         var barBg:Shape = new Shape();
+         barBg.graphics.beginFill(COL_OBSIDIAN, 0.94);
+         barBg.graphics.drawRect(0, yTop, this._w, footH);
+         barBg.graphics.endFill();
+         this._promptBar.addChild(barBg);
+
+         var pillH:Number = Math.max(14, Math.round(footH * 0.68));
          var pillY:Number = yTop + Math.round((footH - pillH) * 0.5);
-         var fSize:int = Math.max(9, Math.round(footH * 0.30));
+         var fSize:int = Math.max(8, Math.round(footH * 0.42));
          var cx:Number = padX;
 
          for (var i:int = 0; i < prompts.length; i++)
          {
             var p:Object = prompts[i];
-            var kTf:TextField = this.makeText(p.key, Math.max(8, fSize - 1), COL_OBSIDIAN, true, 0.5);
-            var kw:Number = Math.max(22, Math.round(kTf.textWidth + 12));
+            var kTf:TextField = this.makeText(p.key, Math.max(8, fSize - 1), COL_OBSIDIAN, true, 0.4);
+            var kw:Number = Math.max(18, Math.round(kTf.textWidth + 10));
             var kBg:Shape = new Shape();
             kBg.graphics.beginFill(COL_OFFWHITE, 0.92);
             kBg.graphics.drawRect(cx, pillY, kw, pillH);
@@ -109,12 +115,12 @@ package wr3d.ui
             kTf.y = Math.round(pillY + (pillH - kTf.textHeight) * 0.5) - 2;
             this._promptBar.addChild(kTf);
 
-            var lTf:TextField = this.makeText(p.label, fSize, COL_OFFWHITE, true, 0.9);
-            lTf.x = cx + kw + 7;
+            var lTf:TextField = this.makeText(p.label, fSize, COL_OFFWHITE, true, 0.8);
+            lTf.x = cx + kw + 6;
             lTf.y = Math.round(pillY + (pillH - lTf.textHeight) * 0.5) - 2;
             this._promptBar.addChild(lTf);
 
-            cx = lTf.x + lTf.textWidth + 18;
+            cx = lTf.x + lTf.textWidth + 16;
          }
          this._promptBar.cacheAsBitmap = true;
          this.addChild(this._promptBar);
@@ -293,7 +299,7 @@ package wr3d.ui
             this._host.gPen.visible = !this._usingKeyboard;
          }
 
-         // Render crisp console focus bracket around active Cast slot or Menu option
+         // Clean console text-highlight + razor 2px crimson underline (ZERO giant overlapping boxes!)
          this._focusFrame.graphics.clear();
          var page:int = int(this._host.screenPage);
          var foc:int = int(this._host.foc);
@@ -303,44 +309,69 @@ package wr3d.ui
             this._host.setChildIndex(this, this._host.numChildren - 1);
          }
 
-         if (page == 2 && this._host.nameBox && foc >= 1 && foc <= int(this._host.no_names) && this._host.nameBox[foc] != null)
+         if (page == 2 && this._host.nameBox)
          {
-            var nb:Object = this._host.nameBox[foc];
-            nb.Name.textColor = COL_GOLD;
-            var nr:Rectangle = nb.getBounds(this._host);
-            if (nr.width > 10 && nr.height > 6)
+            var nCount:int = int(this._host.no_names);
+            for (var ni:int = 1; ni <= nCount; ni++)
             {
-               this.drawFocusBox(nr.x - 10, nr.y - 4, nr.width + 20, nr.height + 8);
+               var nItem:Object = this._host.nameBox[ni];
+               if (nItem == null) continue;
+               var isFocCast:Boolean = (ni == foc);
+               nItem.alpha = isFocCast ? 1.0 : 0.72;
+               if (isFocCast)
+               {
+                  nItem.Name.textColor = COL_GOLD;
+                  var twCast:Number = Math.max(40, Number(nItem.Name.textWidth) * Math.abs(Number(nItem.scaleX)));
+                  var cyCast:Number = Number(nItem.y) + (Number(nItem.Name.textHeight) * Math.abs(Number(nItem.scaleY)) * 0.5) + 4;
+                  this.drawFocusUnderline(Number(nItem.x) - twCast * 0.5, cyCast, twCast);
+               }
             }
          }
-         else if ((page >= 3 && page <= 5) && this._host.menuBox && foc >= 1 && foc <= int(this._host.no_boxes) && this._host.menuBox[foc] != null)
+         else if ((page >= 3 && page <= 5) && this._host.menuBox)
          {
-            var mb:Object = this._host.menuBox[foc];
-            var mr:Rectangle = mb.getBounds(this._host);
-            if (mr.width > 10 && mr.height > 6)
+            var bCount:int = int(this._host.no_boxes);
+            for (var bi:int = 1; bi <= bCount; bi++)
             {
-               this.drawFocusBox(mr.x - 8, mr.y - 3, mr.width + 16, mr.height + 6);
+               var mb:Object = this._host.menuBox[bi];
+               if (mb == null) continue;
+               var enabled:Boolean = (this._host.menuActive == null || int(this._host.menuActive[bi]) != 0);
+               var isFocBox:Boolean = (bi == foc && enabled);
+               if (enabled)
+               {
+                  mb.alpha = isFocBox ? 1.0 : 0.62;
+               }
+               if (mb.TitleText != null)
+               {
+                  mb.TitleText.textColor = isFocBox ? COL_GOLD : COL_OFFWHITE;
+               }
+               if (mb.ValueText != null && isFocBox)
+               {
+                  mb.ValueText.textColor = COL_GOLD;
+               }
+               if (isFocBox)
+               {
+                  var scX:Number = Math.abs(Number(mb.scaleX));
+                  var scY:Number = Math.abs(Number(mb.scaleY));
+                  var titleW:Number = (mb.TitleText != null) ? Number(mb.TitleText.textWidth) * scX : 0;
+                  var valW:Number = (mb.ValueText != null) ? Number(mb.ValueText.textWidth) * scX : 0;
+                  var spanW:Number = Math.max(48, Math.min(this._w * 0.42, titleW + valW + 22));
+                  var lineY:Number = Number(mb.y) + 12 * scY;
+                  this.drawFocusUnderline(Number(mb.x) - spanW * 0.5, lineY, spanW);
+               }
             }
          }
       }
 
-      private function drawFocusBox(x:Number, y:Number, w:Number, h:Number):void
+      private function drawFocusUnderline(x:Number, y:Number, w:Number):void
       {
-         this._focusFrame.graphics.beginFill(COL_CRIMSON, 0.14);
-         this._focusFrame.graphics.lineStyle(2, COL_CRIMSON, 0.95);
-         this._focusFrame.graphics.drawRect(x, y, w, h);
+         // Razor-thin 2px Broadcast Crimson underline + tiny gold center pip (clean, never overlaps neighbors!)
+         this._focusFrame.graphics.beginFill(COL_CRIMSON, 0.95);
+         this._focusFrame.graphics.drawRect(x, y, w, 2);
          this._focusFrame.graphics.endFill();
-         // Crisp white corner accent ticks
-         this._focusFrame.graphics.lineStyle(2, COL_OFFWHITE, 0.95);
-         var t:Number = 8;
-         // Top-left
-         this._focusFrame.graphics.moveTo(x, y + t); this._focusFrame.graphics.lineTo(x, y); this._focusFrame.graphics.lineTo(x + t, y);
-         // Top-right
-         this._focusFrame.graphics.moveTo(x + w - t, y); this._focusFrame.graphics.lineTo(x + w, y); this._focusFrame.graphics.lineTo(x + w, y + t);
-         // Bottom-left
-         this._focusFrame.graphics.moveTo(x, y + h - t); this._focusFrame.graphics.lineTo(x, y + h); this._focusFrame.graphics.lineTo(x + t, y + h);
-         // Bottom-right
-         this._focusFrame.graphics.moveTo(x + w - t, y + h); this._focusFrame.graphics.lineTo(x + w, y + h); this._focusFrame.graphics.lineTo(x + w, y + h - t);
+         this._focusFrame.graphics.beginFill(COL_GOLD, 1);
+         this._focusFrame.graphics.drawRect(x, y - 1, 6, 4);
+         this._focusFrame.graphics.drawRect(x + w - 6, y - 1, 6, 4);
+         this._focusFrame.graphics.endFill();
       }
 
       public function destroy():void
