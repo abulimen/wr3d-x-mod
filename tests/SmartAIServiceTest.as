@@ -257,6 +257,10 @@ package
          this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1304, 0, 1), 0, "cannot grapple-catch a missile dropkick");
          // Missile dropkick (1304) + Big Attack -> can still strike-counter (1)
          this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1304, 2, 0), 1, "Big Attack can still counter dropkick");
+
+         // Standing punch (1001) + Grapple -> MUST NOT trigger mid-air platform catch/suplex!
+         this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1001, 0, 1), 0, "standing punch must NEVER trigger mid-air grapple catch");
+         this.assertEqual(svc.evaluateMidAirCounter(2, 1, 1001, 2, 0), 0, "standing punch must NEVER trigger mid-air strike counter");
       }
 
       public function testGroundCrawlingLegTakedownWorksOnAllDifficulties():void
@@ -271,6 +275,11 @@ package
          host.pX[2] = 22; host.pZ[2] = 0;
          this.assertEqual(svc.canStartGroundReach(1), true, "crawling wrestler (93) can lunge-reach for legs");
          this.assertEqual(svc.canPerformGroundLegTakedown(1, 2), true, "crawling wrestler can leg-takedown standing foe");
+
+         // Opponent climbed onto a table/ladder/platform (pPlatform > 0) MUST NOT be grabbed from the floor!
+         host.pPlatform = [0, 0, 101];
+         this.assertEqual(svc.canPerformGroundLegTakedown(1, 2), false, "cannot ground-grab opponent standing on a table/platform");
+         host.pPlatform = [0, 0, 0];
 
          // Kneeling / almost standing (anim 96, 97) MUST NOT trigger ground-crawl reach!
          host.pAnim[1] = 96;

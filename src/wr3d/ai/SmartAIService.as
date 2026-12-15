@@ -375,6 +375,12 @@ package wr3d.ai
          {
             return 0;
          }
+         // ONLY allow active mid-air counters against actual flying attacks/grapples (1300..1399),
+         // NEVER against standing punches/kicks/strikes!
+         if (attackerAnim < 1300 || attackerAnim >= 1400)
+         {
+            return 0;
+         }
          var isDropkick:Boolean = (attackerAnim == 1304 || attackerAnim == 1305);
          // Big Attack button (2 = strong/combo, 3 = heavy) counters BOTH flying grapples & flying attacks
          if (defenderAttackInput >= 2)
@@ -479,6 +485,19 @@ package wr3d.ai
          }
          var sAnim:int = int(this._host.pAnim[standingCyc]);
          if (sAnim >= 50)
+         {
+            return false;
+         }
+         // Cannot grab someone who climbed onto a table, ladder, turnbuckle, or any elevated platform!
+         if (this._host.pPlatform != null && int(this._host.pPlatform[standingCyc]) > 0)
+         {
+            return false;
+         }
+         if (this._host.pY != null && Math.abs(Number(this._host.pY[groundCyc]) - Number(this._host.pY[standingCyc])) > 8)
+         {
+            return false;
+         }
+         if (this._host.pGround != null && Math.abs(Number(this._host.pGround[groundCyc]) - Number(this._host.pGround[standingCyc])) > 3)
          {
             return false;
          }

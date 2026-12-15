@@ -3980,7 +3980,7 @@ package wr3d.physics
                            }
                            else
                            {
-                              this._host.pGround[cyc] = this._host.arenaGround;
+                              this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.tX, this._host.tZ);
                            }
                            this._host.tX = this._host.pX[cyc] + this._host.AdvanceX(this._host.tA, 25);
                            this._host.tZ = this._host.pZ[cyc] + this._host.AdvanceZ(this._host.tA, 25);
@@ -6001,7 +6001,7 @@ package wr3d.physics
             }
             else
             {
-               this._host.pGround[cyc] = this._host.arenaGround;
+               this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]);
             }
             if (this._host.ringShape == 4)
             {
@@ -6370,7 +6370,7 @@ package wr3d.physics
                      }
                      else
                      {
-                        this._host.pGround[cyc] = this._host.arenaGround;
+                        this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]);
                      }
                   }
                   else

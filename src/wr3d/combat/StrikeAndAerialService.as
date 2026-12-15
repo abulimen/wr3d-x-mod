@@ -10942,7 +10942,7 @@ package wr3d.combat
             }
             if (this._host.InsideRing(this._host.pX[cyc], this._host.pZ[cyc], -23) == 0)
             {
-               this._host.pGround[cyc] = this._host.arenaGround;
+               this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]);
             }
          }
          if (this._host.pAnim[cyc] == 1321)

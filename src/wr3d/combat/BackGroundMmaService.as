@@ -15597,8 +15597,8 @@ package wr3d.combat
                this._host.pHealth[this._host.v] = 0;
                this._host.pDT[this._host.v] = 10000;
                this._host.pDT[cyc] = 10000;
-               this._host.pGround[cyc] = this._host.arenaGround;
-               this._host.pGround[this._host.v] = this._host.arenaGround;
+               this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]);
+               this._host.pGround[this._host.v] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[this._host.v], this._host.pZ[this._host.v]);
             }
             if (this._host.animTim >= 40)
             {

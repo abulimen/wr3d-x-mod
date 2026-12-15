@@ -420,7 +420,7 @@ package wr3d.anim
                }
                else
                {
-                  this._host.pGround[cyc] = this._host.arenaGround;
+                  this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]);
                }
             }
             if (this._host.pY[cyc] < this._host.pGround[cyc])
@@ -5779,12 +5779,12 @@ package wr3d.anim
             }
             if (this._host.animTim >= this._host.s * 3)
             {
-               this._host.pY[cyc] = this._host.SmoothTransition(this._host.pY[cyc], this._host.arenaGround, this._host.s);
+               this._host.pY[cyc] = this._host.SmoothTransition(this._host.pY[cyc], this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]), this._host.s);
             }
             this._host.ShadowTransition(cyc, 0, this._host.s);
             if (this._host.animTim >= this._host.s)
             {
-               this._host.pGround[cyc] = this._host.arenaGround;
+               this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]);
             }
             if (this._host.animTim >= this._host.s * 5 - 1)
             {
@@ -8824,7 +8824,7 @@ package wr3d.anim
                }
                else
                {
-                  this._host.pGround[cyc] = this._host.arenaGround;
+                  this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]);
                }
             }
             if (this._host.animTim >= this._host.s && this._host.animTim < this._host.s * 2)
@@ -8957,7 +8957,7 @@ package wr3d.anim
                }
                else
                {
-                  this._host.pGround[cyc] = this._host.arenaGround;
+                  this._host.pGround[cyc] = this._host.GetSmartAI().getEliminationChamberGround(this._host.pX[cyc], this._host.pZ[cyc]);
                }
             }
             if (this._host.animTim >= this._host.s && this._host.animTim < this._host.s * 2)
