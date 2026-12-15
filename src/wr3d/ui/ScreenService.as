@@ -303,7 +303,8 @@ package wr3d.ui
                      {
                         if (this._host.menuType[cyc] <= 4 && this._host.menuColoured[cyc] != 2)
                         {
-                           this._host.ChangeColour(this._host.menuBox[cyc], 1, 0.5, 0.5);
+                           // PS5 / WWE 2K26 Broadcast Crimson focus highlight across all remaining menus
+                           this._host.ChangeColour(this._host.menuBox[cyc], 1.45, 0.22, 0.28);
                            this._host.menuColoured[cyc] = 2;
                         }
                         if (this._host.menuType[cyc] >= 5 && this._host.menuColoured[cyc] != 2)
@@ -316,7 +317,8 @@ package wr3d.ui
                      {
                         if (this._host.menuType[cyc] <= 4 && this._host.menuColoured[cyc] != -2)
                         {
-                           this._host.ChangeColour(this._host.menuBox[cyc], 0.5, 0.25, 0.25);
+                           // PS5 Obsidian Slate unfocused state
+                           this._host.ChangeColour(this._host.menuBox[cyc], 0.42, 0.46, 0.56);
                            this._host.menuColoured[cyc] = -2;
                         }
                         if (this._host.menuType[cyc] >= 5 && this._host.menuColoured[cyc] != -2)
@@ -330,7 +332,7 @@ package wr3d.ui
                   {
                      if (this._host.menuType[cyc] <= 4 && this._host.menuColoured[cyc] != 1)
                      {
-                        this._host.ChangeColour(this._host.menuBox[cyc], 1, 1, 1);
+                        this._host.ChangeColour(this._host.menuBox[cyc], 0.62, 0.66, 0.78);
                         this._host.menuColoured[cyc] = 1;
                      }
                      if (this._host.menuType[cyc] >= 5 && this._host.menuColoured[cyc] != 1)
@@ -3765,6 +3767,19 @@ package wr3d.ui
          var no_controls:int = 0;
          if (this._host.screenPaused == 0)
          {
+            if (this._host.ps5Options != null)
+            {
+               this._host.ps5Options.tick();
+               if (this._host.screen != 2)
+               {
+                  this._host.SaveOptions();
+                  this._host.ps5Options.destroy();
+                  this._host.ps5Options = null;
+                  this._host.removeEventListener(Event.ENTER_FRAME, this._host.OptionsScreen);
+                  this._host._router.go("Redirect");
+               }
+               return;
+            }
             this._host.ResetText();
             if (this._host.optGamepad > 0)
             {
@@ -3837,9 +3852,7 @@ package wr3d.ui
             this._host.n = 10;
             this._host.optMusicVol = this._host.BrowseOption(this._host.optMusicVol, this._host.n, 10, 2, 0, 100, 0);
             this._host.menuVariable[this._host.n] = this._host.optMusicVol + "%";
-            this._host.chThemeVol = this._host.optMusicVol / 100;
-            this._host.sTransform.volume = this._host.chThemeVol;
-            this._host.chTheme.soundTransform = this._host.sTransform;
+            this._host.ChangeMusicVol(this._host.optMusicVol / 100);
             if (this._host.menuClicked[this._host.no_boxes] != 0)
             {
                this._host.sProceed.play();
@@ -8943,7 +8956,7 @@ package wr3d.ui
                {
                   if (this._host.charTheme[this._host.char] == 0 && this._host.chTheme != null)
                   {
-                     this._host.chTheme.stop();
+                     this._host.StopTheme();
                      this._host.chTheme = null;
                      this._host.chThemePlaying = 0;
                   }

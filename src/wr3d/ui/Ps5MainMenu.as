@@ -96,6 +96,7 @@ package wr3d.ui
 
          if (this._host.stage != null)
          {
+            this._host.stage.frameRate = 45;
             this._host.stage.addEventListener(KeyboardEvent.KEY_DOWN, this.onKeyDown, false, 0, true);
          }
       }
@@ -127,10 +128,12 @@ package wr3d.ui
          g.beginGradientFill(GradientType.LINEAR, [COL_OBSIDIAN, COL_OBSIDIAN], [0.78, 0.0], [0, 255], mTop);
          g.drawRect(0, 0, this._w, this._h * 0.22);
          g.endFill();
+         this._scrim.cacheAsBitmap = true;
          this.addChild(this._scrim);
 
          // 3. Top Broadcast Header Bar
          this._headerLayer = new Sprite();
+         this._headerLayer.cacheAsBitmap = true;
          this.addChild(this._headerLayer);
 
          var padX:Number = Math.round(this._w * 0.045);
@@ -197,6 +200,7 @@ package wr3d.ui
 
          // 6. Bottom Console Prompt Bar
          this._promptLayer = new Sprite();
+         this._promptLayer.cacheAsBitmap = true;
          this.addChild(this._promptLayer);
          this.buildPromptBar(padX, Math.round(this._h * 0.925));
       }
@@ -206,7 +210,7 @@ package wr3d.ui
          var lockup:Sprite = new Sprite();
          lockup.x = originX;
          lockup.y = originY;
-         lockup.filters = [new DropShadowFilter(4, 90, 0x000000, 0.85, 14, 14, 1.5)];
+         lockup.cacheAsBitmap = true;
 
          var s:Number = this._h / 400; // Clean scale factor relative to stage height
 
@@ -383,8 +387,11 @@ package wr3d.ui
          var halfH:Number = h * 0.5;
          var imgH:Number = h - footerH;
 
-         // Dark backing plate
+         // Dark backing plate + lightweight offset drop-shadow shape (zero CPU filter lag!)
          var plate:Shape = new Shape();
+         plate.graphics.beginFill(0x000000, 0.55);
+         plate.graphics.drawRect(-halfW + 4, -halfH + 6, w, h);
+         plate.graphics.endFill();
          plate.graphics.beginFill(COL_CARD_BAR, 1);
          plate.graphics.drawRect(-halfW, -halfH, w, h);
          plate.graphics.endFill();
@@ -439,9 +446,6 @@ package wr3d.ui
          border.graphics.drawRect(-halfW, -halfH, w, h);
          border.alpha = 0;
          card.addChild(border);
-
-         // Subtle drop shadow
-         card.filters = [new DropShadowFilter(5, 90, 0x000000, 0.75, 14, 14, 1.2)];
 
          card.addEventListener(MouseEvent.MOUSE_OVER, this.onCardHover, false, 0, true);
          card.addEventListener(MouseEvent.CLICK, this.onCardClick, false, 0, true);
@@ -560,9 +564,7 @@ package wr3d.ui
             this._bgNext = null;
          }
 
-         this._bgNext = MenuAssets.createCoverBitmap(bgIdx, this._w * 1.06, this._h * 1.06);
-         this._bgNext.x = -(this._w * 0.03);
-         this._bgNext.y = -(this._h * 0.03);
+         this._bgNext = MenuAssets.createCoverBitmap(bgIdx, this._w, this._h);
          this._bgNext.alpha = (this._bgCurrent == null) ? 1 : 0;
          this._bgLayer.addChild(this._bgNext);
 
@@ -597,22 +599,12 @@ package wr3d.ui
             this.rebuildForPage(int(this._host.screenPage));
          }
 
-         // 2. Smooth 1080p backdrop crossfade & subtle Ken Burns drift
-         this._kenBurnsPhase += 0.012;
-         var panX:Number = Math.sin(this._kenBurnsPhase) * (this._w * 0.015);
-         var panY:Number = Math.cos(this._kenBurnsPhase * 0.7) * (this._h * 0.012);
-         if (this._bgCurrent != null)
-         {
-            this._bgCurrent.x = -(this._w * 0.03) + panX;
-            this._bgCurrent.y = -(this._h * 0.03) + panY;
-         }
+         // 2. Fast, zero-lag 1080p backdrop crossfade (stationary once settled = zero CPU blit cost!)
          if (this._bgNext != null)
          {
-            this._bgFadeAlpha += (1 - this._bgFadeAlpha) * 0.16;
+            this._bgFadeAlpha += (1 - this._bgFadeAlpha) * 0.28;
             this._bgNext.alpha = this._bgFadeAlpha;
-            this._bgNext.x = -(this._w * 0.03) + panX;
-            this._bgNext.y = -(this._h * 0.03) + panY;
-            if (this._bgFadeAlpha > 0.98)
+            if (this._bgFadeAlpha > 0.96)
             {
                if (this._bgCurrent != null && this._bgCurrent.parent == this._bgLayer)
                {
@@ -624,9 +616,9 @@ package wr3d.ui
             }
          }
 
-         // Gently showcase all 11 HD images if player idles on the menu for ~7 seconds
+         // Gently showcase all 11 HD images if player idles on the menu (~7s at 45fps)
          this._idleCycleTicks++;
-         if (this._idleCycleTicks > 105)
+         if (this._idleCycleTicks > 315)
          {
             this._idleCycleTicks = 0;
             this.switchBackdrop((this._bgCurrentIdx + 1) % MenuAssets.COUNT);
@@ -951,6 +943,7 @@ package wr3d.ui
          if (this._host && this._host.stage != null)
          {
             this._host.stage.removeEventListener(KeyboardEvent.KEY_DOWN, this.onKeyDown);
+            this._host.stage.frameRate = (this._host.optFrameRate > 0) ? int(this._host.optFrameRate) : 15;
          }
          if (this.parent != null)
          {
