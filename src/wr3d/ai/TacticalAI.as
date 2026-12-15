@@ -1059,11 +1059,21 @@ package wr3d.ai
                var ladAct:int = ladAI.evaluateAction(cyc);
                if (ladAct == LadderMatchAIService.ACT_KEEP_CLIMBING)
                {
-                  // Stay focused on reaching the top for the hanging belt/briefcase
-                  this._host.pGoalX[cyc] = 0;
-                  this._host.pGoalZ[cyc] = 0;
-                  this._host.pTX[cyc] = 0;
-                  this._host.pTZ[cyc] = 0;
+                  // Keep pGoalX/pGoalZ strictly IN FRONT of the climber along pPlatformA so
+                  // AnimationService.as:746 NEVER reverses them down the ladder!
+                  var climbPlat:int = int(this._host.pPlatform[cyc]) - 100;
+                  if (climbPlat > 0 && climbPlat <= this._host.no_items)
+                  {
+                     this._host.pGoalX[cyc] = this._host.iX[climbPlat] + this._host.AdvanceX(this._host.pPlatformA[cyc], 15);
+                     this._host.pGoalZ[cyc] = this._host.iZ[climbPlat] + this._host.AdvanceZ(this._host.pPlatformA[cyc], 15);
+                  }
+                  else
+                  {
+                     this._host.pGoalX[cyc] = 0;
+                     this._host.pGoalZ[cyc] = 0;
+                  }
+                  this._host.pTX[cyc] = this._host.pGoalX[cyc];
+                  this._host.pTZ[cyc] = this._host.pGoalZ[cyc];
                   this._host.pAgenda[cyc] = 0;
                   if (this._host.matchTrophy > 0)
                   {

@@ -13,8 +13,8 @@ package wr3d.ai
       public static const ACT_COMBAT:int = 8;
 
       public static const LADDER_MAX_HITS:int = 10;
-      public static const CENTER_RADIUS:Number = 36;
-      public static const DROP_CENTER_RADIUS:Number = 30;
+      public static const CENTER_RADIUS:Number = 45;
+      public static const DROP_CENTER_RADIUS:Number = 22;
       public static const REPAIR_SAFE_RADIUS:Number = 42;
       public static const BASE_THREAT_RADIUS:Number = 58;
       public static const CLIMB_DEBOUNCE_TICKS:int = 3;
