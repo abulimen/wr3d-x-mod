@@ -32,8 +32,10 @@ package wr3d.ai
       private var _collapseTimer:Array;
       private var _lastAnim:Array;
       private var _lastAnimTim:Array;
+      private var _lastAnimFrame:Array;
       private var _stagnantTicks:Array;
       private var _orphanMoveTicks:Array;
+      private var _farPairTicks:Array;
 
       public function SmartAIService(host:Object)
       {
@@ -46,8 +48,10 @@ package wr3d.ai
          this._collapseTimer = [];
          this._lastAnim = [];
          this._lastAnimTim = [];
+         this._lastAnimFrame = [];
          this._stagnantTicks = [];
          this._orphanMoveTicks = [];
+         this._farPairTicks = [];
       }
 
       private function isHeel(cyc:int):Boolean
@@ -711,6 +715,10 @@ package wr3d.ai
          if (this._host.pExcusedWorld) this._host.pExcusedWorld[cyc] = 0;
          if (this._host.pExcusedItems) this._host.pExcusedItems[cyc] = 0;
 
+         if (this._host.pY && this._host.pGround && Number(this._host.pY[cyc]) < Number(this._host.pGround[cyc]))
+         {
+            this._host.pY[cyc] = Number(this._host.pGround[cyc]);
+         }
          var airborne:Boolean = (this._host.pY && this._host.pGround && Number(this._host.pY[cyc]) > Number(this._host.pGround[cyc]) + 2);
          var safeAnim:int = airborne ? 58 : 0;
          if (this._host.ChangeAnim != null)
@@ -724,11 +732,22 @@ package wr3d.ai
          }
          this._stagnantTicks[cyc] = 0;
          this._orphanMoveTicks[cyc] = 0;
+         this._farPairTicks[cyc] = 0;
+      }
+
+      private function pairDistanceXZ(a:int, b:int):Number
+      {
+         if (!this._host.pX || !this._host.pZ) return 0;
+         var dx:Number = Number(this._host.pX[a]) - Number(this._host.pX[b]);
+         var dz:Number = Number(this._host.pZ[a]) - Number(this._host.pZ[b]);
+         return Math.sqrt(dx * dx + dz * dz);
       }
 
       /**
        * Per-frame Grapple/Pin Desync & Frozen-Animation Watchdog:
-       * Fixes WR3D's classic mid-move interruption freeze (wrestlers stuck standing or floating upside down).
+       * Fixes WR3D's classic mid-move interruption freeze, ring-edge split roll-up pins,
+       * orphan pin victims (anim 101 with no valid pinner), orphan move victims (800..999),
+       * and frozen frames even when pAnimTim keeps incrementing.
        */
       public function sanitizeFrozenWrestlers():void
       {
@@ -745,6 +764,8 @@ package wr3d.ai
             }
             var anim:int = int(this._host.pAnim[cyc]);
             var animTim:Number = this._host.pAnimTim ? Number(this._host.pAnimTim[cyc]) : 0;
+            var hasFrame:Boolean = (this._host.pAnimFrame != null && this._host.pAnimFrame[cyc] != null);
+            var animFrame:Number = hasFrame ? Number(this._host.pAnimFrame[cyc]) : animTim;
             var grappling:int = this._host.pGrappling ? int(this._host.pGrappling[cyc]) : 0;
             var grappler:int = this._host.pGrappler ? int(this._host.pGrappler[cyc]) : 0;
             var pinning:int = this._host.pPinning ? int(this._host.pPinning[cyc]) : 0;
@@ -776,34 +797,72 @@ package wr3d.ai
                }
             }
 
-            // 2. Detect broken pin pair desync immediately
+            // 2. Detect broken, orphan, or ring-edge-split pin pairs immediately
             if (pinning > 0)
             {
                var pinPinner:int = (this._host.pPinner && this._host.pPinner[pinning] != null) ? int(this._host.pPinner[pinning]) : 0;
-               if (pinning == cyc || pinPinner != cyc || anim != 100)
+               var pinSplitRing:Boolean = (this._host.pInside != null && this._host.pInside[cyc] != null && this._host.pInside[pinning] != null && int(this._host.pInside[cyc]) != int(this._host.pInside[pinning]));
+               var pinTooFar:Boolean = (this.pairDistanceXZ(cyc, pinning) > 45);
+               if (pinning == cyc || pinPinner != cyc || (anim != 100 && anim < 200) || pinSplitRing || pinTooFar)
                {
                   this.recoverWrestler(cyc);
+                  if (pinning != cyc && pinning > 0)
+                  {
+                     this.recoverWrestler(pinning);
+                  }
                   continue;
                }
             }
             if (pinner > 0)
             {
                var pinOwner:int = (this._host.pPinning && this._host.pPinning[pinner] != null) ? int(this._host.pPinning[pinner]) : 0;
-               if (pinner == cyc || pinOwner != cyc || int(this._host.pAnim[pinner]) != 100)
+               var pinnerAnim:int = int(this._host.pAnim[pinner]);
+               var vicSplitRing:Boolean = (this._host.pInside != null && this._host.pInside[cyc] != null && this._host.pInside[pinner] != null && int(this._host.pInside[cyc]) != int(this._host.pInside[pinner]));
+               var vicTooFar:Boolean = (this.pairDistanceXZ(cyc, pinner) > 45);
+               if (pinner == cyc || pinOwner != cyc || (pinnerAnim != 100 && pinnerAnim < 200) || vicSplitRing || vicTooFar)
                {
                   this.recoverWrestler(cyc);
+                  if (pinner != cyc && pinner > 0 && (pinnerAnim == 100 || pinnerAnim == 101))
+                  {
+                     this.recoverWrestler(pinner);
+                  }
                   continue;
                }
             }
+            // Orphan pin animation with NO pinner/pinning partner at all (e.g. roll-up victim left on steps)
+            if ((anim == 100 && pinning == 0) || (anim == 101 && pinner == 0))
+            {
+               this.recoverWrestler(cyc);
+               continue;
+            }
 
-            // 3. Detect orphan paired-move anim (200..599 with no grapple partner, or 700..799 floating with no grappler)
-            var isOrphanMove:Boolean = (anim >= 200 && anim < 600 && grappling == 0 && grappler == 0);
+            // 3. Detect physically separated grapple pair across the ring/apron (broken roll-up / interrupted move)
+            var activePartner:int = (grappling > 0) ? grappling : grappler;
+            if (activePartner > 0 && this.pairDistanceXZ(cyc, activePartner) > 65)
+            {
+               var ft:int = (this._farPairTicks[cyc] != null ? int(this._farPairTicks[cyc]) : 0) + 1;
+               this._farPairTicks[cyc] = ft;
+               if (ft >= 12)
+               {
+                  this.recoverWrestler(cyc);
+                  this.recoverWrestler(activePartner);
+                  continue;
+               }
+            }
+            else
+            {
+               this._farPairTicks[cyc] = 0;
+            }
+
+            // 4. Detect orphan paired-move / victim anim (200..599, floating 700..799, or victim 800..999 with no partner)
+            var isOrphanMove:Boolean = (anim >= 200 && anim < 600 && grappling == 0 && grappler == 0 && pinning == 0 && pinner == 0);
             var isFloatingOrphan:Boolean = (anim >= 700 && anim < 800 && grappler == 0 && this._host.pY && this._host.pGround && Number(this._host.pY[cyc]) > Number(this._host.pGround[cyc]) + 2);
-            if (isOrphanMove || isFloatingOrphan)
+            var isOrphanVictim:Boolean = (anim >= 800 && anim < 1000 && grappler == 0 && pinner == 0);
+            if (isOrphanMove || isFloatingOrphan || isOrphanVictim)
             {
                var ot:int = (this._orphanMoveTicks[cyc] != null ? int(this._orphanMoveTicks[cyc]) : 0) + 1;
                this._orphanMoveTicks[cyc] = ot;
-               if (ot >= 15)
+               if (ot >= 12)
                {
                   this.recoverWrestler(cyc);
                   continue;
@@ -814,15 +873,26 @@ package wr3d.ai
                this._orphanMoveTicks[cyc] = 0;
             }
 
-            // 4. Stagnant animation watchdog (active anim >= 50 frozen on exact same frame for 45 ticks = 3s)
-            var isRestingState:Boolean = (anim < 50) || (anim >= 90 && anim <= 101) || (anim >= 130 && anim <= 139) || (stretched != 0);
-            if (!isRestingState && this._lastAnim[cyc] != null && int(this._lastAnim[cyc]) == anim && Number(this._lastAnimTim[cyc]) == animTim)
+            // 5. Hard max-duration cap for non-submission moves (prevents infinite frozen roll-ups/throws)
+            if (anim >= 200 && anim < 1000 && stretched == 0 && pinning == 0 && pinner == 0 && animTim > 180)
+            {
+               this.recoverWrestler(cyc);
+               if (activePartner > 0) this.recoverWrestler(activePartner);
+               continue;
+            }
+
+            // 6. TRUE Frozen-Frame Watchdog (tracks actual pAnimFrame, NOT pAnimTim which always increments!)
+            // Note: anim 100/101 are excluded ONLY when a valid pin partner is actively pinning.
+            var isValidPin:Boolean = ((anim == 100 && pinning > 0) || (anim == 101 && pinner > 0));
+            var isRestingState:Boolean = (anim < 50) || (anim >= 90 && anim <= 99) || (anim >= 130 && anim <= 139) || isValidPin || (stretched != 0);
+            if (!isRestingState && this._lastAnim[cyc] != null && int(this._lastAnim[cyc]) == anim && Number(this._lastAnimFrame[cyc]) == animFrame)
             {
                var st:int = (this._stagnantTicks[cyc] != null ? int(this._stagnantTicks[cyc]) : 0) + 1;
                this._stagnantTicks[cyc] = st;
-               if (st >= 45)
+               if (st >= 40)
                {
                   this.recoverWrestler(cyc);
+                  if (activePartner > 0) this.recoverWrestler(activePartner);
                   continue;
                }
             }
@@ -832,6 +902,7 @@ package wr3d.ai
             }
             this._lastAnim[cyc] = anim;
             this._lastAnimTim[cyc] = animTim;
+            this._lastAnimFrame[cyc] = animFrame;
          }
       }
    }

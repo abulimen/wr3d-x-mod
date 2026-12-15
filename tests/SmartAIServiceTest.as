@@ -432,5 +432,57 @@ package
          }
          this.assertEqual(host.pAnim[1], 0, "orphan move anim without grapple partner unfreezes");
       }
+
+      public function testSanitizeFrozenRollUpPinAndFrozenFrameWithTickingAnimTim():void
+      {
+         var host:Object = this.makeHost(3);
+         host.no_plays = 2;
+         host.pActive = [0, 1, 1];
+         host.pAnim = [0, 101, 0];
+         host.pAnimTim = [0, 20, 20];
+         host.pAnimFrame = [0, 512, 63];
+         host.pGrappling = [0, 0, 0];
+         host.pGrappler = [0, 0, 0];
+         host.pPinning = [0, 0, 0];
+         host.pPinner = [0, 0, 0]; // Orphan pinned victim (anim 101, no pinner!)
+         host.pStretched = [0, 0, 0];
+         host.pInside = [0, 0, 1];
+         host.pX = [0, -120, 10];
+         host.pZ = [0, 0, 0];
+         host.pY = [0, 0, 25.5];
+         host.pGround = [0, 0, 25.5];
+         host.ChangeAnim = function(cyc:int, anim:int):void {
+            host.pAnim[cyc] = anim;
+            host.pAnimTim[cyc] = 0;
+         };
+
+         var svc:SmartAIService = new SmartAIService(host);
+         svc.sanitizeFrozenWrestlers();
+         this.assertEqual(host.pAnim[1], 0, "orphan pinned victim (anim 101, pPinner=0) recovers immediately");
+
+         // Ring-edge split roll-up pin: P1 outside on steel steps (pInside=0), P2 inside ring (pInside=1)
+         host.pAnim[1] = 101;
+         host.pAnim[2] = 100;
+         host.pPinner[1] = 2;
+         host.pPinning[2] = 1;
+         svc.sanitizeFrozenWrestlers();
+         this.assertEqual(host.pAnim[1], 0, "ring-edge split roll-up victim breaks free immediately");
+         this.assertEqual(host.pPinning[2], 0, "ring-edge split roll-up pinner link cleared");
+
+         // Frozen pAnimFrame while pAnimTim keeps incrementing every frame (WR3D classic freeze!)
+         host.pAnim[1] = 815;
+         host.pAnimFrame[1] = 900;
+         host.pAnimTim[1] = 1;
+         host.pGrappler[1] = 2;
+         host.pGrappling[2] = 1;
+         host.pAnim[2] = 297;
+         host.pX[1] = 10; host.pX[2] = 12; host.pInside[1] = 1; host.pInside[2] = 1;
+         for (var f:int = 0; f < 45; f++)
+         {
+            host.pAnimTim[1] = host.pAnimTim[1] + 1; // AnimTim keeps ticking even though frame is frozen!
+            svc.sanitizeFrozenWrestlers();
+         }
+         this.assertEqual(host.pAnim[1], 0, "frozen pAnimFrame recovers even when pAnimTim keeps incrementing");
+      }
    }
 }
