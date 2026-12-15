@@ -12658,13 +12658,25 @@ package wr3d.anim
             this._host.pExcusedItems[cyc] = 1;
             if (this._host.pGrappling[cyc] > 0)
             {
-               this._host.pGrappler[this._host.pGrappling[cyc]] = 0;
+               var gVic:int = int(this._host.pGrappling[cyc]);
+               this._host.pGrappler[gVic] = 0;
                this._host.pGrappling[cyc] = 0;
+               if (this._host.pAnim[gVic] == -1)
+               {
+                  this._host.GroundReaction(gVic, 2);
+                  this._host.pTravel[gVic] = 0;
+               }
             }
             if (this._host.pGrappler[cyc] > 0)
             {
-               this._host.pGrappling[this._host.pGrappler[cyc]] = 0;
+               var gOwn:int = int(this._host.pGrappler[cyc]);
+               this._host.pGrappling[gOwn] = 0;
                this._host.pGrappler[cyc] = 0;
+               if (this._host.pAnim[gOwn] >= 200)
+               {
+                  this._host.ChangeAnim(gOwn, 0);
+                  this._host.pTravel[gOwn] = 0;
+               }
             }
             this._host.pRun[cyc] = 0;
             this._host.ResetStings(cyc);

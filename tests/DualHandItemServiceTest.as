@@ -96,6 +96,12 @@ package
          }
          this.assertEqual(svc.getLeftItem(1), 0, "exhausted Grip Stamina fumbles Left-Hand item onto mat");
          this.assertEqual(svc.getRightItem(1), 1, "Right-Hand primary item remains held after off-hand fumble");
+
+         // Swapping a single item from Right -> Left MUST clear legacy pHolding[1] to 0 (Right Hand is now bare-handed!)
+         this.assertTrue(svc.swapHands(1), "swap single item from Right to Left");
+         this.assertEqual(svc.getRightItem(1), 0, "Right hand is now empty");
+         this.assertEqual(svc.getLeftItem(1), 1, "Left hand now holds item 1");
+         this.assertEqual(host.pHolding[1], 0, "legacy pHolding[1] is 0 when Right hand is empty so Right attacks are bare-handed");
       }
    }
 }

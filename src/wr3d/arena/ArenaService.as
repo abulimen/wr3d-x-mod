@@ -5279,7 +5279,10 @@ package wr3d.arena
                var lItem:int = dh.getLeftItem(pc);
                if (lItem > 0 && lSwing >= 5 && lSwing <= 7)
                {
+                  var prevHold:int = int(this._host.pHolding[pc]);
+                  this._host.pHolding[pc] = lItem;
                   this._host.FindImpacts(pc, DualHandItemService.LIMB_LEFT_HAND, 22 + this._host.weapSize[this._host.weapType[lItem]], 35, 6, 1);
+                  this._host.pHolding[pc] = prevHold;
                }
             }
          }
@@ -5296,7 +5299,7 @@ package wr3d.arena
             this._host.hi = 999999;
             for (v = 1; v <= this._host.no_weaps; v++)
             {
-               if (this._host.weapY[v] >= this._host.pY[cyc] && this._host.weapY[v] < this._host.pY[cyc] + 40 * this._host.pScale[cyc])
+               if (this._host.weapHolder[v] != cyc && this._host.weapY[v] >= this._host.pY[cyc] && this._host.weapY[v] < this._host.pY[cyc] + 40 * this._host.pScale[cyc])
                {
                   this._host.distance = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[v], this._host.weapZ[v]);
                   if (this._host.weapHolder[v] > 0)
@@ -5644,10 +5647,10 @@ package wr3d.arena
                this._host.pA[cyc] = this._host.PursueAngle(this._host.pA[cyc], this._host.tA, 3);
                if (this._host.animTim > this._host.s && this._host.animTim <= this._host.s * 2.5)
                {
-                  var grabLimb:int = (this._host.pHolding[cyc] > 0) ? 13 : 10;
-                  this._host.impactX = this._host.LimbX(cyc, grabLimb);
-                  this._host.impactZ = this._host.LimbZ(cyc, grabLimb);
-                  this._host.impactY = this._host.LimbY(cyc, grabLimb);
+                  // anim 150/151 reaches toward the floor with limb 10 (R_Hand), so always measure reach from limb 10
+                  this._host.impactX = this._host.LimbX(cyc, 10);
+                  this._host.impactZ = this._host.LimbZ(cyc, 10);
+                  this._host.impactY = this._host.LimbY(cyc, 10);
                   trace("handY=" + this._host.impactY + " weaponY=" + this._host.weapY[this._host.v]);
                   if (this._host.v == this._host.matchTrophy && this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000)
                   {

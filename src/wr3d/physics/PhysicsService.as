@@ -5172,6 +5172,11 @@ package wr3d.physics
             }
             this._host.pGrappler[lem] = 0;
             this._host.pGrappling[v] = 0;
+            if (this._host.pAnim[lem] == -1)
+            {
+               this._host.GroundReaction(lem, 2);
+               this._host.pTravel[lem] = 0;
+            }
             if (this._host.pGrappleAssist[v] > 0)
             {
                this._host.ChangeAnim(this._host.pGrappleAssist[v], 0);
@@ -5218,6 +5223,11 @@ package wr3d.physics
             }
             this._host.pGrappler[v] = 0;
             this._host.pGrappling[lem] = 0;
+            if (this._host.pAnim[v] == -1)
+            {
+               this._host.GroundReaction(v, 2);
+               this._host.pTravel[v] = 0;
+            }
             if (this._host.pGrappleAssist[v] > 0)
             {
                this._host.ChangeAnim(this._host.pGrappleAssist[v], 0);

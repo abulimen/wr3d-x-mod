@@ -484,5 +484,49 @@ package
          }
          this.assertEqual(host.pAnim[1], 0, "frozen pAnimFrame recovers even when pAnimTim keeps incrementing");
       }
+
+      public function testSanitizeOrphanVictimMinusOneAndAnim99Freeze():void
+      {
+         var host:Object = this.makeHost(3);
+         host.no_plays = 2;
+         host.pActive = [0, 1, 1];
+         host.pAnim = [0, -1, 0];
+         host.pAnimTim = [0, 50, 10];
+         host.pAnimFrame = [0, 777, 63];
+         host.pGrappling = [0, 0, 0];
+         host.pGrappler = [0, 0, 0]; // Orphan anim=-1 victim with pGrappler=0 (AttackViable == 0!)
+         host.pPinning = [0, 0, 0];
+         host.pPinner = [0, 0, 0];
+         host.pStretched = [0, 0, 0];
+         host.pY = [0, 25.5, 25.5];
+         host.pGround = [0, 25.5, 25.5];
+         host.ChangeAnim = function(cyc:int, anim:int):void {
+            host.pAnim[cyc] = anim;
+            host.pAnimTim[cyc] = 0;
+         };
+
+         var svc:SmartAIService = new SmartAIService(host);
+         svc.sanitizeFrozenWrestlers();
+         this.assertEqual(host.pAnim[1], 0, "orphan victim in anim=-1 with pGrappler=0 recovers immediately on frame 1");
+
+         // Also verify recovering a desynced grappler NEVER strands its anim=-1 victim!
+         host.pAnim[2] = 0; // grappler lost move anim
+         host.pGrappling[2] = 1;
+         host.pGrappler[1] = 2;
+         host.pAnim[1] = -1;
+         svc.sanitizeFrozenWrestlers();
+         this.assertEqual(host.pAnim[1], 0, "recovering desynced grappler also frees anim=-1 victim");
+         this.assertEqual(host.pGrappler[1], 0, "victim pGrappler cleared");
+
+         // Frozen anim 99 (untargetable limbo) must NOT be treated as resting state
+         host.pAnim[1] = 99;
+         host.pAnimFrame[1] = 412;
+         for (var f:int = 0; f < 45; f++)
+         {
+            host.pAnimTim[1] = host.pAnimTim[1] + 1;
+            svc.sanitizeFrozenWrestlers();
+         }
+         this.assertEqual(host.pAnim[1], 0, "frozen anim 99 recovers via frozen-frame watchdog");
+      }
    }
 }

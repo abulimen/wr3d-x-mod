@@ -672,6 +672,7 @@ package wr3d.ai
 
       private function recoverWrestler(cyc:int):void
       {
+         var orphanVic:int = 0;
          if (this._host.pGrappling)
          {
             var vic:int = int(this._host.pGrappling[cyc]);
@@ -679,15 +680,24 @@ package wr3d.ai
             {
                this._host.pGrappler[vic] = 0;
                if (this._host.pStretched) this._host.pStretched[vic] = 0;
+               if (vic != cyc && this._host.pAnim && (int(this._host.pAnim[vic]) == -1 || int(this._host.pAnim[vic]) >= 200))
+               {
+                  orphanVic = vic;
+               }
             }
             this._host.pGrappling[cyc] = 0;
          }
+         var orphanGrp:int = 0;
          if (this._host.pGrappler)
          {
             var grp:int = int(this._host.pGrappler[cyc]);
             if (grp > 0 && this._host.pGrappling && int(this._host.pGrappling[grp]) == cyc)
             {
                this._host.pGrappling[grp] = 0;
+               if (grp != cyc && this._host.pAnim && (int(this._host.pAnim[grp]) == -1 || int(this._host.pAnim[grp]) >= 200))
+               {
+                  orphanGrp = grp;
+               }
             }
             this._host.pGrappler[cyc] = 0;
          }
@@ -733,6 +743,14 @@ package wr3d.ai
          this._stagnantTicks[cyc] = 0;
          this._orphanMoveTicks[cyc] = 0;
          this._farPairTicks[cyc] = 0;
+         if (orphanVic > 0)
+         {
+            this.recoverWrestler(orphanVic);
+         }
+         if (orphanGrp > 0 && orphanGrp != orphanVic)
+         {
+            this.recoverWrestler(orphanGrp);
+         }
       }
 
       private function pairDistanceXZ(a:int, b:int):Number
@@ -772,6 +790,19 @@ package wr3d.ai
             var pinner:int = this._host.pPinner ? int(this._host.pPinner[cyc]) : 0;
             var stretched:int = this._host.pStretched ? int(this._host.pStretched[cyc]) : 0;
 
+            // 0. IMMEDIATE recovery for orphan victim state (anim == -1 makes AttackViable == 0 and freezes skeleton!)
+            if (anim == -1)
+            {
+               var grpOwner:int = grappler;
+               var grpBackRef:int = (grpOwner > 0 && this._host.pGrappling && this._host.pGrappling[grpOwner] != null) ? int(this._host.pGrappling[grpOwner]) : 0;
+               var grpOwnerAnim:int = (grpOwner > 0 && this._host.pAnim) ? int(this._host.pAnim[grpOwner]) : 0;
+               if (grpOwner <= 0 || grpOwner == cyc || grpBackRef != cyc || grpOwnerAnim < 200)
+               {
+                  this.recoverWrestler(cyc);
+                  continue;
+               }
+            }
+
             // 1. Detect asymmetric grapple pair desync immediately
             if (grappling > 0)
             {
@@ -779,7 +810,7 @@ package wr3d.ai
                if (grappling == cyc || partnerGrappler != cyc || anim < 200)
                {
                   this.recoverWrestler(cyc);
-                  if (grappling != cyc && grappling > 0 && int(this._host.pAnim[grappling]) >= 200)
+                  if (grappling != cyc && grappling > 0 && (int(this._host.pAnim[grappling]) == -1 || int(this._host.pAnim[grappling]) >= 200))
                   {
                      this.recoverWrestler(grappling);
                   }
@@ -882,9 +913,9 @@ package wr3d.ai
             }
 
             // 6. TRUE Frozen-Frame Watchdog (tracks actual pAnimFrame, NOT pAnimTim which always increments!)
-            // Note: anim 100/101 are excluded ONLY when a valid pin partner is actively pinning.
+            // Note: NEVER treat anim == -1, anim == 99, or transition anims (20..39 except 25/28) as resting!
             var isValidPin:Boolean = ((anim == 100 && pinning > 0) || (anim == 101 && pinner > 0));
-            var isRestingState:Boolean = (anim < 50) || (anim >= 90 && anim <= 99) || (anim >= 130 && anim <= 139) || isValidPin || (stretched != 0);
+            var isRestingState:Boolean = (anim == 0 || anim == 10 || anim == 15 || anim == 25 || anim == 28 || (anim >= 45 && anim <= 49) || (anim >= 90 && anim <= 98) || (anim >= 130 && anim <= 139) || isValidPin || (stretched != 0));
             if (!isRestingState && this._lastAnim[cyc] != null && int(this._lastAnim[cyc]) == anim && Number(this._lastAnimFrame[cyc]) == animFrame)
             {
                var st:int = (this._stagnantTicks[cyc] != null ? int(this._stagnantTicks[cyc]) : 0) + 1;

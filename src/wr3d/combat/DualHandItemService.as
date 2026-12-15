@@ -377,9 +377,7 @@ package wr3d.combat
       private function syncLegacyHolding(cyc:int):void
       {
          if (!this._host || !this._host.pHolding) return;
-         var r:int = int(this._rightItem[cyc]);
-         var l:int = int(this._leftItem[cyc]);
-         this._host.pHolding[cyc] = (r > 0) ? r : l;
+         this._host.pHolding[cyc] = int(this._rightItem[cyc]);
       }
    }
 }
