@@ -123,6 +123,7 @@ package wr3d.ui
             {id: "ropes", label: "ROPES", desc: "Toggle animated physics ring ropes that flex on impact and Irish whips."},
             {id: "arena", label: "ARENA", desc: "Select your default broadcast arena (RAW, SmackDown, NXT, PPVs, or Dynamic)."},
             {id: "lighting", label: "LIGHTING", desc: "Enable dynamic arena spotlights and championship ring illumination."},
+            {id: "camshake", label: "CAMERA SHAKE", desc: "Adds dynamic WWE 2K26 broadcast camera shake scaled to strikes, falls, slams, weapon hits, and finishers."},
             {id: "meters", label: "METERS", desc: "Show in-match health, Signature/Finisher momentum bars, and the 6-zone Body Damage HUD."},
             {id: "prompts", label: this._isTouchMode ? "BUTTON SIZE" : "KEY PROMPTS", desc: this._isTouchMode ? "Adjust on-screen touch button sizing." : "Display on-screen keyboard and controller button prompts during matches."}
          ];
@@ -338,6 +339,7 @@ package wr3d.ui
             else if (id == "ropes") txt = String(this._host.textRopeQuality[this._host.optRopes]).toUpperCase();
             else if (id == "arena") txt = String(this._host.textCrowdQuality[this._host.optCrowd]).toUpperCase();
             else if (id == "lighting") txt = String(this._host.textOnOff[this._host.optLight]).toUpperCase();
+            else if (id == "camshake") txt = String(this._host.textOnOff[this._host.optCameraShake]).toUpperCase();
             else if (id == "meters") txt = String(this._host.textOnOff[this._host.optMeters]).toUpperCase();
             else if (id == "prompts") txt = this._isTouchMode ? String(this._host.textButtonSize[this._host.optButtonSize]).toUpperCase() : String(this._host.textOnOff[this._host.optKeyPrompts]).toUpperCase();
 
@@ -363,6 +365,7 @@ package wr3d.ui
          else if (id == "ropes") this._host.optRopes = this.wrapInt(int(this._host.optRopes) + delta, 0, 1);
          else if (id == "arena") this._host.optCrowd = this.wrapInt(int(this._host.optCrowd) + delta, 1, int(this._host.no_arenas) + 1);
          else if (id == "lighting") this._host.optLight = this.wrapInt(int(this._host.optLight) + delta, 0, 1);
+         else if (id == "camshake") this._host.optCameraShake = this.wrapInt(int(this._host.optCameraShake) + delta, 0, 1);
          else if (id == "meters") this._host.optMeters = this.wrapInt(int(this._host.optMeters) + delta, 0, 1);
          else if (id == "prompts")
          {

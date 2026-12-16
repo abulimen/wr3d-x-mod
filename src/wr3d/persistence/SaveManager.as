@@ -146,6 +146,10 @@ package wr3d.persistence
          {
             this._host.optShadows = saveFile.data.optShadows;
          }
+         if (saveFile.data.optCameraShake != null)
+         {
+            this._host.optCameraShake = saveFile.data.optCameraShake;
+         }
          if (saveFile.data.optItemLimit != null)
          {
             this._host.optItemLimit = saveFile.data.optItemLimit;
@@ -236,6 +240,7 @@ package wr3d.persistence
          saveFile.data.optCastLimit = this._host.optCastLimit;
          saveFile.data.optModels = this._host.optModels;
          saveFile.data.optShadows = this._host.optShadows;
+         saveFile.data.optCameraShake = this._host.optCameraShake;
          saveFile.data.optItemLimit = this._host.optItemLimit;
          saveFile.data.optRopes = this._host.optRopes;
          saveFile.data.optCrowd = this._host.optCrowd;

@@ -4281,6 +4281,10 @@ package wr3d.physics
                                  }
                                  this._host.pHealth[cyc] -= this._host.pain;
                                  this._host.GetLimbDamageService().applyGrappleMoveImpact(cyc, 1, 6, 0, true);
+                                 if (this._host.GetCameraShake != null && this._host.GetCameraShake() != null)
+                                 {
+                                    this._host.GetCameraShake().onSlamImpact(7, false, true);
+                                 }
                                  if (this._host.AttackViable(cyc) <= 2)
                                  {
                                     this._host.pDT[cyc] += this._host.AddDT(this._host.pain);
@@ -4369,6 +4373,10 @@ package wr3d.physics
                                  this._host.PainSound(cyc, 1);
                                  this._host.pHealth[cyc] -= this._host.pain;
                                  this._host.GetLimbDamageService().applyGrappleMoveImpact(cyc, 1, 6, 0, true);
+                                 if (this._host.GetCameraShake != null && this._host.GetCameraShake() != null)
+                                 {
+                                    this._host.GetCameraShake().onSlamImpact(7, false, true);
+                                 }
                                  if (this._host.pPlatform[cyc] == 0)
                                  {
                                     this._host.pHP[cyc] = 0;
@@ -5046,6 +5054,12 @@ package wr3d.physics
                }
                this._host.pHealth[this._host.v] -= pain;
                this._host.ApplyLimbDamageByContact(this._host.v, this._host.contact, pain, false);
+               if (this._host.GetCameraShake != null && this._host.GetCameraShake() != null)
+               {
+                  var isHeavyHit:Boolean = (pain >= 250 || this._host.pAnim[cyc] >= 1080);
+                  var isWeapHit:Boolean = (this._host.pHolding[cyc] > 0);
+                  this._host.GetCameraShake().onStrikeImpact(pain, isHeavyHit, isWeapHit);
+               }
                if (this._host.pControl[cyc] > 0 && this._host.pControl[this._host.v] == 0)
                {
                   this._host.GetImmuneAI().recordPlayerAttack(cyc, this._host.v, 1, 0);

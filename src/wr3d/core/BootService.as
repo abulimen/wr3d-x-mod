@@ -265,6 +265,7 @@ package wr3d.core
          this._host.optLabels = 1;
          this._host.optMeters = 1;
          this._host.optShadows = 2;
+         this._host.optCameraShake = 1;
          this._host.optGore = 1;
          this._host.optFX = 3;
          this._host.optLight = 1;

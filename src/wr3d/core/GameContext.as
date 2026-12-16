@@ -25,6 +25,7 @@ package wr3d.core
    import wr3d.physics.PhysicsService;
    import wr3d.physics.WeightPhysicsService;
    import wr3d.platform.PlatformServices;
+   import wr3d.render.CameraShakeService;
    import wr3d.render.RenderService;
    import wr3d.ui.ScreenService;
    import wr3d.ui.TextFormatter;
@@ -49,6 +50,7 @@ package wr3d.core
       public var charGen:CharacterGenerator;
       public var input:InputService;
       public var render:RenderService;
+      public var cameraShake:CameraShakeService;
 
       // Batch 3
       public var arena:ArenaService;
@@ -95,11 +97,13 @@ package wr3d.core
          this.charGen = new CharacterGenerator(root);
          this.input = new InputService(root);
          this.render = new RenderService(root);
+         this.cameraShake = new CameraShakeService(root);
          register("persistence", this.persistence);
          register("costumes", this.costumes);
          register("charGen", this.charGen);
          register("input", this.input);
          register("render", this.render);
+         register("cameraShake", this.cameraShake);
 
          // Batch 3
          this.arena = new ArenaService(root);

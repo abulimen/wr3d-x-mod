@@ -891,6 +891,11 @@ package wr3d.arena
 
       public function ShakeRing(cyc:int, level:int):void
       {
+         if (this._host.GetCameraShake != null && this._host.GetCameraShake() != null)
+         {
+            var wtScale:Number = (cyc > 0 && this._host.pScale != null && !isNaN(Number(this._host.pScale[cyc]))) ? Number(this._host.pScale[cyc]) : 1.0;
+            this._host.GetCameraShake().onFallImpact(level * 2.6, wtScale);
+         }
          if (this._host.optRopes > 0)
          {
             if (this._host.pGround[cyc] == this._host.ringGround || cyc == 0)
