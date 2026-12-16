@@ -15,6 +15,7 @@ package wr3d.render
    import flash.geom.Point;
    import flash.geom.Rectangle;
    import flash.geom.Vector3D;
+   import wr3d.core.DebugLog;
 
    /**
     * Concrete camera, lighting, color effects, and 3D rendering subsystem for WR3D.
@@ -1731,6 +1732,41 @@ package wr3d.render
                this._host.pOffsetY[cyc] = this._host.SmoothTransition(this._host.pOffsetY[cyc], this._host.pOffsetTY[cyc], this._host.transition);
             }
             this._host.offsetY = this._host.pOffsetY[cyc] + this._host.pBounceY[cyc];
+            // Sanitize render transforms to prevent invisible wrestler (NaN/zero-scale/detached Matrix3D)
+            var renderCorrupt:String = null;
+            if (isNaN(Number(this._host.pX[cyc])) || !isFinite(Number(this._host.pX[cyc]))) { this._host.pX[cyc] = 0; renderCorrupt = "pX"; }
+            if (isNaN(Number(this._host.pY[cyc])) || !isFinite(Number(this._host.pY[cyc]))) { this._host.pY[cyc] = Number(this._host.pGround[cyc]) || 0; renderCorrupt = "pY"; }
+            if (isNaN(Number(this._host.pZ[cyc])) || !isFinite(Number(this._host.pZ[cyc]))) { this._host.pZ[cyc] = 0; renderCorrupt = "pZ"; }
+            if (isNaN(Number(this._host.pOffsetY[cyc])) || !isFinite(Number(this._host.pOffsetY[cyc])) || Math.abs(Number(this._host.pOffsetY[cyc])) > 200) { this._host.pOffsetY[cyc] = 0; this._host.pOffsetTY[cyc] = 0; renderCorrupt = "pOffsetY"; }
+            if (isNaN(Number(this._host.pBounceY[cyc])) || !isFinite(Number(this._host.pBounceY[cyc])) || Math.abs(Number(this._host.pBounceY[cyc])) > 200) { this._host.pBounceY[cyc] = 0; renderCorrupt = "pBounceY"; }
+            if (isNaN(Number(this._host.pA[cyc])) || !isFinite(Number(this._host.pA[cyc]))) { this._host.pA[cyc] = 0; this._host.pTA[cyc] = 0; renderCorrupt = "pA"; }
+            if (isNaN(Number(this._host.pAnimFrame[cyc])) || !isFinite(Number(this._host.pAnimFrame[cyc])) || int(this._host.pAnimFrame[cyc]) <= 0) { this._host.pAnimFrame[cyc] = this._host.animID[0] + 1; renderCorrupt = "pAnimFrame"; }
+            this._host.offsetY = this._host.pOffsetY[cyc] + this._host.pBounceY[cyc];
+            var mdl:Pivot3D = this._host.pModel[cyc];
+            if (!mdl.visible) { mdl.visible = true; renderCorrupt = "visible=false"; }
+            if (mdl.parent == null && this._host.scene != null) { this._host.scene.addChild(mdl); renderCorrupt = "parent=null"; }
+            var raw:Vector.<Number> = mdl.transform.rawData;
+            var matBad:Boolean = false;
+            for (var ri:int = 0; ri < 16; ri++)
+            {
+               if (isNaN(raw[ri]) || !isFinite(raw[ri])) { matBad = true; break; }
+            }
+            if (!matBad)
+            {
+               var sxSq:Number = raw[0] * raw[0] + raw[1] * raw[1] + raw[2] * raw[2];
+               if (sxSq < 0.0001) matBad = true;
+            }
+            if (matBad || renderCorrupt != null)
+            {
+               var pSc:Number = Number(this._host.pScale[cyc]);
+               if (isNaN(pSc) || pSc <= 0.1) pSc = 1;
+               var fixSc:Number = ((this._host.screen == 11 || this._host.screen == 20) ? 0.09 : 0.06) * pSc;
+               mdl.transform.identity();
+               mdl.setScale(fixSc, fixSc, fixSc);
+               mdl.gotoAndStop(this._host.pAnimFrame[cyc], 0);
+               this._host.pOldFrame[cyc] = -1;
+               DebugLog.log("[RenderPlayer SANITIZED] cyc=" + cyc + " anim=" + this._host.pAnim[cyc] + " reason=" + (renderCorrupt != null ? renderCorrupt : "matrixBad"));
+            }
             this._host.pModel[cyc].setPosition(this._host.pX[cyc], this._host.pY[cyc] + this._host.offsetY, this._host.pZ[cyc]);
             this._host.pOffsetTY[cyc] = 0;
             if (this._host.optShadows == 1 && this._host.pShadow[cyc] != null)

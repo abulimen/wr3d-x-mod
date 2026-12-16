@@ -724,6 +724,10 @@ package wr3d.ai
          if (this._host.pExcusedPlays) this._host.pExcusedPlays[cyc] = 0;
          if (this._host.pExcusedWorld) this._host.pExcusedWorld[cyc] = 0;
          if (this._host.pExcusedItems) this._host.pExcusedItems[cyc] = 0;
+         if (this._host.pOffsetY) this._host.pOffsetY[cyc] = 0;
+         if (this._host.pOffsetTY) this._host.pOffsetTY[cyc] = 0;
+         if (this._host.pBounceY) this._host.pBounceY[cyc] = 0;
+         if (this._host.pBounceTY) this._host.pBounceTY[cyc] = 0;
 
          if (this._host.pY && this._host.pGround && Number(this._host.pY[cyc]) < Number(this._host.pGround[cyc]))
          {
