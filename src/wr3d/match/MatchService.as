@@ -2610,6 +2610,7 @@ package wr3d.match
          if (this._host.matchState > 0)
          {
             this._host.GetSmartAI().sanitizeFrozenWrestlers();
+            this._host.GetHeavyFurniture().tickMatch();
             if (this._host.matchPreset == 27)
             {
                this._host.GetLadderAI().updateSnapshot();

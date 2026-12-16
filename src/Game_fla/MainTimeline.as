@@ -33,6 +33,7 @@ package Game_fla
    import flash.utils.*;
    import wr3d.core.GameContext;
    import wr3d.math.MathUtils;
+   import wr3d.combat.IHeavyFurnitureWeaponService;
    import wr3d.math.AngleMath;
    import wr3d.math.StatMath;
    import wr3d.core.ScreenRouter;
@@ -3164,6 +3165,16 @@ package Game_fla
       public function GetDualHand():wr3d.combat.IDualHandItemService
       {
          return this._context.dualHand;
+      }
+
+      public function GetHeavyFurniture():wr3d.combat.IHeavyFurnitureWeaponService
+      {
+         return this._context.heavyFurniture;
+      }
+
+      public function ResetHeavyFurniture():void
+      {
+         this._context.heavyFurniture.resetMatch();
       }
 
       public function ResetDualHand():void

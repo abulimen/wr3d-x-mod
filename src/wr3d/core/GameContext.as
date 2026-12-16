@@ -14,6 +14,7 @@ package wr3d.core
    import wr3d.combat.BackGroundMmaService;
    import wr3d.combat.DualHandItemService;
    import wr3d.combat.FrontGrappleService;
+   import wr3d.combat.HeavyFurnitureWeaponService;
    import wr3d.combat.LimbDamageService;
    import wr3d.combat.SignatureFinisherService;
    import wr3d.combat.StrikeAndAerialService;
@@ -71,6 +72,7 @@ package wr3d.core
       public var smartAI:SmartAIService;
       public var ladderAI:LadderMatchAIService;
       public var dualHand:DualHandItemService;
+      public var heavyFurniture:HeavyFurnitureWeaponService;
       public var match:MatchService;
       public var career:CareerService;
       public var screens:ScreenService;
@@ -132,6 +134,7 @@ package wr3d.core
          this.smartAI = new SmartAIService(root);
          this.ladderAI = new LadderMatchAIService(root);
          this.dualHand = new DualHandItemService(root);
+         this.heavyFurniture = new HeavyFurnitureWeaponService(root);
          this.weightPhysics = new WeightPhysicsService(root);
          this.signatureFinisher = new SignatureFinisherService(root);
          register("ai", this.ai);
@@ -139,6 +142,7 @@ package wr3d.core
          register("smartAI", this.smartAI);
          register("ladderAI", this.ladderAI);
          register("dualHand", this.dualHand);
+         register("heavyFurniture", this.heavyFurniture);
          register("weightPhysics", this.weightPhysics);
          register("signatureFinisher", this.signatureFinisher);
          register("match", this.match);

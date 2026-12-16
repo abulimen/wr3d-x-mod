@@ -679,6 +679,22 @@ package wr3d.combat
       }
 
       /**
+       * Combined Arm + Torso/Back carry power multiplier (0.55..1.0) for heavy furniture lifting & launching.
+       */
+      public function getCarryPowerMultiplier(cyc:int):Number
+      {
+         if (cyc <= 0)
+         {
+            return 1.0;
+         }
+         var lArm:Number = this.effectiveZoneIntegrity(cyc, ZONE_LEFT_ARM);
+         var rArm:Number = this.effectiveZoneIntegrity(cyc, ZONE_RIGHT_ARM);
+         var torso:Number = this.effectiveZoneIntegrity(cyc, ZONE_TORSO);
+         var avg:Number = (lArm + rArm + torso * 1.5) / 3.5;
+         return 0.55 + avg * 0.45;
+      }
+
+      /**
        * Tap-out odds multiplier when a submission targets a weakened or formally injured body zone.
        * Green=1.0x, Yellow=1.35x, Orange=1.75x, Red=2.25x, Formally Injured=3.0x.
        */

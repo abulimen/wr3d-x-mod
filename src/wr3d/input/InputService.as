@@ -1361,6 +1361,22 @@ package wr3d.input
             }
          }
          this._host.v = this._host.pCarrying[cyc];
+         if (this._host.v > 0 && this._host.pAnim[cyc] == 141 && this._host.pAnimTim[cyc] >= 0)
+         {
+            // Attack (A) while carrying furniture -> Charging Battering-Ram Attack (2x steel chair impact!)
+            if (this._host.pAttack[cyc] > 0 && this._host.GetHeavyFurniture != null && this._host.GetHeavyFurniture().startRam(cyc))
+            {
+               this._host.pAttack[cyc] = 0;
+            }
+            // Off-hand Throw (E / Shift+A) or Sprinting Drop (X while moving) -> Ballistic Launch if strong enough!
+            var wantLaunch:Boolean = (this._host.pControl[cyc] > 0 && (this._host.keyE > 0 || (this._host.keyShift > 0 && this._host.keyA > 0))) ||
+               (this._host.pPickUp[cyc] < 0 && (this._host.pRun[cyc] > 0 || this.DirPressed(cyc)));
+            if (wantLaunch && this._host.GetHeavyFurniture != null && this._host.GetHeavyFurniture().launchCarried(cyc))
+            {
+               this._host.pPickUp[cyc] = 0;
+               this._host.v = 0;
+            }
+         }
          if (this._host.pPickUp[cyc] < 0 && this._host.v > 0 && this._host.pAnim[cyc] == 141 && this._host.pAnimTim[cyc] >= 0)
          {
             this._host.ChangeAnim(cyc, 144);

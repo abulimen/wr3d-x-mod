@@ -8,6 +8,8 @@ package wr3d.arena
    import flare.materials.filters.TextureMapFilter;
    import flash.display.BlendMode;
    import wr3d.combat.DualHandItemService;
+   import wr3d.combat.HeavyFurnitureWeaponService;
+   import wr3d.combat.IHeavyFurnitureWeaponService;
 
    /**
     * Concrete arena, ring, ropes, cage, props/items, and weapons subsystem for WR3D.
@@ -3877,17 +3879,25 @@ package wr3d.arena
                      }
                      if (this._host.InsideItem(this._host.v, this._host.pX[cyc], this._host.pZ[cyc], this._host.range))
                      {
-                        this._host.ProduceSound(this._host.sItem, this._host.pX[cyc], this._host.pZ[cyc], 0.5);
-                        this._host.ChangeAnim(cyc, 141);
-                        this._host.pAnimTim[cyc] = -5;
-                        if (this._host.iBroken[this._host.v] > 0)
+                        var hfw:IHeavyFurnitureWeaponService = this._host.GetHeavyFurniture();
+                        if (hfw != null && (hfw.getCarryTier(cyc, this._host.v) == HeavyFurnitureWeaponService.TIER_BLOCKED || hfw.isProjectileLocked(this._host.v)))
                         {
-                           this._host.pAnimTim[cyc] = -10;
+                           this._host.pPickUp[cyc] = 0;
                         }
-                        this._host.RockItem(this._host.v, this._host.Rnd(-2, 2), this._host.Rnd(-2, 2));
-                        this._host.pCarrying[cyc] = this._host.v;
-                        this._host.iCarrier[this._host.v] = cyc;
-                        this._host.pPickUp[cyc] = 0;
+                        else
+                        {
+                           this._host.ProduceSound(this._host.sItem, this._host.pX[cyc], this._host.pZ[cyc], 0.5);
+                           this._host.ChangeAnim(cyc, 141);
+                           this._host.pAnimTim[cyc] = -5;
+                           if (this._host.iBroken[this._host.v] > 0)
+                           {
+                              this._host.pAnimTim[cyc] = -10;
+                           }
+                           this._host.RockItem(this._host.v, this._host.Rnd(-2, 2), this._host.Rnd(-2, 2));
+                           this._host.pCarrying[cyc] = this._host.v;
+                           this._host.iCarrier[this._host.v] = cyc;
+                           this._host.pPickUp[cyc] = 0;
+                        }
                      }
                      else
                      {
@@ -3975,7 +3985,7 @@ package wr3d.arena
                   }
                }
             }
-            if (this._host.animTim >= 0 && this._host.v > 0)
+            if (this._host.animTim >= 0 && this._host.v > 0 && !(this._host.GetHeavyFurniture != null && this._host.GetHeavyFurniture().isRamming(cyc)))
             {
                this._host.pTransition[cyc] = this._host.pBreathe[cyc];
                if (this._host.pAnimTim[cyc] < 10 && this._host.pTransition[cyc] > 20)
@@ -3993,6 +4003,14 @@ package wr3d.arena
                if (this._host.ReachedCord(this._host.pX[cyc], this._host.pZ[cyc], this._host.pTX[cyc], this._host.pTZ[cyc], 5) == 0)
                {
                   this._host.speeder = this._host.pStat[cyc][2] / 150;
+                  if (this._host.GetHeavyFurniture != null && this._host.GetHeavyFurniture() != null)
+                  {
+                     this._host.speeder *= this._host.GetHeavyFurniture().getCarrySpeedMultiplier(cyc, this._host.v);
+                     if (this._host.pRun[cyc] > 0)
+                     {
+                        this._host.speeder *= 1.35;
+                     }
+                  }
                   if (this._host.pGamepad[cyc] > 0)
                   {
                      this._host.speeder *= this._host.GetAnalog(this._host.pGamepad[cyc]);

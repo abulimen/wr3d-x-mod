@@ -30,6 +30,7 @@ package wr3d.combat
       function getLiftFailChance(cyc:int):Number;
       function getStunDurationMultiplier(cyc:int):Number;
       function getHeadReversalMultiplier(cyc:int):Number;
+      function getCarryPowerMultiplier(cyc:int):Number;
       function getSubmissionTapOutMultiplier(cyc:int, zone:int):Number;
       function mapSubmissionAnimToZone(animId:int):int;
       function getZoneSeverity(cyc:int, zone:int):int;
