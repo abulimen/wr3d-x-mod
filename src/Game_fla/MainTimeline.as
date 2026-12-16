@@ -33,7 +33,6 @@ package Game_fla
    import flash.utils.*;
    import wr3d.core.GameContext;
    import wr3d.math.MathUtils;
-   import wr3d.render.ICameraShakeService;
    import wr3d.math.AngleMath;
    import wr3d.math.StatMath;
    import wr3d.core.ScreenRouter;
@@ -409,7 +408,6 @@ package Game_fla
       public var optMeters:int;
 
       public var optShadows:int;
-      public var optCameraShake:int;
 
       public var optGore:int;
 
@@ -3166,11 +3164,6 @@ package Game_fla
       public function GetDualHand():wr3d.combat.IDualHandItemService
       {
          return this._context.dualHand;
-      }
-
-      public function GetCameraShake():wr3d.render.ICameraShakeService
-      {
-         return this._context.cameraShake;
       }
 
       public function ResetDualHand():void

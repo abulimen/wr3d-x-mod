@@ -39338,10 +39338,6 @@ package wr3d.combat
             }
             this._host.pHealth[v] -= this._host.pain;
             this._host.GetLimbDamageService().applyGrappleMoveImpact(v, style, level, this._host.pAnim[cyc], false);
-            if (this._host.GetCameraShake != null && this._host.GetCameraShake() != null)
-            {
-               this._host.GetCameraShake().onSlamImpact(level, this._host.pSpecial[cyc] > 0, false);
-            }
             this._host.pDT[v] += this._host.GetDT(v, this._host.pain);
             trace("Pain=" + this._host.pain);
             this._host.pHeat[cyc] += this._host.pain / 10;

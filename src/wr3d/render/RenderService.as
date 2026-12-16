@@ -136,26 +136,8 @@ package wr3d.render
          }
          this._host.camTempFoc = 0;
          this._host.camTempTim = 0;
-         var shX:Number = 0;
-         var shY:Number = 0;
-         var shZ:Number = 0;
-         var lkX:Number = 0;
-         var lkY:Number = 0;
-         if (this._host.GetCameraShake != null)
-         {
-            var camShake:ICameraShakeService = this._host.GetCameraShake();
-            if (camShake != null)
-            {
-               camShake.tick();
-               shX = camShake.getOffsetX();
-               shY = camShake.getOffsetY();
-               shZ = camShake.getOffsetZ();
-               lkX = camShake.getLookOffsetX();
-               lkY = camShake.getLookOffsetY();
-            }
-         }
-         this._host.scene.camera.setPosition(this._host.camX + shX, this._host.camY + shY, this._host.camZ + shZ);
-         this._host.scene.camera.lookAt(this._host.camFocX + lkX, this._host.camFocY + lkY, this._host.camFocZ);
+         this._host.scene.camera.setPosition(this._host.camX, this._host.camY, this._host.camZ);
+         this._host.scene.camera.lookAt(this._host.camFocX, this._host.camFocY, this._host.camFocZ);
          this._host.scene.camera.far = 11000;
          this._host.scene.addEventListener(Scene3D.COMPLETE_EVENT, this._host.ResourcesLoaded);
          this.LoadLights();
@@ -823,26 +805,8 @@ package wr3d.render
                }
             }
          }
-         var shX:Number = 0;
-         var shY:Number = 0;
-         var shZ:Number = 0;
-         var lkX:Number = 0;
-         var lkY:Number = 0;
-         if (this._host.GetCameraShake != null)
-         {
-            var camShake:ICameraShakeService = this._host.GetCameraShake();
-            if (camShake != null)
-            {
-               camShake.tick();
-               shX = camShake.getOffsetX();
-               shY = camShake.getOffsetY();
-               shZ = camShake.getOffsetZ();
-               lkX = camShake.getLookOffsetX();
-               lkY = camShake.getLookOffsetY();
-            }
-         }
-         this._host.scene.camera.setPosition(this._host.camX + shX, this._host.camY + shY, this._host.camZ + shZ);
-         this._host.scene.camera.lookAt(this._host.camFocX + lkX, this._host.camFocY + lkY, this._host.camFocZ);
+         this._host.scene.camera.setPosition(this._host.camX, this._host.camY, this._host.camZ);
+         this._host.scene.camera.lookAt(this._host.camFocX, this._host.camFocY, this._host.camFocZ);
          if (this._host.camType == 5)
          {
             this._host.scene.camera.setRotation(90, this._host.camA, 0);
