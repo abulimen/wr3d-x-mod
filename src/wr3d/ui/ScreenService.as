@@ -8132,18 +8132,14 @@ package wr3d.ui
                {
                   this._host.DisplayKeyPrompts();
                }
-               var inHitstop:Boolean = (this._host.GetHeavyFurniture != null && this._host.GetHeavyFurniture().consumeHitstopTick());
-               if (!inHitstop)
+               this._host.PlayerCycle(0);
+               if (this._host.no_items > 0)
                {
-                  this._host.PlayerCycle(0);
-                  if (this._host.no_items > 0)
-                  {
-                     this._host.ItemCycle();
-                  }
-                  if (this._host.no_weaps > 0)
-                  {
-                     this._host.WeaponCycle();
-                  }
+                  this._host.ItemCycle();
+               }
+               if (this._host.no_weaps > 0)
+               {
+                  this._host.WeaponCycle();
                }
                if (this._host.matchRated > 0)
                {

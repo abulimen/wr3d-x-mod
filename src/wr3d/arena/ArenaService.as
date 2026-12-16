@@ -4002,13 +4002,15 @@ package wr3d.arena
                }
                if (this._host.ReachedCord(this._host.pX[cyc], this._host.pZ[cyc], this._host.pTX[cyc], this._host.pTZ[cyc], 5) == 0)
                {
-                  this._host.speeder = this._host.pStat[cyc][2] / 150;
+                  var carryRunning:Boolean = (this._host.pRun[cyc] > 0) || (this._host.pControl[cyc] > 0 && (this._host.keyShift > 0 || this._host.keyR > 0 || this._host.keyZ > 0));
+                  this._host.speeder = 0.85 + this._host.pStat[cyc][2] / 120;
                   if (this._host.GetHeavyFurniture != null && this._host.GetHeavyFurniture() != null)
                   {
                      this._host.speeder *= this._host.GetHeavyFurniture().getCarrySpeedMultiplier(cyc, this._host.v);
-                     if (this._host.pRun[cyc] > 0)
+                     if (carryRunning)
                      {
-                        this._host.speeder *= 1.35;
+                        this._host.speeder *= 1.75;
+                        this._host.pRun[cyc] = 1;
                      }
                   }
                   if (this._host.pGamepad[cyc] > 0)
@@ -4016,10 +4018,8 @@ package wr3d.arena
                      this._host.speeder *= this._host.GetAnalog(this._host.pGamepad[cyc]);
                   }
                   this._host.pTravelA[cyc] = this._host.LookAngle(this._host.pX[cyc], this._host.pZ[cyc], this._host.pTX[cyc], this._host.pTZ[cyc]);
-                  if (this._host.pRun[cyc] == 0)
-                  {
-                     this._host.pA[cyc] = this._host.PursueAngle(this._host.pA[cyc], this._host.pTravelA[cyc] + 180, 30);
-                  }
+                  // Face forward naturally while walking/running with furniture, just like carrying a weapon
+                  this._host.pA[cyc] = this._host.PursueAngle(this._host.pA[cyc], this._host.pTravelA[cyc], carryRunning ? 6 : 10);
                   this._host.Advance(cyc, this._host.pTravelA[cyc], this._host.speeder);
                   this._host.animTim = this._host.pWalkTim[cyc];
                   this._host.pTransition[cyc] = Math.round(this._host.speeder * 20);
