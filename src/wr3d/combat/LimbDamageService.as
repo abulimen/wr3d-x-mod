@@ -265,6 +265,89 @@ package wr3d.combat
        * - Limb-breaker moves (style == 3 playing sBend: Armbreaker, Dragon Screw) damage ARM or LEG.
        * Returns the damaged zone (0..5), or -1 if no body-part damage was applied.
        */
+      /**
+       * Resolves any WR3D move/submission animation ID to its exact anatomical body zone
+       * using the real move name from _host.textMove[animId] first, then exact WR3D ID tables.
+       * Returns -1 if no specific move name/ID match exists.
+       */
+      public function resolveMoveNameToZone(animId:int):int
+      {
+         var rawName:String = "";
+         if (this._host != null && this._host.textMove != null && animId > 0 && this._host.textMove[animId] != null)
+         {
+            rawName = String(this._host.textMove[animId]).toLowerCase();
+         }
+         if (rawName.length > 0)
+         {
+            // 1. Specific compound exceptions first
+            if (rawName.indexOf("chokeslam") >= 0 || rawName.indexOf("choke slam") >= 0)
+            {
+               return ZONE_TORSO;
+            }
+            if (rawName.indexOf("ddt") >= 0 || rawName.indexOf("piledriver") >= 0 || rawName.indexOf("brainbuster") >= 0 || rawName.indexOf("neckbreaker") >= 0 || rawName.indexOf("neck breaker") >= 0 || rawName.indexOf("facebuster") >= 0 || rawName.indexOf("face drop") >= 0)
+            {
+               return ZONE_HEAD;
+            }
+            // 2. Leg-targeting moves & submissions
+            if (rawName.indexOf("figure") >= 0 || rawName.indexOf("sharpshooter") >= 0 || rawName.indexOf("scorpion") >= 0 ||
+                rawName.indexOf("ankle") >= 0 || rawName.indexOf("toe hold") >= 0 || rawName.indexOf("leglock") >= 0 ||
+                rawName.indexOf("leg lock") >= 0 || rawName.indexOf("legbreaker") >= 0 || rawName.indexOf("half crab") >= 0 ||
+                rawName.indexOf("single leg") >= 0 || rawName.indexOf("dragon screw") >= 0 || rawName.indexOf("cloverleaf") >= 0 ||
+                rawName.indexOf("deathlock") >= 0 || rawName.indexOf("calf") >= 0 || rawName.indexOf("achilles") >= 0 ||
+                rawName.indexOf("heel hook") >= 0 || rawName.indexOf("knee bar") >= 0 || rawName.indexOf("kneebar") >= 0 ||
+                rawName.indexOf("stf") >= 0 || (rawName.indexOf("leg") >= 0 && rawName.indexOf("leg drop") < 0 && rawName.indexOf("legdrop") < 0))
+            {
+               return (animId % 2 == 0) ? ZONE_LEFT_LEG : ZONE_RIGHT_LEG;
+            }
+            // 3. Arm-targeting moves & submissions
+            if (rawName.indexOf("arm bar") >= 0 || rawName.indexOf("armbar") >= 0 || rawName.indexOf("armbreaker") >= 0 ||
+                rawName.indexOf("arm lock") >= 0 || rawName.indexOf("armlock") >= 0 || rawName.indexOf("arm drag") >= 0 ||
+                rawName.indexOf("arm wrench") >= 0 || rawName.indexOf("dis-arm") >= 0 || rawName.indexOf("kimura") >= 0 ||
+                rawName.indexOf("fujiwara") >= 0 || rawName.indexOf("hammerlock") >= 0 || rawName.indexOf("wrist") >= 0 ||
+                rawName.indexOf("shoulder") >= 0 || rawName.indexOf("chickenwing") >= 0 || rawName.indexOf("chicken wing") >= 0 ||
+                rawName.indexOf("keylock") >= 0 || rawName.indexOf("americana") >= 0 || rawName.indexOf("omoplata") >= 0 ||
+                rawName.indexOf("cross arm") >= 0 || rawName.indexOf("rings of saturn") >= 0 || rawName.indexOf("cattle mutilation") >= 0)
+            {
+               return (animId % 2 == 0) ? ZONE_LEFT_ARM : ZONE_RIGHT_ARM;
+            }
+            // 4. Back / Torso moves & submissions
+            if (rawName.indexOf("powerbomb") >= 0 || rawName.indexOf("backbreaker") >= 0 || rawName.indexOf("back breaker") >= 0 ||
+                rawName.indexOf("spinebuster") >= 0 || rawName.indexOf("spine buster") >= 0 || rawName.indexOf("boston crab") >= 0 ||
+                rawName.indexOf("elevated crab") >= 0 || rawName.indexOf("camel") >= 0 || rawName.indexOf("bow & arrow") >= 0 ||
+                rawName.indexOf("bow and arrow") >= 0 || rawName.indexOf("bearhug") >= 0 || rawName.indexOf("bear hug") >= 0 ||
+                rawName.indexOf("torture rack") >= 0 || rawName.indexOf("abdominal") >= 0 || rawName.indexOf("suplex") >= 0 ||
+                rawName.indexOf("slam") >= 0 || rawName.indexOf("gut") >= 0 || rawName.indexOf("belly") >= 0 ||
+                rawName.indexOf("rib") >= 0 || rawName.indexOf("chest") >= 0 || rawName.indexOf("spear") >= 0 ||
+                rawName.indexOf("gore") >= 0 || rawName.indexOf("splash") >= 0 || rawName.indexOf("swanton") >= 0 ||
+                rawName.indexOf("senton") >= 0 || rawName.indexOf("moonsault") >= 0 || rawName.indexOf("f5") >= 0 ||
+                rawName.indexOf("f-5") >= 0 || rawName.indexOf("attitude") >= 0 || rawName.indexOf("rock bottom") >= 0 ||
+                rawName.indexOf("uranage") >= 0 || rawName.indexOf("michinoku") >= 0 || rawName.indexOf("blue thunder") >= 0 ||
+                rawName.indexOf("walls") >= 0 || rawName.indexOf("liontamer") >= 0 || rawName.indexOf("surfboard") >= 0 ||
+                rawName.indexOf("full nelson") >= 0 || rawName.indexOf("persian") >= 0 || rawName.indexOf("violet") >= 0 ||
+                rawName.indexOf("rack") >= 0 || rawName.indexOf("toss") >= 0 || rawName.indexOf("throwaway") >= 0)
+            {
+               return ZONE_TORSO;
+            }
+            // 5. Head / Neck moves & submissions
+            if (rawName.indexOf("head") >= 0 || rawName.indexOf("neck") >= 0 || rawName.indexOf("face") >= 0 ||
+                rawName.indexOf("jaw") >= 0 || rawName.indexOf("chin") >= 0 || rawName.indexOf("skull") >= 0 ||
+                rawName.indexOf("rko") >= 0 || rawName.indexOf("stunner") >= 0 || rawName.indexOf("cutter") >= 0 ||
+                rawName.indexOf("pedigree") >= 0 || rawName.indexOf("stomp") >= 0 || rawName.indexOf("sleeper") >= 0 ||
+                rawName.indexOf("guillotine") >= 0 || rawName.indexOf("choke") >= 0 || rawName.indexOf("triangle") >= 0 ||
+                rawName.indexOf("mandible") >= 0 || rawName.indexOf("claw") >= 0 || rawName.indexOf("codebreaker") >= 0 ||
+                rawName.indexOf("code breaker") >= 0 || rawName.indexOf("gts") >= 0 || rawName.indexOf("go to sleep") >= 0 ||
+                rawName.indexOf("famouser") >= 0 || rawName.indexOf("x-factor") >= 0 || rawName.indexOf("bulldog") >= 0 ||
+                rawName.indexOf("crossface") >= 0 || rawName.indexOf("anaconda") >= 0 || rawName.indexOf("cobra") >= 0 ||
+                rawName.indexOf("coquina") >= 0 || rawName.indexOf("gargano") >= 0 || rawName.indexOf("kko") >= 0 ||
+                rawName.indexOf("mdko") >= 0 || rawName.indexOf("black mass") >= 0 || rawName.indexOf("tombstone") >= 0 ||
+                rawName.indexOf("knee strike") >= 0 || rawName.indexOf("kick") >= 0 || rawName.indexOf("punch") >= 0)
+            {
+               return ZONE_HEAD;
+            }
+         }
+         return -1;
+      }
+
       public function applyGrappleMoveImpact(victimCyc:int, style:int, level:int, animId:int, onObject:Boolean = false):int
       {
          if (victimCyc <= 0)
@@ -277,25 +360,28 @@ package wr3d.combat
             // Light/basic slams (e.g. standard Body Slam on empty mat) don't damage body zones
             return -1;
          }
-         var zone:int = ZONE_TORSO;
-         if (onObject && style == 1)
+         var zone:int = this.resolveMoveNameToZone(animId);
+         if (zone < 0)
          {
-            zone = ZONE_TORSO;
-         }
-         else if (style == 0 || style == 2 || style == 4)
-         {
-            // High-impact head/neck drops (DDT, Brainbuster, Piledriver, RKO, Stunner)
-            zone = ZONE_HEAD;
-         }
-         else if (style == 3)
-         {
-            // Limb-breaker moves (playing sBend): map to arm or leg
-            zone = (animId % 2 == 0) ? ZONE_LEFT_ARM : ZONE_LEFT_LEG;
-         }
-         else
-         {
-            // Heavy power slams / backbreakers (level >= 7)
-            zone = ZONE_TORSO;
+            if (onObject && style == 1)
+            {
+               zone = ZONE_TORSO;
+            }
+            else if (style == 3)
+            {
+               // Limb-breaker moves (playing sBend): map to arm or leg
+               zone = (animId % 2 == 0) ? ZONE_LEFT_ARM : ZONE_LEFT_LEG;
+            }
+            else if (style == 0 || style == 2 || style == 4)
+            {
+               // High-impact head/neck drops when name isn't available
+               zone = ZONE_HEAD;
+            }
+            else
+            {
+               // Heavy power slams / backbreakers (level >= 7)
+               zone = ZONE_TORSO;
+            }
          }
          var dmg:Number = onObject ? (8 + level * 1.5) : (4 + level * 1.4);
          if (dmg > 20)
@@ -632,22 +718,33 @@ package wr3d.combat
        */
       public function mapSubmissionAnimToZone(animId:int):int
       {
-         // Ground leg submissions (ankle lock, figure-4, sharpshooter, STF leg, knee bar)
-         if (animId == 350 || animId == 351 || animId == 352 || animId == 353 || animId == 355 || animId == 357 || animId == 364 || animId == 365)
+         var namedZone:int = this.resolveMoveNameToZone(animId);
+         if (namedZone >= 0)
+         {
+            return namedZone;
+         }
+         // Exact WR3D ground leg submissions (Ankle Lock 454/455, Scorpion/Sharpshooter 456, Half Crab 458,
+         // Spinning Toe Hold 461, Side Leglock 462, Figure 4 463, STF 464, plus legacy IDs)
+         if (animId == 454 || animId == 455 || animId == 456 || animId == 458 || animId == 461 || animId == 462 || animId == 463 || animId == 464 ||
+             animId == 350 || animId == 351 || animId == 352 || animId == 353 || animId == 355 || animId == 357 || animId == 364 || animId == 365)
          {
             return (animId % 2 == 0) ? ZONE_LEFT_LEG : ZONE_RIGHT_LEG;
          }
-         // Arm submissions (armbar, kimura, hammerlock, wristlock, chickenwing)
-         if (animId == 213 || animId == 240 || animId == 320 || animId == 325 || animId == 356 || animId == 358 || animId == 359 || animId == 366 || animId == 367)
+         // Exact WR3D arm submissions (Arm Bar 268/323/413, Dis-Arm-Her 467, Kimura 826, plus legacy IDs)
+         if (animId == 268 || animId == 323 || animId == 413 || animId == 467 || animId == 826 ||
+             animId == 213 || animId == 240 || animId == 320 || animId == 325 || animId == 356 || animId == 358 || animId == 359 || animId == 366 || animId == 367)
          {
             return (animId % 2 == 0) ? ZONE_LEFT_ARM : ZONE_RIGHT_ARM;
          }
-         // Back/Torso submissions (bearhug, boston crab, camel clutch, torture rack, abdominal stretch)
-         if (animId == 216 || animId == 217 || animId == 218 || animId == 219 || animId == 321 || animId == 354 || animId == 360 || animId == 361)
+         // Exact WR3D back/torso submissions (Camel Clutch 417, Bow & Arrow 423, Boston Crab 457, Elevated Crab 459,
+         // Persian Lock 824, Violet Lock 833, plus legacy IDs)
+         if (animId == 417 || animId == 423 || animId == 457 || animId == 459 || animId == 824 || animId == 833 ||
+             animId == 216 || animId == 217 || animId == 218 || animId == 219 || animId == 321 || animId == 354 || animId == 360 || animId == 361)
          {
             return ZONE_TORSO;
          }
-         // Default head/neck chokes & holds (sleeper, guillotine, headlock, dragon sleeper)
+         // Default head/neck chokes & holds (Sleeper 412, Headlock 415, Cobra 418, Dragon Sleeper 419/814,
+         // Guillotine 420, Choke 421, Crossface 422, Anaconda 424, Gargano Escape 468)
          return ZONE_HEAD;
       }
 

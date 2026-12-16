@@ -302,5 +302,35 @@ package
          }
          this.assertEqual(svc.getZoneFlash(1, LimbDamageService.ZONE_RIGHT_ARM), 0, "flash cleanly decays to 0");
       }
+
+      public function testNamedGrappleMovesAndRealWR3DSubmissionsRouteToExactBodyZones():void
+      {
+         var host:Object = this.makeHost();
+         host.textMove = [];
+         host.textMove[215] = "Powerbomb";
+         host.textMove[220] = "Backbreaker";
+         host.textMove[260] = "DDT";
+         host.textMove[413] = "Arm Bar";
+         host.textMove[454] = "Ankle Lock (Low)";
+         host.textMove[457] = "Boston Crab";
+         host.textMove[463] = "Figure 4 Leglock";
+         host.textMove[826] = "Kimura Lock";
+         host.textMove[8311] = "Snap DDT";
+         var svc:LimbDamageService = new LimbDamageService(host);
+         svc.resetWrestler(1);
+
+         // High-impact Powerbomb & Backbreaker must hit TORSO, NOT HEAD!
+         this.assertEqual(svc.applyGrappleMoveImpact(1, 2, 8, 215, false), LimbDamageService.ZONE_TORSO, "Powerbomb targets TORSO/BACK");
+         this.assertEqual(svc.applyGrappleMoveImpact(1, 2, 8, 220, false), LimbDamageService.ZONE_TORSO, "Backbreaker targets TORSO/BACK");
+         this.assertEqual(svc.applyGrappleMoveImpact(1, 2, 8, 260, false), LimbDamageService.ZONE_HEAD, "DDT targets HEAD");
+         this.assertEqual(svc.applyGrappleMoveImpact(1, 2, 8, 8311, false), LimbDamageService.ZONE_HEAD, "modded Snap DDT targets HEAD");
+
+         // Real WR3D ground submissions route to exact limb/torso!
+         this.assertEqual(svc.mapSubmissionAnimToZone(413), LimbDamageService.ZONE_RIGHT_ARM, "Arm Bar (413) targets ARM");
+         this.assertEqual(svc.mapSubmissionAnimToZone(826), LimbDamageService.ZONE_LEFT_ARM, "Kimura Lock (826) targets ARM");
+         this.assertEqual(svc.mapSubmissionAnimToZone(454), LimbDamageService.ZONE_LEFT_LEG, "Ankle Lock (454) targets LEG");
+         this.assertEqual(svc.mapSubmissionAnimToZone(463), LimbDamageService.ZONE_RIGHT_LEG, "Figure 4 Leglock (463) targets LEG");
+         this.assertEqual(svc.mapSubmissionAnimToZone(457), LimbDamageService.ZONE_TORSO, "Boston Crab (457) targets TORSO/BACK");
+      }
    }
 }

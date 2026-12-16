@@ -39,6 +39,8 @@ package wr3d.ai
       private var _ladderCooldown:Object;
       private var _lastPickupTick:Array;
       private var _pickupFails:Object;
+      private var _topGrabTicks:Array;
+      private var _prizeWeapon:int;
 
       private var _activeClimbers:Array;
       private var _centeredLadder:int;
@@ -69,6 +71,8 @@ package wr3d.ai
          this._ladderCooldown = {};
          this._lastPickupTick = [];
          this._pickupFails = {};
+         this._topGrabTicks = [];
+         this._prizeWeapon = 0;
          this._activeClimbers = [];
          this._centeredLadder = 0;
          this._inRingIntactLadders = [];
@@ -441,7 +445,13 @@ package wr3d.ai
             }
          }
 
-         // 2. Scan all ladders into spatial/state buckets
+         // 2. Locate the actual suspended prize weapon (briefcase or title belt) and scan ladders
+         this._prizeWeapon = this.findSuspendedPrizeWeapon();
+         var prizeX:Number = (this._prizeWeapon > 0 && this._host.weapX) ? Number(this._host.weapX[this._prizeWeapon]) : 0;
+         var prizeZ:Number = (this._prizeWeapon > 0 && this._host.weapZ) ? Number(this._host.weapZ[this._prizeWeapon]) : 0;
+         if (isNaN(prizeX)) prizeX = 0;
+         if (isNaN(prizeZ)) prizeZ = 0;
+
          this._centeredLadder = 0;
          this._inRingIntactLadders = [];
          this._inRingBrokenLadders = [];
@@ -473,7 +483,7 @@ package wr3d.ai
                }
                else
                {
-                  var dCenter:Number = this.dist2D(ix, iz, 0, 0);
+                  var dCenter:Number = this.dist2D(ix, iz, prizeX, prizeZ);
                   if (dCenter <= CENTER_RADIUS && dCenter < bestCenterDist)
                   {
                      if (this._centeredLadder > 0)
@@ -903,8 +913,91 @@ package wr3d.ai
          {
             return false;
          }
-         var d:Number = this.dist2D(Number(this._host.pX[aiCyc]), Number(this._host.pZ[aiCyc]), 0, 0);
+         var prizeW:int = this.findSuspendedPrizeWeapon();
+         var tx:Number = (prizeW > 0 && this._host.weapX) ? Number(this._host.weapX[prizeW]) : 0;
+         var tz:Number = (prizeW > 0 && this._host.weapZ) ? Number(this._host.weapZ[prizeW]) : 0;
+         if (isNaN(tx)) tx = 0;
+         if (isNaN(tz)) tz = 0;
+         var d:Number = this.dist2D(Number(this._host.pX[aiCyc]), Number(this._host.pZ[aiCyc]), tx, tz);
          return d <= DROP_CENTER_RADIUS;
+      }
+
+      /**
+       * Locates the ACTUAL weapon instance index (1..no_weaps) of the suspended briefcase or title belt.
+       * Fixes WR3D 2K25's bug where matchTrophy was set to weapType (e.g. 35) instead of weapon index,
+       * or left as 0 in briefcase ladder matches (matchReward == -1).
+       */
+      public function findSuspendedPrizeWeapon():int
+      {
+         if (!this._host || !this._host.weapY)
+         {
+            return 0;
+         }
+         var nWeaps:int = int(this._host.no_weaps);
+         var rg:Number = Number(this._host.ringGround);
+         if (isNaN(rg)) rg = 25.5;
+         var bestW:int = 0;
+         var bestY:Number = rg + 30;
+         for (var w:int = 1; w <= nWeaps; w++)
+         {
+            if (this._host.weapHolder && int(this._host.weapHolder[w]) > 0)
+            {
+               continue;
+            }
+            var wy:Number = Number(this._host.weapY[w]);
+            if (isNaN(wy) || wy < bestY)
+            {
+               continue;
+            }
+            bestY = wy;
+            bestW = w;
+         }
+         if (bestW > 0)
+         {
+            return bestW;
+         }
+         var mt:int = int(this._host.matchTrophy);
+         if (mt > 0 && mt <= nWeaps && (!this._host.weapHolder || int(this._host.weapHolder[mt]) == 0))
+         {
+            return mt;
+         }
+         return 0;
+      }
+
+      /**
+       * Returns true when a climber at the top of a ladder cannot reach the suspended briefcase/title
+       * (either too far horizontally > 30 units, or grab attempts timed out after 45 ticks)
+       * so they should climb DOWN and reposition the ladder directly underneath the prize.
+       */
+      public function shouldClimbDownToReposition(aiCyc:int):Boolean
+      {
+         if (!this._host || aiCyc <= 0)
+         {
+            return false;
+         }
+         var prizeW:int = this.findSuspendedPrizeWeapon();
+         if (prizeW <= 0)
+         {
+            return false;
+         }
+         var px:Number = Number(this._host.pX[aiCyc]);
+         var pz:Number = Number(this._host.pZ[aiCyc]);
+         var wx:Number = Number(this._host.weapX[prizeW]);
+         var wz:Number = Number(this._host.weapZ[prizeW]);
+         var dist:Number = this.dist2D(px, pz, wx, wz);
+         if (dist > 30)
+         {
+            this._topGrabTicks[aiCyc] = 0;
+            return true;
+         }
+         var ticks:int = this.safeInt(this._topGrabTicks, aiCyc) + 1;
+         this._topGrabTicks[aiCyc] = ticks;
+         if (ticks >= 45)
+         {
+            this._topGrabTicks[aiCyc] = 0;
+            return true;
+         }
+         return false;
       }
    }
 }

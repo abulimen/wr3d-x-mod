@@ -1060,28 +1060,46 @@ package wr3d.ai
                if (ladAct == LadderMatchAIService.ACT_KEEP_CLIMBING)
                {
                   var climbPlat:int = int(this._host.pPlatform[cyc]) - 100;
+                  var prizeW:int = ladAI.findSuspendedPrizeWeapon();
                   var trophyDist:Number = 9999;
-                  if (this._host.matchTrophy > 0)
+                  if (prizeW > 0)
                   {
-                     trophyDist = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[this._host.matchTrophy], this._host.weapZ[this._host.matchTrophy]);
+                     trophyDist = this._host.GetDistance(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[prizeW], this._host.weapZ[prizeW]);
                   }
                   var atLadderTop:Boolean = (this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000 &&
                      (this._host.pStep[cyc] >= 5 || this._host.pAnim[cyc] == 0 || this._host.pAnim[cyc] == 97 || this._host.pAnim[cyc] == 151));
-                  if (atLadderTop && this._host.matchTrophy > 0 && trophyDist < 38)
+                  if (atLadderTop && prizeW > 0)
                   {
-                     // Hold position at the top of the ladder (do NOT walk off or climb down!) and grab the prize!
-                     this._host.pGoalX[cyc] = this._host.pX[cyc];
-                     this._host.pGoalZ[cyc] = this._host.pZ[cyc];
-                     this._host.pTX[cyc] = this._host.pX[cyc];
-                     this._host.pTZ[cyc] = this._host.pZ[cyc];
-                     this._host.pAgenda[cyc] = 0;
-                     this._host.pAttack[cyc] = 0;
-                     this._host.pGrapple[cyc] = 0;
-                     this._host.pPickUp[cyc] = 100 + this._host.matchTrophy;
-                     if (this._host.pHolding[cyc] == 0 && this._host.pAnim[cyc] != 150 && this._host.pAnim[cyc] != 151)
+                     if (ladAI.shouldClimbDownToReposition(cyc))
                      {
-                        this._host.ChangeAnim(cyc, 151);
-                        this._host.pTravel[cyc] = 1;
+                        // Ladder is too far from the briefcase/belt (or grab failed) -> climb DOWN to reposition it!
+                        if (climbPlat > 0 && climbPlat <= this._host.no_items)
+                        {
+                           this._host.pGoalX[cyc] = this._host.iX[climbPlat] - this._host.AdvanceX(this._host.pPlatformA[cyc], 25);
+                           this._host.pGoalZ[cyc] = this._host.iZ[climbPlat] - this._host.AdvanceZ(this._host.pPlatformA[cyc], 25);
+                        }
+                        this._host.pTX[cyc] = this._host.pGoalX[cyc];
+                        this._host.pTZ[cyc] = this._host.pGoalZ[cyc];
+                        this._host.pAgenda[cyc] = 0;
+                        this._host.pPickUp[cyc] = 0;
+                     }
+                     else
+                     {
+                        // Hold position at the top of the ladder, face the suspended prize, and grab it!
+                        this._host.pGoalX[cyc] = this._host.pX[cyc];
+                        this._host.pGoalZ[cyc] = this._host.pZ[cyc];
+                        this._host.pTX[cyc] = this._host.pX[cyc];
+                        this._host.pTZ[cyc] = this._host.pZ[cyc];
+                        this._host.pTA[cyc] = this._host.LookAngle(this._host.pX[cyc], this._host.pZ[cyc], this._host.weapX[prizeW], this._host.weapZ[prizeW]);
+                        this._host.pAgenda[cyc] = 0;
+                        this._host.pAttack[cyc] = 0;
+                        this._host.pGrapple[cyc] = 0;
+                        this._host.pPickUp[cyc] = 100 + prizeW;
+                        if (this._host.pHolding[cyc] == 0 && this._host.pAnim[cyc] != 150 && this._host.pAnim[cyc] != 151)
+                        {
+                           this._host.ChangeAnim(cyc, 151);
+                           this._host.pTravel[cyc] = 1;
+                        }
                      }
                   }
                   else
@@ -1101,9 +1119,9 @@ package wr3d.ai
                      this._host.pTX[cyc] = this._host.pGoalX[cyc];
                      this._host.pTZ[cyc] = this._host.pGoalZ[cyc];
                      this._host.pAgenda[cyc] = 0;
-                     if (this._host.matchTrophy > 0)
+                     if (prizeW > 0)
                      {
-                        this._host.pPickUp[cyc] = 100 + this._host.matchTrophy;
+                        this._host.pPickUp[cyc] = 100 + prizeW;
                      }
                   }
                }

@@ -231,5 +231,27 @@ package
          svc.updateSnapshot();
          this.assertEqual(svc.getDiveTargetLadder(2) == 1, true, "detects off-center ladder dive opportunity on downed rival");
       }
+
+      public function testFindsSuspendedPrizeWeaponAndClimbsDownToRepositionWhenUnreachable():void
+      {
+         var host:Object = this.makeHost();
+         host.no_weaps = 4;
+         host.matchTrophy = 35; // WR3D 2K25 bug: matchTrophy holds weapType 35 (> no_weaps) instead of weapon index!
+         host.weapHolder = [0, 0, 0, 0, 0];
+         host.weapX = [0, 80, -70, 50, 2];
+         host.weapZ = [0, 40, -30, 10, -1];
+         host.weapY = [0, 25.5, 25.5, 25.5, 95]; // Weapon #4 is suspended high above ring!
+         var svc:LadderMatchAIService = new LadderMatchAIService(host);
+
+         this.assertEqual(svc.findSuspendedPrizeWeapon(), 4, "finds actual suspended briefcase/belt weapon index even when matchTrophy is bogus");
+
+         // Climber at top of ladder 42 units away from prize -> must climb down to reposition!
+         host.pX[1] = 44; host.pZ[1] = 0;
+         this.assertEqual(svc.shouldClimbDownToReposition(1), true, "climbs down to reposition when top of ladder is >30 units from prize");
+
+         // Climber right under prize (dist ~5) -> stays at top to grab!
+         host.pX[1] = 5; host.pZ[1] = 2;
+         this.assertEqual(svc.shouldClimbDownToReposition(1), false, "stays at ladder top to grab when within reach of prize");
+      }
    }
 }

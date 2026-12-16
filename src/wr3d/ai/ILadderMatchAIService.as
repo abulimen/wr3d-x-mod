@@ -20,5 +20,7 @@ package wr3d.ai
       function getDiveTargetLadder(aiCyc:int):int;
       function getBaseThreat(aiCyc:int):int;
       function getLadderHitsRemaining(itemId:int):int;
+      function findSuspendedPrizeWeapon():int;
+      function shouldClimbDownToReposition(aiCyc:int):Boolean;
    }
 }

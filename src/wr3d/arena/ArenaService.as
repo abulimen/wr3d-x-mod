@@ -5652,9 +5652,10 @@ package wr3d.arena
                   this._host.impactZ = this._host.LimbZ(cyc, 10);
                   this._host.impactY = this._host.LimbY(cyc, 10);
                   trace("handY=" + this._host.impactY + " weaponY=" + this._host.weapY[this._host.v]);
-                  if (this._host.v == this._host.matchTrophy && this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000)
+                  var isLadderPrize:Boolean = (this._host.matchPreset == 27 && this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000 && (this._host.v == this._host.matchTrophy || this._host.weapY[this._host.v] >= this._host.ringGround + 30));
+                  if (isLadderPrize)
                   {
-                     this._host.rangeY = 20;
+                     this._host.rangeY = 32;
                   }
                   else if (this._host.weapHolder[this._host.v] > 0)
                   {
@@ -5664,11 +5665,16 @@ package wr3d.arena
                   {
                      this._host.rangeY = 10;
                   }
-                  if (this._host.impactY > this._host.weapY[this._host.v] - this._host.rangeY && this._host.impactY < this._host.weapY[this._host.v] + this._host.rangeY)
+                  var yReached:Boolean = (this._host.impactY > this._host.weapY[this._host.v] - this._host.rangeY && this._host.impactY < this._host.weapY[this._host.v] + this._host.rangeY);
+                  if (!yReached && isLadderPrize)
                   {
-                     if (this._host.v == this._host.matchTrophy && this._host.pPlatform[cyc] > 100 && this._host.pPlatform[cyc] < 1000)
+                     yReached = (Math.abs((this._host.pY[cyc] + 22) - this._host.weapY[this._host.v]) <= 34);
+                  }
+                  if (yReached)
+                  {
+                     if (isLadderPrize)
                      {
-                        this._host.range = Math.max(26, this._host.weapSize[this._host.weapType[this._host.v]]);
+                        this._host.range = Math.max(30, this._host.weapSize[this._host.weapType[this._host.v]]);
                      }
                      else if (this._host.weapHolder[this._host.v] > 0)
                      {

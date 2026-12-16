@@ -38917,25 +38917,33 @@ package wr3d.combat
          v = int(this._host.pGrappling[cyc]);
          if (cyc > 0 && v > 0 && this._host.screen == 50)
          {
+            var isIrishWhip:Boolean = (this._host.pAnim[cyc] == 210);
             this._host.chance = this._host.pStat[cyc][3] + (150 - this._host.pStat[v][3]);
             this._host.chance *= this._host.SizeDifference(cyc, v);
-            this._host.chance *= this._host.GetLiftSuccessMult(cyc);
-            this._host.chance *= this._host.GetWeightPhysics().getSizeLiftMultiplier(cyc, v);
+            if (!isIrishWhip)
+            {
+               this._host.chance *= this._host.GetLiftSuccessMult(cyc);
+               this._host.chance *= this._host.GetWeightPhysics().getSizeLiftMultiplier(cyc, v);
+            }
             var headRev:Number = this._host.GetLimbDamageService().getHeadReversalMultiplier(v);
             if (headRev > 0)
             {
                this._host.chance /= headRev;
             }
-            if (this._host.pControl[cyc] > 0 && this._host.pControl[v] == 0)
+            if (!isIrishWhip && this._host.pControl[cyc] > 0 && this._host.pControl[v] == 0)
             {
-               this._host.GetImmuneAI().recordPlayerAttack(cyc, v, 2, 0);
+               // Only record once per move (on early animTim) with the real move animId so different moves don't collide as 0
+               if (this._host.pAnimTim[cyc] <= 10)
+               {
+                  this._host.GetImmuneAI().recordPlayerAttack(cyc, v, 2, this._host.pAnim[cyc]);
+               }
                this._host.chance *= this._host.GetImmuneAI().getReversalChanceMultiplier(cyc, v);
             }
             if (this._host.pRunUp[cyc] != 0 || this._host.pRunUp[v] != 0)
             {
                this._host.chance *= 0.75;
             }
-            if (this._host.optLevel >= 5 && this._host.pControl[cyc] > 0)
+            if (!isIrishWhip && this._host.optLevel >= 5 && this._host.pControl[cyc] > 0)
             {
                this._host.chance *= 0.75;
             }
